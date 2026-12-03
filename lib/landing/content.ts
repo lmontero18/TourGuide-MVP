@@ -427,7 +427,7 @@ const es: LandingContent = {
       { value: "< 1 min", label: "Primera respuesta, a cualquier hora" },
       { value: "24/7", label: "Sin días libres ni feriados" },
       {
-        value: "7x",
+        value: "7 veces",
         label: "Más probable que una consulta avance si se responde en la primera hora",
         source: { text: "Fuente: Harvard Business Review, 1,25 millones de consultas", url: "https://hbr.org/2011/03/the-short-life-of-online-sales-leads" },
       },
@@ -772,7 +772,7 @@ const en: LandingContent = {
       { value: "< 1 min", label: "First reply, at any hour" },
       { value: "24/7", label: "No days off, no holidays" },
       {
-        value: "7x",
+        value: "7 times",
         label: "More likely to move an inquiry forward when you reply within the first hour",
         source: { text: "Source: Harvard Business Review, 1.25 million inquiries", url: "https://hbr.org/2011/03/the-short-life-of-online-sales-leads" },
       },
