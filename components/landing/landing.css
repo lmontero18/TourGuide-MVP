@@ -118,7 +118,7 @@
    Ocupa el ancho del contenedor (cqw) y se corta abajo. El relieve es una
    pila de text-shadow hacia arriba, mas oscura que la cara. */
 .lp-wm { container-type: inline-size; overflow: hidden; user-select: none; }
-.lp-wm-word { display: flex; height: 0.86em; margin-top: -0.08em; font: 600 33.4cqw/1 var(--font-sans); letter-spacing: -0.04em; -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%); mask-image: linear-gradient(to bottom, #000 55%, transparent 100%); }
+.lp-wm-word { display: flex; height: 0.72em; margin-top: -0.04em; font: 600 33.4cqw/1 var(--font-sans); letter-spacing: -0.04em; -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%); mask-image: linear-gradient(to bottom, #000 55%, transparent 100%); }
 .lp-wm-l {
   --wm-face: color-mix(in srgb, var(--text) 16%, var(--bg));
   --wm-edge: color-mix(in srgb, var(--text) 34%, var(--bg));
