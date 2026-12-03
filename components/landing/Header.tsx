@@ -7,16 +7,20 @@ import { BLOG_PATH, LOGIN_PATH, whatsappLink, type LandingContent } from "@/lib/
 import { LocaleLink } from "./LocaleLink";
 import { MobileMenu } from "./MobileMenu";
 import { ThemeToggle } from "./ThemeToggle";
+import type { LandingTheme } from "./theme";
 
 interface Props {
   c: LandingContent;
   locale: Locale;
 }
 
+interface HeaderProps extends Props {
+  theme: LandingTheme;
+}
+
 export function AnnouncementBar({ c }: Props) {
   return (
     <div
-      className="lp-fade"
       style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 12, padding: "8px 16px", background: "var(--surface-1)", borderBottom: "1px solid var(--border)" }}
     >
       <Chip tone="bot">{c.announcement.tag}</Chip>
@@ -37,7 +41,7 @@ export function AnnouncementBar({ c }: Props) {
   );
 }
 
-export function Header({ c, locale }: Props) {
+export function Header({ c, locale, theme }: HeaderProps) {
   const otherLocale: Locale = locale === "es" ? "en" : "es";
   const home = localizedPath("/", locale);
   const otherHome = localizedPath("/", otherLocale);
@@ -50,7 +54,7 @@ export function Header({ c, locale }: Props) {
 
   return (
     <header
-      className="lp-wrap lp-fade lp-head"
+      className="lp-wrap lp-head"
       style={{ maxWidth: 1280, position: "relative", zIndex: 20, display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto minmax(0, 1fr)", alignItems: "center", gap: 32, height: 72 }}
     >
       <Link
@@ -75,7 +79,7 @@ export function Header({ c, locale }: Props) {
       </nav>
 
       <div style={{ display: "flex", gap: 8, justifySelf: "end", gridColumn: 3 }}>
-        <ThemeToggle variant="button" toLight={c.nav.themeToLight} toDark={c.nav.themeToDark} className="lp-hide-sm" />
+        <ThemeToggle initial={theme} variant="button" toLight={c.nav.themeToLight} toDark={c.nav.themeToDark} className="lp-hide-sm" />
         <LocaleLink
           href={otherHome}
           locale={otherLocale}
@@ -104,7 +108,7 @@ export function Header({ c, locale }: Props) {
             <Icon icon={Globe} />
             {c.nav.otherLanguage}
           </LocaleLink>
-          <ThemeToggle variant="menu" toLight={c.nav.themeToLight} toDark={c.nav.themeToDark} />
+          <ThemeToggle initial={theme} variant="menu" toLight={c.nav.themeToLight} toDark={c.nav.themeToDark} />
         </MobileMenu>
       </div>
     </header>

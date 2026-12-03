@@ -22,8 +22,6 @@ export function TourfyTheme({ theme = "dark", id, className, children }: TourfyT
     <div
       id={id}
       data-theme={theme}
-      // El tema elegido se aplica antes de hidratar (ver components/landing/ThemeScript)
-      suppressHydrationWarning
       className={cn("tf-theme", GeistSans.variable, GeistMono.variable, className)}
     >
       {children}

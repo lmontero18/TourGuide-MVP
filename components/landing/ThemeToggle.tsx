@@ -4,9 +4,11 @@ import { useSyncExternalStore, type MouseEvent } from "react";
 import { Moon, Sun } from "lucide-react";
 import { Icon } from "@/components/ui/tourfy/Icon";
 import { buttonClassName } from "@/components/ui/tourfy/Button";
-import { LANDING_ROOT_ID, LANDING_THEME_KEY, type LandingTheme } from "./theme";
+import { LANDING_ROOT_ID, LANDING_THEME_COOKIE, type LandingTheme } from "./theme";
 
 interface ThemeToggleProps {
+  /** Tema con el que renderizo el server (cookie) */
+  initial: LandingTheme;
   toLight: string;
   toDark: string;
   /** button: boton de icono del header · menu: item del menu movil */
@@ -59,11 +61,8 @@ async function imagesReady(theme: LandingTheme) {
 
 function applyTheme(next: LandingTheme) {
   root()?.setAttribute("data-theme", next);
-  try {
-    localStorage.setItem(LANDING_THEME_KEY, next);
-  } catch {
-    // Sin storage el tema dura hasta recargar.
-  }
+  // Un año; la lee page.tsx en el proximo pedido
+  document.cookie = `${LANDING_THEME_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`;
 }
 
 // Cambia data-theme en la raiz de la landing. Con View Transitions el tema
@@ -71,8 +70,8 @@ function applyTheme(next: LandingTheme) {
 // movimiento reducido) cambia de una, sin transiciones a medias de colores.
 // Los iconos los elige el CSS segun el tema, asi el primer render coincide
 // con el server.
-export function ThemeToggle({ toLight, toDark, variant, className }: ThemeToggleProps) {
-  const theme = useSyncExternalStore(subscribe, currentTheme, () => "dark" as LandingTheme);
+export function ThemeToggle({ initial, toLight, toDark, variant, className }: ThemeToggleProps) {
+  const theme = useSyncExternalStore(subscribe, currentTheme, () => initial);
   const other: LandingTheme = theme === "dark" ? "light" : "dark";
 
   const toggle = async (event: MouseEvent<HTMLButtonElement>) => {

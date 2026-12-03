@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { getLocale } from "next-intl/server";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { TourfyTheme } from "@/components/ui/tourfy";
@@ -24,7 +25,7 @@ import { Faq } from "@/components/landing/Faq";
 import { FinalCta } from "@/components/landing/FinalCta";
 import { Footer } from "@/components/landing/Footer";
 import { Reveal } from "@/components/landing/Reveal";
-import { LANDING_ROOT_ID, THEME_SCRIPT } from "@/components/landing/theme";
+import { LANDING_ROOT_ID, LANDING_THEME_COOKIE, parseLandingTheme } from "@/components/landing/theme";
 import "@/components/landing/landing.css";
 
 // Landing de Tourfy con el design system (docs/design/tourfy-landing-handoff).
@@ -75,11 +76,10 @@ export default async function LandingPage() {
   const locale = (await getLocale()) as Locale;
   const c = getLandingContent(locale);
   const botMessages = await getBotMessagesAnswered();
+  const theme = parseLandingTheme((await cookies()).get(LANDING_THEME_COOKIE)?.value);
 
   return (
-    <TourfyTheme id={LANDING_ROOT_ID} className="tf-landing">
-      {/* Aplica el tema guardado antes de pintar (oscuro por defecto) */}
-      <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+    <TourfyTheme id={LANDING_ROOT_ID} theme={theme} className="tf-landing">
       <JsonLd data={homeJsonLd} />
       <Reveal />
       <a href="#contenido" className="lp-skip tf-btn tf-btn--primary">
@@ -92,7 +92,7 @@ export default async function LandingPage() {
       <div style={{ position: "relative" }}>
         <HeroBackground />
         <div style={{ position: "relative" }}>
-          <Header c={c} locale={locale} />
+          <Header c={c} locale={locale} theme={theme} />
           <main id="contenido">
             <Hero c={c} />
             <ClientLogos c={c} />

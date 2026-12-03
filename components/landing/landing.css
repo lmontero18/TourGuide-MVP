@@ -89,8 +89,9 @@
 .lp-d1 { animation-delay: .05s; } .lp-d2 { animation-delay: .12s; } .lp-d3 { animation-delay: .2s; } .lp-d4 { animation-delay: .28s; } .lp-d5 { animation-delay: .36s; }
 @keyframes lp-up { from { opacity: 0; transform: translateY(10px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
 @keyframes lp-fade { from { opacity: 0; } to { opacity: 1; } }
-.lp-zoom { animation: lp-zoom 2.4s var(--lp-ease) both; transform-origin: 50% 80%; }
-@keyframes lp-zoom { from { transform: scale(1.04); opacity: 0; } to { transform: none; opacity: 1; } }
+/* Fondo del hero: solo fundido, sin escala (con zoom el borde de arriba
+   "bajaba como cortina" detras del banner) */
+.lp-zoom { animation: lp-fade 1.2s ease-out both; }
 /* El dashboard entra inclinado y se endereza */
 .lp-mockin { animation: lp-rise 1.4s var(--lp-ease) .35s both; transform-origin: 50% 0; }
 @keyframes lp-rise { from { opacity: 0; transform: perspective(1600px) rotateX(14deg) translateY(32px) scale(.98); } to { opacity: 1; transform: none; } }
