@@ -16,6 +16,8 @@ export interface PostMeta {
   // Sin `updated`, se toma la de publicacion. Alimenta el `lastmod` del
   // sitemap y el `dateModified` del JSON-LD: subirla al editar un post.
   updated: string;
+  /** Minutos de lectura (200 palabras por minuto) */
+  readingMinutes: number;
 }
 
 export function getAllPosts(): PostMeta[] {
@@ -26,13 +28,15 @@ export function getAllPosts(): PostMeta[] {
     .filter((file) => file.endsWith(".mdx"))
     .map((file) => {
       const raw = fs.readFileSync(path.join(POSTS_DIR, file), "utf8");
-      const { data } = matter(raw);
+      const { data, content } = matter(raw);
+      const words = content.split(/\s+/).filter(Boolean).length;
       return {
         slug: data.slug ?? file.replace(/\.mdx$/, ""),
         title: data.title ?? "",
         description: data.description ?? "",
         date: data.date ?? "",
         updated: data.updated ?? data.date ?? "",
+        readingMinutes: Math.max(1, Math.round(words / 200)),
       } satisfies PostMeta;
     })
     .sort((a, b) => (a.date < b.date ? 1 : -1));

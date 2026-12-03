@@ -16,6 +16,8 @@ interface Props {
 
 interface HeaderProps extends Props {
   theme: LandingTheme;
+  /** Prefijo de las anclas (#precios...): "" en la landing, la home en otras paginas (blog) */
+  anchorBase?: string;
 }
 
 export function AnnouncementBar({ c }: Props) {
@@ -41,15 +43,15 @@ export function AnnouncementBar({ c }: Props) {
   );
 }
 
-export function Header({ c, locale, theme }: HeaderProps) {
+export function Header({ c, locale, theme, anchorBase = "" }: HeaderProps) {
   const otherLocale: Locale = locale === "es" ? "en" : "es";
   const home = localizedPath("/", locale);
   const otherHome = localizedPath("/", otherLocale);
   const links = [
-    { href: "#caracteristicas", label: c.nav.features },
-    { href: "#como-funciona", label: c.nav.how },
-    { href: "#precios", label: c.nav.pricing },
-    { href: "#preguntas", label: c.nav.faq },
+    { href: `${anchorBase}#caracteristicas`, label: c.nav.features },
+    { href: `${anchorBase}#como-funciona`, label: c.nav.how },
+    { href: `${anchorBase}#precios`, label: c.nav.pricing },
+    { href: `${anchorBase}#preguntas`, label: c.nav.faq },
   ];
 
   return (

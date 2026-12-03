@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
+import { ArrowRight } from "lucide-react";
 import { getAllPosts } from "@/lib/blog";
+import { PostMeta } from "@/components/blog/PostMeta";
 import { JsonLd } from "@/components/seo/JsonLd";
 import {
   BLOG_AUTHOR,
@@ -48,68 +50,37 @@ export default async function BlogPage() {
   };
 
   return (
-    <section className="pt-28 pb-16 sm:pt-32 sm:pb-24">
+    <>
       <JsonLd data={blogJsonLd} />
-      <div className="mx-auto max-w-3xl px-5 sm:px-6 lg:px-8">
-        <p className="text-sm font-bold uppercase tracking-[0.15em] text-blue-500">
-          {t("label")}
-        </p>
-        <h1 className="mt-3 font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-navy-950">
-          {t("title")}
-        </h1>
-        <p className="mt-3 text-base sm:text-lg text-slate-500 leading-relaxed">
-          {t("sub")}
-        </p>
+      <section className="bl-wrap" style={{ position: "relative", paddingTop: 64, paddingBottom: 48 }}>
+        <div className="lp-in" style={{ display: "flex", flexDirection: "column", gap: 16, maxWidth: 720 }}>
+          <span className="overline lp-overline">{t("label")}</span>
+          <h1 className="bl-h1">{t("title")}</h1>
+          <p className="bl-lead">{t("sub")}</p>
+        </div>
+      </section>
 
-        <div className="mt-10 space-y-5">
+      <section className="bl-wrap" aria-label={t("label")} style={{ paddingBottom: 112 }}>
+        <div className="bl-grid">
           {posts.map((post) => (
-            <Link
-              key={post.slug}
-              href={`/blog/${post.slug}`}
-              className="block rounded-2xl border border-slate-200/80 bg-white p-6 transition-all hover:border-slate-300 hover:shadow-lg hover:shadow-slate-200/50 hover:-translate-y-0.5"
-            >
-              <time
-                dateTime={post.date}
-                className="text-xs font-semibold text-slate-500"
-              >
-                {new Date(`${post.date}T00:00:00`).toLocaleDateString(locale, {
-                  day: "numeric",
-                  month: "long",
-                  year: "numeric",
-                })}
-              </time>
-              {/* Los posts estan escritos en español — lang explicito para
+            <Link key={post.slug} href={`/blog/${post.slug}`} className="tf-card bl-card lp-lift lp-reveal">
+              <PostMeta date={post.date} locale={locale} readingLabel={t("readingTime", { minutes: post.readingMinutes })} />
+              {/* Los posts estan escritos en español: lang explicito para
                   semantica/SEO cuando la UI esta en otro idioma */}
-              <h2
-                lang="es"
-                className="mt-2 font-display text-xl font-bold text-navy-950 tracking-tight"
-              >
+              <h2 lang="es" className="bl-card-title">
                 {post.title}
               </h2>
-              <p lang="es" className="mt-2 text-sm text-slate-500 leading-relaxed">
+              <p lang="es" className="body" style={{ margin: 0, color: "var(--text-2)" }}>
                 {post.description}
               </p>
-              <span className="mt-4 inline-flex items-center text-sm font-semibold text-navy-900">
+              <span className="label bl-card-more">
                 {t("readMore")}
-                <svg
-                  className="ml-1.5 h-4 w-4"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth={2.5}
-                  aria-hidden
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M13 7l5 5m0 0l-5 5m5-5H6"
-                  />
-                </svg>
+                <ArrowRight size={16} strokeWidth={1.5} aria-hidden="true" />
               </span>
             </Link>
           ))}
         </div>
-      </div>
-    </section>
+      </section>
+    </>
   );
 }

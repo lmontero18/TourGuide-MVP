@@ -1,0 +1,75 @@
+/* Blog de Tourfy (clases bl-*): usa los tokens del design system y las
+   clases lp-* de la landing. Va dentro de .tf-landing. */
+
+/* Header sobre un resplandor suave del color de acento */
+.bl-top { position: relative; }
+.bl-top::before { content: ""; position: absolute; inset: 0 0 -280px; z-index: 0; pointer-events: none; background: radial-gradient(ellipse 900px 320px at 50% 0%, color-mix(in srgb, var(--info) 14%, transparent), transparent 70%); }
+
+.bl-wrap { max-width: 1040px; margin: 0 auto; padding: 0 32px; }
+.bl-read { max-width: 720px; margin: 0 auto; padding: 0 32px; }
+
+.bl-h1 { font: 600 52px/58px var(--font-sans); letter-spacing: -0.03em; margin: 0; }
+.bl-h1--post { font-size: 44px; line-height: 52px; }
+.bl-lead { font: 400 18px/29px var(--font-sans); color: var(--text-2); margin: 0; }
+.bl-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; color: var(--text-3); }
+.bl-meta > span + span::before { content: "·"; margin-right: 12px; }
+
+/* Tarjetas de articulos */
+.bl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.bl-card { display: flex; flex-direction: column; gap: 12px; padding: 28px; border-radius: var(--radius-2xl); text-decoration: none; color: inherit; min-height: 260px; }
+.bl-card:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.bl-card-title { font: 600 22px/29px var(--font-sans); letter-spacing: -0.015em; margin: 0; }
+.bl-card-more { margin-top: auto; display: inline-flex; align-items: center; gap: 6px; color: var(--text); }
+.bl-card-more svg { transition: transform .3s var(--lp-ease); }
+.bl-card:hover .bl-card-more svg { transform: translateX(3px); }
+
+.bl-back { display: inline-flex; align-items: center; gap: 6px; color: var(--text-2); text-decoration: none; }
+.bl-back:hover { color: var(--text); }
+.bl-back:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-sm); }
+
+/* ── Cuerpo del articulo (MDX) ── */
+.tf-landing .bl-prose { font: 400 17px/29px var(--font-sans); color: var(--text-2); }
+.tf-landing .bl-prose > * + * { margin-top: 20px; }
+.tf-landing .bl-prose h2 { font: 600 28px/36px var(--font-sans); letter-spacing: -0.02em; color: var(--text); margin-top: 56px; scroll-margin-top: 24px; }
+.tf-landing .bl-prose h3 { font: 600 20px/28px var(--font-sans); letter-spacing: -0.01em; color: var(--text); margin-top: 36px; }
+.tf-landing .bl-prose h2 + *, .tf-landing .bl-prose h3 + * { margin-top: 12px; }
+.tf-landing .bl-prose p { margin-bottom: 0; }
+.tf-landing .bl-prose strong { color: var(--text); font-weight: 600; }
+.tf-landing .bl-prose a { color: var(--text); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--text) 35%, transparent); text-underline-offset: 3px; transition: text-decoration-color .15s; }
+.tf-landing .bl-prose a:hover { text-decoration-color: var(--text); }
+.tf-landing .bl-prose ul, .tf-landing .bl-prose ol { padding-left: 24px; margin-bottom: 0; }
+.tf-landing .bl-prose ul { list-style: disc; }
+.tf-landing .bl-prose ol { list-style: decimal; }
+.tf-landing .bl-prose li + li { margin-top: 8px; }
+.tf-landing .bl-prose li::marker { color: var(--text-3); }
+.tf-landing .bl-prose ol li::marker { font-variant-numeric: tabular-nums; }
+.tf-landing .bl-prose blockquote { margin: 28px 0 0; padding: 4px 0 4px 20px; border-left: 2px solid var(--border-strong); color: var(--text); font-style: normal; }
+.tf-landing .bl-prose hr { border: 0; border-top: 1px solid var(--border); margin: 48px 0; }
+.tf-landing .bl-prose code { font: 500 14px/20px var(--font-mono); padding: 2px 6px; border-radius: var(--radius-sm); background: var(--surface-2); color: var(--text); }
+.tf-landing .bl-prose table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 22px; }
+.tf-landing .bl-prose th, .tf-landing .bl-prose td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+.tf-landing .bl-prose th { color: var(--text); font-weight: 600; }
+.tf-landing .bl-prose img { max-width: 100%; height: auto; border-radius: var(--radius-xl); }
+
+/* Cierre con llamado a la accion */
+.bl-cta { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; padding: 48px 32px; border-radius: var(--radius-2xl); position: relative; overflow: hidden; }
+.bl-cta::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 520px 220px at 50% 0%, color-mix(in srgb, var(--info) 16%, transparent), transparent 75%); }
+.bl-cta > * { position: relative; }
+
+@media (max-width: 900px) {
+  .bl-grid { grid-template-columns: 1fr; }
+  .bl-card { min-height: 0; }
+}
+@media (max-width: 640px) {
+  .bl-wrap, .bl-read { padding: 0 20px; }
+  .bl-h1 { font-size: 38px; line-height: 44px; }
+  .bl-h1--post { font-size: 32px; line-height: 39px; }
+  .bl-lead { font-size: 16px; line-height: 26px; }
+  .tf-landing .bl-prose { font-size: 16px; line-height: 27px; }
+  .tf-landing .bl-prose h2 { font-size: 24px; line-height: 31px; margin-top: 44px; }
+  .bl-card { padding: 22px; }
+  /* El autor baja a su propia linea, sin el punto separador */
+  .bl-meta > span:nth-child(3) { flex-basis: 100%; }
+  .bl-meta > span:nth-child(3)::before { content: none; }
+  .bl-cta { padding: 36px 20px; }
+}
