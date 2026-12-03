@@ -124,14 +124,12 @@
   --wm-edge: color-mix(in srgb, var(--text) 34%, var(--bg));
   display: inline-block; color: var(--wm-face);
   text-shadow: 0 -1px 0 var(--wm-edge), 0 -2px 0 var(--wm-edge), 0 -3px 0 var(--wm-edge), 0 -4px 0 color-mix(in srgb, var(--text) 44%, var(--bg));
-  transition: transform .5s cubic-bezier(.34, 1.56, .64, 1);
 }
-.lp-wm-l:hover { transform: translateY(-0.06em) rotate(-2deg); }
-/* Entrada: cada letra salta desde abajo con un rebote, una detras de otra */
+/* Entrada: las letras suben una detras de otra con un rebote apenas
+   perceptible. Sin hover: el nombre queda quieto. */
 .lp-js .lp-wm.lp-reveal { opacity: 1; transform: none; }
-.lp-js .lp-wm .lp-wm-l { transform: translateY(0.7em) rotate(6deg); transition: transform .9s cubic-bezier(.34, 1.56, .64, 1) calc(var(--i) * 70ms + 100ms); }
-.lp-js .lp-wm.is-in .lp-wm-l { transform: none; }
-.lp-js .lp-wm.is-in .lp-wm-l:hover { transform: translateY(-0.06em) rotate(-2deg); transition-delay: 0ms; transition-duration: .5s; }
+.lp-js .lp-wm .lp-wm-l { opacity: 0; transform: translateY(0.45em); transition: transform 1.1s cubic-bezier(.2, 1.12, .3, 1) calc(var(--i) * 60ms + 80ms), opacity .6s ease-out calc(var(--i) * 60ms + 80ms); }
+.lp-js .lp-wm.is-in .lp-wm-l { opacity: 1; transform: none; }
 
 /* ── Caracteristicas (bento) ── */
 .lp-bento { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }

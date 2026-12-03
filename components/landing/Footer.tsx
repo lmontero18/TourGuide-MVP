@@ -64,8 +64,8 @@ export function Footer({ c, locale }: { c: LandingContent; locale: Locale }) {
       <div className="lp-wrap caption lp-copy lp-reveal" style={{ color: "var(--text-3)", paddingBottom: 32 }}>
         {f.copyright}
       </div>
-      {/* "Tourfy" gigante en relieve: las letras saltan una por una al llegar
-          (Reveal.tsx pone .is-in) y se levantan al pasar el mouse. El relieve
+      {/* "Tourfy" gigante en relieve: las letras suben una por una al llegar
+          (Reveal.tsx pone .is-in). El relieve
           es text-shadow de cada letra, asi se ve 3D desde el primer cuadro. */}
       <div className="lp-wrap lp-reveal lp-wm" aria-hidden="true">
         <div className="lp-wm-word">
