@@ -26,24 +26,34 @@
   },
   "auth": {
     "panel": {
-      "badge": "Built for LATAM",
-      "quote": "“Many traveler inquiries arrive after hours. Your bot answers all of them; you just close the sale.”",
-      "quoteName": "Tourfy",
-      "quoteRole": "Your 24/7 salesperson on WhatsApp",
-      "statReplyTime": "reply time",
-      "statAvailability": "availability"
+      "cardName": "Sofía Ramírez",
+      "cardTimeDark": "Today, 2:14 a.m.",
+      "cardTimeLight": "Today, 10:42 a.m.",
+      "cardStage": "Ready to close",
+      "cardText": "The bot quoted Arenal Volcano for 4 and let you know.",
+      "titleDark": "While you slept, the bot kept answering.",
+      "titleLight": "While you were guiding the tour, the bot kept selling.",
+      "sub": "Review the customers it left ready and close the sale.",
+      "copyright": "© {year} Tourfy · Made in Costa Rica",
+      "terms": "Terms",
+      "privacy": "Privacy",
+      "support": "Support"
     },
     "login": {
       "title": "Welcome back",
-      "sub": "Log in to your Tourfy dashboard",
+      "sub": "Log in to see who messaged you while you were away.",
       "email": "Email",
       "emailPlaceholder": "you@agency.com",
       "password": "Password",
       "passwordPlaceholder": "••••••••",
-      "forgot": "Forgot password?",
+      "forgot": "Forgot it?",
       "submit": "Log in",
-      "noAccount": "Closed beta — access is by invitation.",
-      "signUp": "Sign up"
+      "showPassword": "Show password",
+      "hidePassword": "Hide password",
+      "noAgency": "Your agency doesn't use Tourfy yet?",
+      "demo": "Book a demo",
+      "demoText": "Hi, I'd like to book a Tourfy demo",
+      "invited": "Accounts are created after the demo. If you were invited, check your email."
     },
     "register": {
       "title": "Create your account",
@@ -256,9 +266,15 @@
     "proLock": {
       "sent": "Done, we let the Tourfy team know. We'll get back to you soon.",
       "error": "Couldn't send it. Please try again.",
-      "teamSales": {"title": "Sales and leads per person on Pro", "description": "How much each team member sold and how many of their customers booked."},
+      "teamSales": {
+        "title": "Sales and leads per person on Pro",
+        "description": "How much each team member sold and how many of their customers booked."
+      },
       "exportLocked": "Exporting to CSV is part of the Pro plan.",
-      "ficha": {"title": "Full customer card on Pro", "description": "Stages, next step and follow-up for every customer."},
+      "ficha": {
+        "title": "Full customer card on Pro",
+        "description": "Stages, next step and follow-up for every customer."
+      },
       "badge": "Pro",
       "cta": "Upgrade to Pro",
       "message": "{agency} wants to upgrade to Tourfy Pro (from: {feature}).",
