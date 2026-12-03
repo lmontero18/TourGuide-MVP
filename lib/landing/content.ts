@@ -157,7 +157,13 @@ export interface LandingContent {
     step3: { title: string; body: string; initials: string; toast: string; action: string };
     tags: string[];
   };
-  stats: { sectionLabel: string; overline: string; title: string; items: { value: string; label: string }[] };
+  stats: {
+    sectionLabel: string;
+    overline: string;
+    title: string;
+    /** `live`: el valor sale de la base (lib/landing/stats.ts); `value` queda de respaldo */
+    items: { value: string; label: string; live?: "botMessages"; source?: { text: string; url: string } }[];
+  };
   origin: { sectionLabel: string; overline: string; title: string; body: string; imageAltNight: string; imageAltDay: string };
   pricing: {
     overline: string;
@@ -197,9 +203,9 @@ const es: LandingContent = {
     demo: "Hola, quiero ver Tourfy funcionando con mis tours.",
   },
   announcement: {
-    tag: "Nuevo",
-    text: "Ahora Tourfy le dice a cada turista a qué hora lo recogen en su hotel.",
-    link: "Ver cómo",
+    tag: "Primer mes gratis",
+    text: "Lo dejamos contestando su WhatsApp en una sola llamada.",
+    link: "Empezar",
   },
   nav: {
     skip: "Saltar al contenido",
@@ -420,8 +426,12 @@ const es: LandingContent = {
     items: [
       { value: "< 1 min", label: "Primera respuesta, a cualquier hora" },
       { value: "24/7", label: "Sin días libres ni feriados" },
-      { value: "[X]%", label: "De las consultas llegan fuera de horario de oficina" },
-      { value: "[X]", label: "Conversaciones atendidas por Tourfy el mes pasado" },
+      {
+        value: "61%",
+        label: "De las reservas de tours por internet se hacen fuera de horario de oficina",
+        source: { text: "Fuente: Checkfront, 1,27 millones de reservas (2025–2026)", url: "https://www.checkfront.com/blog/after-hours-bookings/" },
+      },
+      { value: "396", label: "Mensajes de turistas contestados por Tourfy", live: "botMessages" },
     ],
   },
   origin: {
@@ -538,9 +548,9 @@ const en: LandingContent = {
     demo: "Hi, I'd like to see Tourfy working with my tours.",
   },
   announcement: {
-    tag: "New",
-    text: "Tourfy now tells every traveler what time they'll be picked up at their hotel.",
-    link: "See how",
+    tag: "First month free",
+    text: "We'll have it answering your WhatsApp after a single call.",
+    link: "Get started",
   },
   nav: {
     skip: "Skip to content",
@@ -761,8 +771,12 @@ const en: LandingContent = {
     items: [
       { value: "< 1 min", label: "First reply, at any hour" },
       { value: "24/7", label: "No days off, no holidays" },
-      { value: "[X]%", label: "Of inquiries arrive outside office hours" },
-      { value: "[X]", label: "Conversations handled by Tourfy last month" },
+      {
+        value: "61%",
+        label: "Of online tour bookings are made outside office hours",
+        source: { text: "Source: Checkfront, 1.27 million bookings (2025–2026)", url: "https://www.checkfront.com/blog/after-hours-bookings/" },
+      },
+      { value: "396", label: "Traveler messages answered by Tourfy", live: "botMessages" },
     ],
   },
   origin: {

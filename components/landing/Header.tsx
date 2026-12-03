@@ -23,7 +23,13 @@ export function AnnouncementBar({ c }: Props) {
       <span className="body lp-ann-text" style={{ color: "var(--text-2)" }}>
         {c.announcement.text}
       </span>
-      <a href="#como-funciona" className="label lp-text-link" style={{ display: "inline-flex", gap: 4, alignItems: "center" }}>
+      <a
+        href={whatsappLink(c.whatsappText.contact)}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="label lp-text-link"
+        style={{ display: "inline-flex", gap: 4, alignItems: "center" }}
+      >
         {c.announcement.link}
         <Icon icon={ArrowRight} small />
       </a>

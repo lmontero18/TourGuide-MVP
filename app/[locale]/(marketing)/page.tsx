@@ -4,6 +4,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { TourfyTheme } from "@/components/ui/tourfy";
 import type { Locale } from "@/i18n/config";
 import { getLandingContent } from "@/lib/landing/content";
+import { getBotMessagesAnswered } from "@/lib/landing/stats";
 import {
   ORGANIZATION_ID,
   SITE_URL,
@@ -73,6 +74,7 @@ const homeJsonLd = {
 export default async function LandingPage() {
   const locale = (await getLocale()) as Locale;
   const c = getLandingContent(locale);
+  const botMessages = await getBotMessagesAnswered();
 
   return (
     <TourfyTheme id={LANDING_ROOT_ID} className="tf-landing">
@@ -97,7 +99,7 @@ export default async function LandingPage() {
             <Features c={c} />
             <Testimonials c={c} />
             <HowItWorks c={c} />
-            <Stats c={c} />
+            <Stats c={c} locale={locale} botMessages={botMessages} />
             <Origin c={c} />
             <Pricing c={c} />
             <Faq c={c} />
