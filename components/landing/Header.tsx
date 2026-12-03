@@ -16,7 +16,7 @@ interface Props {
 export function AnnouncementBar({ c }: Props) {
   return (
     <div
-      className="lp-in"
+      className="lp-fade"
       style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 12, padding: "8px 16px", background: "var(--surface-1)", borderBottom: "1px solid var(--border)" }}
     >
       <Chip tone="bot">{c.announcement.tag}</Chip>
@@ -44,7 +44,7 @@ export function Header({ c, locale }: Props) {
 
   return (
     <header
-      className="lp-wrap lp-in lp-d1 lp-head"
+      className="lp-wrap lp-fade lp-head"
       style={{ maxWidth: 1280, position: "relative", zIndex: 20, display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto minmax(0, 1fr)", alignItems: "center", gap: 32, height: 72 }}
     >
       <Link

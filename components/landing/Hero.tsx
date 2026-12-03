@@ -22,14 +22,17 @@ export function Checks({ items, shadow, className }: { items: string[]; shadow?:
 export function HeroBackground() {
   return (
     <div aria-hidden="true" style={{ position: "absolute", top: 0, left: 0, width: "100%", height: 1100 }}>
-      <ThemeImage
-        dark="/landing/hero-noche.jpg"
-        light="/landing/hero-dia.jpg"
-        sizes="100vw"
-        priority
-        className="lp-zoom"
-        style={{ objectFit: "cover", objectPosition: "50% 100%" }}
-      />
+      {/* El zoom va en el contenedor y no en las imagenes: al cambiar de tema
+          la imagen pasa de display:none a block y la animacion se repetiria. */}
+      <div className="lp-zoom" style={{ position: "absolute", inset: 0 }}>
+        <ThemeImage
+          dark="/landing/hero-noche.jpg"
+          light="/landing/hero-dia.jpg"
+          sizes="100vw"
+          priority
+          style={{ objectFit: "cover", objectPosition: "50% 100%" }}
+        />
+      </div>
       <div style={{ position: "absolute", inset: 0, background: "var(--lp-hero-shade)" }} />
     </div>
   );
