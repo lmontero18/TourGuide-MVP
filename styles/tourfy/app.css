@@ -1,0 +1,86 @@
+/* Panel de Tourfy: lo que el design system no trae resuelto en
+   components.css (que se mantiene igual al handoff). Solo tokens. */
+
+/* Al cambiar de tema, sin transiciones de color a medias */
+.tf-theme-switching, .tf-theme-switching * { transition: none !important; }
+
+/* Boton de icono chico: cuadrado */
+.tf-btn--sm.tf-btn--icon { width: var(--control-sm); }
+
+/* Solo para lectores de pantalla */
+.tf-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Pagina: el <main> de cada pantalla (screens/*.html) */
+.tf-page { position: relative; display: flex; flex-direction: column; gap: var(--space-6); padding: var(--space-8); min-width: 0; }
+.tf-page-head { display: flex; align-items: flex-end; gap: var(--space-3); flex-wrap: wrap; justify-content: space-between; }
+.tf-page-head-text { display: flex; flex-direction: column; gap: var(--space-1); min-width: 260px; flex: 1; }
+.tf-page-head-text h1, .tf-page-head-text p { margin: 0; }
+.tf-page-head-text p { color: var(--text-2); max-width: 640px; }
+
+/* Grillas de tarjetas */
+.tf-g4, .tf-g3, .tf-g2 { display: grid; gap: var(--space-3); }
+.tf-g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tf-g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tf-g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 1100px) { .tf-g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 820px) {
+  .tf-g4, .tf-g3, .tf-g2 { grid-template-columns: 1fr; }
+  .tf-hide-sm { display: none !important; }
+  .tf-page { padding: var(--space-4); }
+}
+
+/* Tarjeta con titulo en mayusculas (Embudo de ventas, Tours mas pedidos) */
+.tf-card-pad { padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-4); }
+.tf-card-title { font: 500 11px/16px var(--font-sans); letter-spacing: .04em; text-transform: uppercase; color: var(--text-3); margin: 0; }
+
+/* Switch (Configuracion: correos, avisos) */
+.tf-switch { all: unset; cursor: pointer; position: relative; flex: none; width: 40px; height: 24px; border-radius: var(--radius-full); background: var(--surface-4); }
+.tf-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--text-2); transition: transform .12s; }
+.tf-switch[aria-checked="true"] { background: var(--accent); }
+.tf-switch[aria-checked="true"]::after { background: var(--on-accent); transform: translateX(16px); }
+.tf-switch:disabled { cursor: not-allowed; opacity: .5; }
+.tf-switch:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* Modal: overlay a pantalla completa */
+.tf-overlay--fixed { position: fixed; inset: 0; z-index: 50; }
+.tf-modal { max-height: calc(100dvh - 2 * var(--space-8)); overflow: auto; }
+.tf-modal--wide { width: 640px; }
+
+/* Menu desplegable (usuario, avisos, opciones) */
+.tf-menu { position: absolute; z-index: 40; min-width: 220px; padding: var(--space-1); background: var(--surface-2); border-radius: var(--radius-lg); box-shadow: var(--shadow-overlay); display: flex; flex-direction: column; gap: 2px; }
+.tf-menu-item { all: unset; display: flex; align-items: center; gap: var(--space-2); min-height: 32px; padding: 0 var(--space-2); border-radius: var(--radius-sm); font: 500 13px/16px var(--font-sans); color: var(--text-2); cursor: pointer; }
+.tf-menu-item:hover { background: var(--surface-3); color: var(--text); }
+.tf-menu-item:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.tf-menu-item--danger { color: var(--danger-text); }
+.tf-menu-sep { height: 1px; background: var(--border); margin: var(--space-1) 0; }
+
+/* Select nativo dentro de .tf-input: flecha propia */
+.tf-input--select { position: relative; padding-right: var(--space-8); }
+.tf-input--select select { cursor: pointer; }
+.tf-input--select > .tf-ic:last-child { position: absolute; right: var(--space-3); pointer-events: none; }
+
+/* Fila de lista (Agentes, Avisos del equipo, Preguntas) */
+.tf-list-row { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-5); border-top: 1px solid var(--border); }
+.tf-list-row:first-child { border-top: 0; }
+
+/* Barra horizontal simple (Tours mas pedidos, mensajes por mes) */
+.tf-bar-track { height: 8px; border-radius: var(--radius-full); background: var(--surface-4); overflow: hidden; }
+.tf-bar-fill { height: 100%; border-radius: var(--radius-full); background: var(--chart-1); }
+
+/* Pestañas que son links: la actual lleva aria-current (no aria-selected) */
+.tf-tab[aria-current="page"] { color: var(--text); }
+.tf-tab[aria-current="page"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--accent); border-radius: 2px; }
+
+/* Celular (hasta 820 px): sin menu lateral, barra de abajo */
+.tf-mobile-only { display: none; }
+@media (max-width: 820px) { .tf-mobile-only { display: flex; } }
+.tf-mobile-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; height: calc(56px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); background: var(--surface-1); border-top: 1px solid var(--border); }
+.tf-mobile-tab { all: unset; flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font: 500 11px/14px var(--font-sans); color: var(--text-3); cursor: pointer; }
+.tf-mobile-tab[aria-current="page"] { color: var(--text); }
+.tf-mobile-tab:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.tf-mobile-badge { position: absolute; top: -6px; right: -12px; height: 16px; min-width: 16px; font-size: 10px; padding: 0 4px; }
+/* El contenido deja lugar a la barra de abajo (menos en el chat abierto) */
+@media (max-width: 820px) { .tf-main-pad { padding-bottom: calc(56px + env(safe-area-inset-bottom)); } }
+.tf-topbar { position: relative; align-items: center; gap: var(--space-1); height: 52px; padding: 0 var(--space-3); border-bottom: 1px solid var(--border); background: var(--surface-1); flex: none; }
+/* En la barra de arriba los menus abren hacia abajo y pegados a la derecha */
+.tf-topbar .tf-menu { top: calc(100% + 4px) !important; bottom: auto !important; left: auto !important; right: 8px !important; max-width: calc(100vw - 16px); }

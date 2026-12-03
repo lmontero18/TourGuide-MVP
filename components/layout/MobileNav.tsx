@@ -4,104 +4,93 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { Ellipsis, Lock } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useConversationsContext } from "@/components/providers/ConversationsProvider";
-import FeedbackButton from "@/components/feedback/FeedbackButton";
-import { isNavLocked, visibleNavItems } from "@/components/layout/Sidebar";
-import { LockIcon } from "@/components/ui/ProLock";
+import FeedbackDialog, { FeedbackMenuItem } from "@/components/feedback/FeedbackButton";
+import ThemeToggle from "@/components/layout/ThemeToggle";
+import type { AppTheme } from "@/components/layout/theme";
+import { activeNavHref, isNavLocked, visibleNavItems } from "@/components/layout/Sidebar";
+import { Badge, Icon } from "@/components/ui/tourfy";
 
-// Navegacion del celular (debajo de md): barra fija abajo con las 4 secciones
-// principales y "Mas" con el resto. En la compu se usa el Sidebar.
+// Navegacion del celular (hasta 820 px, donde se oculta el menu lateral):
+// barra fija abajo con las 4 secciones principales y "Mas" con el resto, el
+// tema y los comentarios.
 const PRIMARY = 4;
 
-export default function MobileNav() {
+export default function MobileNav({ theme }: { theme: AppTheme }) {
   const pathname = usePathname();
   const t = useTranslations("dashboard.sidebar");
   const { role, featureFlags } = useAuth();
   const { unreadTotal } = useConversationsContext();
   // Abierto "en" una ruta: al navegar se cierra solo, sin efecto.
   const [openAt, setOpenAt] = useState<string | null>(null);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const moreOpen = openAt === pathname;
   const setMoreOpen = (open: boolean) => setOpenAt(open ? pathname : null);
 
   const items = visibleNavItems(role, featureFlags);
   const primary = items.slice(0, PRIMARY);
   const rest = items.slice(PRIMARY);
-  const activeHref = items
-    .map((item) => item.href)
-    .filter((href) => pathname === href || pathname.startsWith(href + "/"))
-    .sort((a, b) => b.length - a.length)[0];
-  const restActive = rest.some((item) => item.href === activeHref);
-
-  const tab = "relative flex flex-1 flex-col items-center justify-center gap-0.5 text-[10.5px] font-semibold";
+  const active = activeNavHref(items, pathname);
+  const restActive = rest.some((item) => item.href === active);
 
   return (
     <>
-      {moreOpen && (
-        <div className="fixed inset-0 z-40 md:hidden" onClick={() => setMoreOpen(false)} aria-hidden>
-          <div className="absolute inset-0 bg-navy-950/30" />
-        </div>
-      )}
+      {moreOpen && <div className="tf-mobile-only tf-overlay tf-overlay--fixed" style={{ zIndex: 40 }} onClick={() => setMoreOpen(false)} aria-hidden />}
       {moreOpen && (
         <div
           role="menu"
           aria-label={t("more")}
-          className="fixed inset-x-3 z-50 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl md:hidden"
-          style={{ bottom: "calc(3.5rem + env(safe-area-inset-bottom) + 0.5rem)" }}
+          className="tf-menu tf-mobile-only"
+          style={{ position: "fixed", left: 12, right: 12, zIndex: 50, bottom: "calc(56px + env(safe-area-inset-bottom) + 8px)" }}
         >
           {rest.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              role="menuitem"
-              className={`flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium ${
-                item.href === activeHref ? "bg-navy-900/5 text-navy-900" : "text-slate-600"
-              }`}
-            >
-              {item.icon}
+            <Link key={item.href} href={item.href} role="menuitem" className="tf-menu-item" aria-current={item.href === active ? "page" : undefined} style={{ minHeight: 44 }}>
+              <Icon icon={item.icon} />
               {t(item.key)}
-              {isNavLocked(item, featureFlags) && <LockIcon size={12} className="ml-auto text-slate-400" />}
+              {isNavLocked(item, featureFlags) && <Icon icon={Lock} small className="ml-auto" />}
             </Link>
           ))}
-          <div className="mt-1 border-t border-slate-100 pt-1">
-            <FeedbackButton collapsed={false} />
+          <div className="tf-menu-sep" />
+          <FeedbackMenuItem
+            onClick={() => {
+              setMoreOpen(false);
+              setFeedbackOpen(true);
+            }}
+          />
+          <div style={{ display: "flex", justifyContent: "flex-end", padding: 4 }}>
+            <ThemeToggle initial={theme} />
           </div>
         </div>
       )}
-      <nav
-        aria-label={t("menu")}
-        className="fixed inset-x-0 bottom-0 z-30 flex border-t border-slate-200 bg-white md:hidden"
-        style={{ height: "calc(3.5rem + env(safe-area-inset-bottom))", paddingBottom: "env(safe-area-inset-bottom)" }}
-      >
-        {primary.map((item) => {
-          const active = item.href === activeHref;
-          return (
-            <Link key={item.href} href={item.href} className={`${tab} ${active ? "text-navy-900" : "text-slate-400"}`}>
-              <span className="relative">
-                {item.icon}
-                {item.key === "conversations" && unreadTotal > 0 && (
-                  <span className="absolute -right-2.5 -top-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-bold text-white">
-                    {unreadTotal > 99 ? "99+" : unreadTotal}
-                  </span>
-                )}
-              </span>
-              <span className="inline-flex max-w-full items-center gap-0.5 truncate px-1">
-                {t(item.key)}
-                {isNavLocked(item, featureFlags) && <LockIcon size={9} />}
-              </span>
-            </Link>
-          );
-        })}
+      <FeedbackDialog open={feedbackOpen} onClose={() => setFeedbackOpen(false)} />
+      <nav aria-label={t("menu")} className="tf-mobile-nav tf-mobile-only">
+        {primary.map((item) => (
+          <Link key={item.href} href={item.href} className="tf-mobile-tab" aria-current={item.href === active ? "page" : undefined}>
+            <span style={{ position: "relative", display: "inline-flex" }}>
+              <Icon icon={item.icon} />
+              {item.key === "conversations" && unreadTotal > 0 && (
+                <Badge attention className="tf-mobile-badge">
+                  {unreadTotal > 99 ? "99+" : unreadTotal}
+                </Badge>
+              )}
+            </span>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 2, maxWidth: "100%", overflow: "hidden" }}>
+              {t(item.key)}
+              {isNavLocked(item, featureFlags) && <Icon icon={Lock} small />}
+            </span>
+          </Link>
+        ))}
         <button
           type="button"
+          className="tf-mobile-tab"
           onClick={() => setMoreOpen(!moreOpen)}
           aria-expanded={moreOpen}
           aria-haspopup="menu"
-          className={`${tab} ${moreOpen || restActive ? "text-navy-900" : "text-slate-400"}`}
+          aria-current={restActive ? "page" : undefined}
         >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
-            <circle cx="5" cy="12" r="1.2" /><circle cx="12" cy="12" r="1.2" /><circle cx="19" cy="12" r="1.2" />
-          </svg>
+          <Icon icon={Ellipsis} />
           {t("more")}
         </button>
       </nav>

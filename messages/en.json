@@ -256,9 +256,15 @@
     "proLock": {
       "sent": "Done, we let the Tourfy team know. We'll get back to you soon.",
       "error": "Couldn't send it. Please try again.",
-      "teamSales": {"title": "Sales and leads per person on Pro", "description": "How much each team member sold and how many of their customers booked."},
+      "teamSales": {
+        "title": "Sales and leads per person on Pro",
+        "description": "How much each team member sold and how many of their customers booked."
+      },
       "exportLocked": "Exporting to CSV is part of the Pro plan.",
-      "ficha": {"title": "Full customer card on Pro", "description": "Stages, next step and follow-up for every customer."},
+      "ficha": {
+        "title": "Full customer card on Pro",
+        "description": "Stages, next step and follow-up for every customer."
+      },
       "badge": "Pro",
       "cta": "Upgrade to Pro",
       "message": "{agency} wants to upgrade to Tourfy Pro (from: {feature}).",
@@ -308,7 +314,13 @@
       "more": "More",
       "menu": "Menu",
       "bookings": "Bookings",
-      "poweredBy": "Powered by Tourfy"
+      "poweredBy": "Powered by Tourfy",
+      "sectionWork": "Work",
+      "sectionBusiness": "Business",
+      "sectionBot": "Your bot",
+      "sectionAccount": "Account",
+      "nav": "Main",
+      "toursNoPrice": "{count, plural, one {# tour without a price} other {# tours without a price}}"
     },
     "tours": {
       "title": "What your bot knows",
@@ -1103,7 +1115,7 @@
       "sound": "Sound",
       "denied": "You blocked notifications in this browser. Enable them from the lock icon in the address bar.",
       "unsupported": "This browser doesn't support desktop notifications.",
-      "events": "We notify you when the bot asks for a person, when a customer writes in one of your conversations (even one you had resolved), when another agent takes a conversation you had, and when Meta doesn't deliver a message you sent.",
+      "events": "We alert you when the bot asks for a person, when a customer writes in one of your conversations (even if you had resolved it), when another agent takes a conversation you had, and when Meta fails to deliver a message you sent.",
       "failedTitle": "Your message to {name} wasn't delivered",
       "assignedTitle": "{name} was assigned to you",
       "assignedBody": "Open the conversation to reply.",
@@ -1527,8 +1539,8 @@
       "resolved": "Resolved"
     },
     "theme": {
-      "dark": "Dark mode",
-      "light": "Light mode"
+      "dark": "Switch to dark theme",
+      "light": "Switch to light theme"
     }
   },
   "blog": {

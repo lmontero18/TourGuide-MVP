@@ -63,15 +63,51 @@
   --color-slate-600: var(--slate-600);
   --font-display: var(--font-bricolage);
   --font-body: var(--font-jakarta);
+
+  /* Design system de Tourfy (styles/tourfy/tokens.css). Los tokens solo
+     existen dentro de .tf-theme (panel, landing, login): bg-surface-2,
+     text-fg-2, border-line... afuera no resuelven. */
+  --color-bg: var(--bg);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-surface-4: var(--surface-4);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-line-control: var(--border-control);
+  --color-fg: var(--text);
+  --color-fg-2: var(--text-2);
+  --color-fg-3: var(--text-3);
+  --color-fg-disabled: var(--text-disabled);
+  --color-accent-hover: var(--accent-hover);
+  --color-on-accent: var(--on-accent);
+  --color-focus: var(--focus);
+  --color-success: var(--success);
+  --color-success-text: var(--success-text);
+  --color-success-bg: var(--success-bg);
+  --color-danger: var(--danger);
+  --color-danger-text: var(--danger-text);
+  --color-danger-bg: var(--danger-bg);
+  --color-warning: var(--warning);
+  --color-warning-text: var(--warning-text);
+  --color-warning-bg: var(--warning-bg);
+  --color-info: var(--info);
+  --color-info-text: var(--info-text);
+  --color-info-bg: var(--info-bg);
+  --color-negocio: var(--negocio);
+  --color-negocio-text: var(--negocio-text);
+  --color-negocio-bg: var(--negocio-bg);
 }
 
-/* ── Modo oscuro (prueba, flag inboxPreview: components/layout/ThemeToggle) ──
+/* ── Modo oscuro de la paleta vieja dentro del panel (.tf-app) ──
+   Queda para lo que todavia usa clases de Tailwind de colores (red-50,
+   green-700...). Los grises y el navy los pisa el puente de mas abajo.
    No hay clases dark: en los componentes. Se invierten las variables de color:
    los grises y el navy se dan vuelta (el texto navy pasa a claro, los botones
    navy pasan a claros con texto oscuro), "white" pasa a ser el panel oscuro y
    los tonos de color claros (green-50, red-100...) pasan a tintes sobre oscuro
    mientras los oscuros (green-700, red-800...) pasan a claros para leerse. */
-html[data-theme="dark"] {
+.tf-app[data-theme="dark"] {
   color-scheme: dark;
 
   --white: #0e0e11;
@@ -199,48 +235,48 @@ html[data-theme="dark"] {
 
 /* Mensajes del equipo en el chat: gris un poco mas claro que el fondo, no
    blanco (el navy invertido quedaba casi blanco). */
-html[data-theme="dark"] .bubble-own {
+.tf-app[data-theme="dark"] .bubble-own {
   background-color: #2f2f37;
   color: #f4f4f5;
 }
 /* Dentro de la burbuja: "Tu", hora, tildes y la tarjeta de PDF usan blanco
    con transparencia, y "white" en oscuro es el panel. */
-html[data-theme="dark"] .bubble-own .text-white\/50,
-html[data-theme="dark"] .bubble-own .text-white\/60 {
+.tf-app[data-theme="dark"] .bubble-own .text-white\/50,
+.tf-app[data-theme="dark"] .bubble-own .text-white\/60 {
   color: #a1a1aa;
 }
 /* Tildes de "leido": el sky-300 claro, no el tinte oscuro del modo oscuro. */
-html[data-theme="dark"] .bubble-own .text-sky-300 {
+.tf-app[data-theme="dark"] .bubble-own .text-sky-300 {
   color: #7dd3fc;
 }
-html[data-theme="dark"] .bubble-own .bg-white\/10 {
+.tf-app[data-theme="dark"] .bubble-own .bg-white\/10 {
   background-color: rgb(255 255 255 / 0.08);
 }
-html[data-theme="dark"] .bubble-own .hover\:bg-white\/15:hover {
+.tf-app[data-theme="dark"] .bubble-own .hover\:bg-white\/15:hover {
   background-color: rgb(255 255 255 / 0.12);
 }
 
 /* Vista previa de plantillas: colores del modo oscuro de WhatsApp. */
-html[data-theme="dark"] .wa-preview {
+.tf-app[data-theme="dark"] .wa-preview {
   background-color: #0b141a;
 }
-html[data-theme="dark"] .wa-preview-bubble {
+.tf-app[data-theme="dark"] .wa-preview-bubble {
   background-color: #202c33;
   border-color: #2a3942;
 }
-html[data-theme="dark"] .wa-preview .text-\[\#111b21\] {
+.tf-app[data-theme="dark"] .wa-preview .text-\[\#111b21\] {
   color: #e9edef;
 }
-html[data-theme="dark"] .wa-preview .text-\[\#667781\] {
+.tf-app[data-theme="dark"] .wa-preview .text-\[\#667781\] {
   color: #8696a0;
 }
-html[data-theme="dark"] .wa-preview .border-slate-100 {
+.tf-app[data-theme="dark"] .wa-preview .border-slate-100 {
   border-color: #2a3942;
 }
 
 /* Fondos de modales y paneles: oscurecen, no aclaran. */
-html[data-theme="dark"] .bg-navy-900\/25,
-html[data-theme="dark"] .bg-navy-900\/30 {
+.tf-app[data-theme="dark"] .bg-navy-900\/25,
+.tf-app[data-theme="dark"] .bg-navy-900\/30 {
   background-color: rgb(0 0 0 / 0.55);
 }
 
@@ -421,3 +457,36 @@ body {
 /* ── WhatsApp green accent for specific elements ── */
 .whatsapp-green { color: #25D366; }
 .bg-whatsapp { background-color: #25D366; }
+
+/* ── Puente: paleta vieja -> tokens del design system (solo en el panel) ──
+   Lo que todavia usa slate/navy/white de Tailwind toma los colores del tema
+   (oscuro o claro) sin reescribirlo: blanco = superficie, slate = superficies,
+   bordes y textos secundarios, navy = texto principal. Va despues del bloque
+   de modo oscuro para ganarle con la misma especificidad. */
+.tf-app[data-theme] {
+  --white: var(--surface-2);
+  --navy-950: var(--text);
+  --navy-900: var(--text);
+  --navy-800: var(--text);
+  --navy-700: var(--text-2);
+  --navy-600: var(--text-2);
+  --navy-500: var(--text-2);
+  --slate-50: var(--surface-1);
+  --slate-100: var(--surface-3);
+  --slate-200: var(--border-strong);
+  --slate-300: var(--border-control);
+  --slate-400: var(--text-3);
+  --slate-500: var(--text-2);
+  --slate-600: var(--text-2);
+  --color-slate-700: var(--text);
+  --color-slate-800: var(--text);
+  --color-slate-900: var(--text);
+  --blue-500: var(--info);
+  --blue-400: var(--info);
+  --blue-300: var(--info-bg);
+  /* Bricolage y Jakarta (fuentes viejas) pasan a Geist */
+  --font-bricolage: var(--font-geist-sans);
+  --font-jakarta: var(--font-geist-sans);
+}
+/* text-white sobre botones navy (que ahora son del color del texto) */
+.tf-app[data-theme="dark"] { --color-white: var(--surface-2); }

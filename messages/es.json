@@ -256,9 +256,15 @@
     "proLock": {
       "sent": "Listo, le avisamos al equipo de Tourfy. Te escribimos pronto.",
       "error": "No se pudo enviar. Intenta otra vez.",
-      "teamSales": {"title": "Ventas y leads por persona en Pro", "description": "Cuánto vendió cada persona del equipo y qué parte de sus clientes reservó."},
+      "teamSales": {
+        "title": "Ventas y leads por persona en Pro",
+        "description": "Cuánto vendió cada persona del equipo y qué parte de sus clientes reservó."
+      },
       "exportLocked": "Exportar a CSV es parte del plan Pro.",
-      "ficha": {"title": "Ficha completa en Pro", "description": "Estados, próximo paso y seguimiento de cada cliente."},
+      "ficha": {
+        "title": "Ficha completa en Pro",
+        "description": "Estados, próximo paso y seguimiento de cada cliente."
+      },
       "badge": "Pro",
       "cta": "Pasar a Pro",
       "message": "{agency} quiere pasar a Tourfy Pro (desde: {feature}).",
@@ -308,7 +314,13 @@
       "more": "Más",
       "menu": "Menú",
       "bookings": "Reservas",
-      "poweredBy": "Powered by Tourfy"
+      "poweredBy": "Powered by Tourfy",
+      "sectionWork": "Trabajo",
+      "sectionBusiness": "Negocio",
+      "sectionBot": "Tu bot",
+      "sectionAccount": "Cuenta",
+      "nav": "Principal",
+      "toursNoPrice": "{count, plural, one {# tour sin precio} other {# tours sin precio}}"
     },
     "tours": {
       "title": "Lo que sabe tu bot",
@@ -1527,8 +1539,8 @@
       "resolved": "Resuelta"
     },
     "theme": {
-      "dark": "Modo oscuro",
-      "light": "Modo claro"
+      "dark": "Cambiar a tema oscuro",
+      "light": "Cambiar a tema claro"
     }
   },
   "blog": {
