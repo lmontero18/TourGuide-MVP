@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import { localizedPath } from "@/i18n/routing";
@@ -63,39 +64,17 @@ export function Footer({ c, locale }: { c: LandingContent; locale: Locale }) {
       <div className="lp-wrap caption lp-copy lp-reveal" style={{ color: "var(--text-3)", paddingBottom: 32 }}>
         {f.copyright}
       </div>
-      {/* "Tourfy" gigante en relieve que sube al llegar (Reveal.tsx + landing.css) */}
-      <div className="lp-wrap lp-reveal lp-wm" aria-hidden="true" style={{ overflow: "hidden", pointerEvents: "none", userSelect: "none" }}>
-        <svg viewBox="0 0 1000 178" style={{ display: "block", width: "100%", height: "auto" }} aria-hidden="true">
-          <defs>
-            <linearGradient id="tf-wm-fill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" style={{ stopColor: "color-mix(in srgb, var(--text) 20%, var(--bg))" }} />
-              <stop offset="1" style={{ stopColor: "color-mix(in srgb, var(--text) 4%, var(--bg))" }} />
-            </linearGradient>
-            <linearGradient id="tf-wm-edge" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" style={{ stopColor: "color-mix(in srgb, var(--text) 45%, var(--bg))" }} />
-              <stop offset="0.8" style={{ stopColor: "color-mix(in srgb, var(--text) 8%, var(--bg))" }} />
-            </linearGradient>
-          </defs>
-          <text
-            className="lp-wm-edge"
-            x="2"
-            y="235.5"
-            textLength="996"
-            lengthAdjust="spacingAndGlyphs"
-            style={{ fontFamily: "var(--font-sans)", fontWeight: 600, fontSize: 318, letterSpacing: "-0.02em", fill: "url(#tf-wm-edge)" }}
-          >
-            Tourfy
-          </text>
-          <text
-            x="2"
-            y="238"
-            textLength="996"
-            lengthAdjust="spacingAndGlyphs"
-            style={{ fontFamily: "var(--font-sans)", fontWeight: 600, fontSize: 318, letterSpacing: "-0.02em", fill: "url(#tf-wm-fill)" }}
-          >
-            Tourfy
-          </text>
-        </svg>
+      {/* "Tourfy" gigante en relieve: las letras saltan una por una al llegar
+          (Reveal.tsx pone .is-in) y se levantan al pasar el mouse. El relieve
+          es text-shadow de cada letra, asi se ve 3D desde el primer cuadro. */}
+      <div className="lp-wrap lp-reveal lp-wm" aria-hidden="true">
+        <div className="lp-wm-word">
+          {"Tourfy".split("").map((letter, i) => (
+            <span key={i} className="lp-wm-l" style={{ "--i": i } as CSSProperties}>
+              {letter}
+            </span>
+          ))}
+        </div>
       </div>
     </footer>
   );

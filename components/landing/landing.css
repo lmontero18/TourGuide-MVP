@@ -110,14 +110,28 @@
 /* ── Aparicion al hacer scroll (components/landing/Reveal.tsx pone .lp-js) ── */
 .lp-js .lp-reveal { opacity: 0; transform: translateY(16px); transition: opacity .8s var(--lp-ease) var(--d, 0ms), transform .9s var(--lp-ease) var(--d, 0ms), border-color .3s, box-shadow .3s; }
 .lp-js .lp-reveal.is-in { opacity: 1; transform: none; }
-.lp-js .lp-wm.lp-reveal { opacity: 1; transform: none; }
-.lp-js .lp-wm svg { transform: translateY(40%); opacity: 0; transition: transform 1.6s var(--lp-ease) .15s, opacity 1.2s ease .15s; }
-.lp-js .lp-wm.is-in svg { transform: none; opacity: 1; }
-.lp-js .lp-wm .lp-wm-edge { opacity: 0; transition: opacity 1.2s ease 1.1s; }
-.lp-js .lp-wm.is-in .lp-wm-edge { opacity: 1; }
 .lp-js .lp-reveal.is-in.lp-lift:hover { transform: translateY(-2px); }
 .lp-js .lp-reveal-img img { transform: scale(1.04); transition: transform 1.8s var(--lp-ease); }
 .lp-js .lp-reveal-img.is-in img { transform: none; }
+
+/* ── "Tourfy" gigante del footer ──
+   Ocupa el ancho del contenedor (cqw) y se corta abajo. El relieve es una
+   pila de text-shadow hacia arriba, mas oscura que la cara. */
+.lp-wm { container-type: inline-size; overflow: hidden; user-select: none; }
+.lp-wm-word { display: flex; height: 0.6em; font: 600 33.4cqw/1 var(--font-sans); letter-spacing: -0.04em; padding-top: 0.06em; -webkit-mask-image: linear-gradient(to bottom, #000 35%, transparent 100%); mask-image: linear-gradient(to bottom, #000 35%, transparent 100%); }
+.lp-wm-l {
+  --wm-face: color-mix(in srgb, var(--text) 16%, var(--bg));
+  --wm-edge: color-mix(in srgb, var(--text) 34%, var(--bg));
+  display: inline-block; color: var(--wm-face);
+  text-shadow: 0 -1px 0 var(--wm-edge), 0 -2px 0 var(--wm-edge), 0 -3px 0 var(--wm-edge), 0 -4px 0 color-mix(in srgb, var(--text) 44%, var(--bg));
+  transition: transform .5s cubic-bezier(.34, 1.56, .64, 1);
+}
+.lp-wm-l:hover { transform: translateY(-0.06em) rotate(-2deg); }
+/* Entrada: cada letra salta desde abajo con un rebote, una detras de otra */
+.lp-js .lp-wm.lp-reveal { opacity: 1; transform: none; }
+.lp-js .lp-wm .lp-wm-l { transform: translateY(0.7em) rotate(6deg); transition: transform .9s cubic-bezier(.34, 1.56, .64, 1) calc(var(--i) * 70ms + 100ms); }
+.lp-js .lp-wm.is-in .lp-wm-l { transform: none; }
+.lp-js .lp-wm.is-in .lp-wm-l:hover { transform: translateY(-0.06em) rotate(-2deg); transition-delay: 0ms; transition-duration: .5s; }
 
 /* ── Caracteristicas (bento) ── */
 .lp-bento { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
