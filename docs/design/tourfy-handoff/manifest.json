@@ -1,0 +1,212 @@
+[
+  {
+    "n": 1,
+    "file": "screens/01-Main.html",
+    "screenshot": "screenshots/01-Main.png",
+    "section": "Conversaciones",
+    "title": "Conversaciones",
+    "width": 1440,
+    "height": 900,
+    "suggested_route": "/conversaciones"
+  },
+  {
+    "n": 2,
+    "file": "screens/02-Leads.html",
+    "screenshot": "screenshots/02-Leads.png",
+    "section": "Leads",
+    "title": "Leads",
+    "width": 1440,
+    "height": 1180,
+    "suggested_route": "/leads"
+  },
+  {
+    "n": 3,
+    "file": "screens/03-LeadsFicha.html",
+    "screenshot": "screenshots/03-LeadsFicha.png",
+    "section": "Leads",
+    "title": "Leads con ficha abierta",
+    "width": 1440,
+    "height": 1180,
+    "suggested_route": "/leads (ficha abierta, panel lateral)"
+  },
+  {
+    "n": 4,
+    "file": "screens/04-Tours.html",
+    "screenshot": "screenshots/04-Tours.png",
+    "section": "Tours y preguntas",
+    "title": "Tours",
+    "width": 1440,
+    "height": 1000,
+    "suggested_route": "/tours"
+  },
+  {
+    "n": 5,
+    "file": "screens/05-ToursDetalle.html",
+    "screenshot": "screenshots/05-ToursDetalle.png",
+    "section": "Tours y preguntas",
+    "title": "Detalle de un tour",
+    "width": 1440,
+    "height": 1000,
+    "suggested_route": "/tours/[id]"
+  },
+  {
+    "n": 6,
+    "file": "screens/06-ToursAgencia.html",
+    "screenshot": "screenshots/06-ToursAgencia.png",
+    "section": "Tours y preguntas",
+    "title": "Tu agencia",
+    "width": 1440,
+    "height": 1000,
+    "suggested_route": "/tours/agencia"
+  },
+  {
+    "n": 7,
+    "file": "screens/07-ToursPreguntas.html",
+    "screenshot": "screenshots/07-ToursPreguntas.png",
+    "section": "Tours y preguntas",
+    "title": "Preguntas frecuentes",
+    "width": 1440,
+    "height": 1000,
+    "suggested_route": "/tours/preguntas"
+  },
+  {
+    "n": 8,
+    "file": "screens/08-ToursRecogidas.html",
+    "screenshot": "screenshots/08-ToursRecogidas.png",
+    "section": "Tours y preguntas",
+    "title": "Recogidas",
+    "width": 1440,
+    "height": 1000,
+    "suggested_route": "/tours/recogidas"
+  },
+  {
+    "n": 9,
+    "file": "screens/09-Metricas.html",
+    "screenshot": "screenshots/09-Metricas.png",
+    "section": "Métricas",
+    "title": "Métricas · Negocio",
+    "width": 1440,
+    "height": 1000,
+    "suggested_route": "/metricas (pestaña Negocio)"
+  },
+  {
+    "n": 10,
+    "file": "screens/10-MetricasEquipo.html",
+    "screenshot": "screenshots/10-MetricasEquipo.png",
+    "section": "Métricas",
+    "title": "Métricas · Equipo",
+    "width": 1440,
+    "height": 900,
+    "suggested_route": "/metricas (pestaña Equipo)"
+  },
+  {
+    "n": 11,
+    "file": "screens/11-MetricasBot.html",
+    "screenshot": "screenshots/11-MetricasBot.png",
+    "section": "Métricas",
+    "title": "Métricas · Bot y actividad",
+    "width": 1440,
+    "height": 1240,
+    "suggested_route": "/metricas (pestaña Bot y actividad)"
+  },
+  {
+    "n": 12,
+    "file": "screens/12-Plantillas.html",
+    "screenshot": "screenshots/12-Plantillas.png",
+    "section": "Plantillas",
+    "title": "Plantillas (vacío)",
+    "width": 1440,
+    "height": 1060,
+    "suggested_route": "/plantillas (estado vacío)"
+  },
+  {
+    "n": 13,
+    "file": "screens/13-PlantillasNueva.html",
+    "screenshot": "screenshots/13-PlantillasNueva.png",
+    "section": "Plantillas",
+    "title": "Nueva plantilla",
+    "width": 1440,
+    "height": 1000,
+    "suggested_route": "/plantillas/nueva"
+  },
+  {
+    "n": 14,
+    "file": "screens/14-PlantillasLista.html",
+    "screenshot": "screenshots/14-PlantillasLista.png",
+    "section": "Plantillas",
+    "title": "Plantillas con contenido (ejemplo)",
+    "width": 1440,
+    "height": 900,
+    "suggested_route": "/plantillas (con contenido)"
+  },
+  {
+    "n": 15,
+    "file": "screens/15-Agentes.html",
+    "screenshot": "screenshots/15-Agentes.png",
+    "section": "Agentes",
+    "title": "Agentes",
+    "width": 1440,
+    "height": 900,
+    "suggested_route": "/agentes"
+  },
+  {
+    "n": 16,
+    "file": "screens/16-Configuracion.html",
+    "screenshot": "screenshots/16-Configuracion.png",
+    "section": "Configuración",
+    "title": "Configuración · General",
+    "width": 1440,
+    "height": 900,
+    "suggested_route": "/configuracion (General)"
+  },
+  {
+    "n": 17,
+    "file": "screens/17-ConfigWhatsapp.html",
+    "screenshot": "screenshots/17-ConfigWhatsapp.png",
+    "section": "Configuración",
+    "title": "Configuración · WhatsApp",
+    "width": 1440,
+    "height": 900,
+    "suggested_route": "/configuracion/whatsapp"
+  },
+  {
+    "n": 18,
+    "file": "screens/18-ConfigCorreos.html",
+    "screenshot": "screenshots/18-ConfigCorreos.png",
+    "section": "Configuración",
+    "title": "Configuración · Correos",
+    "width": 1440,
+    "height": 900,
+    "suggested_route": "/configuracion/correos"
+  },
+  {
+    "n": 19,
+    "file": "screens/19-ConfigAvisos.html",
+    "screenshot": "screenshots/19-ConfigAvisos.png",
+    "section": "Configuración",
+    "title": "Configuración · Avisos del equipo",
+    "width": 1440,
+    "height": 900,
+    "suggested_route": "/configuracion/avisos"
+  },
+  {
+    "n": 20,
+    "file": "screens/20-ConfigFacturacion.html",
+    "screenshot": "screenshots/20-ConfigFacturacion.png",
+    "section": "Configuración",
+    "title": "Configuración · Facturación",
+    "width": 1440,
+    "height": 900,
+    "suggested_route": "/configuracion/facturacion"
+  },
+  {
+    "n": 21,
+    "file": "screens/21-AvisosCampana.html",
+    "screenshot": "screenshots/21-AvisosCampana.png",
+    "section": "Configuración",
+    "title": "Menú de avisos (campana)",
+    "width": 1440,
+    "height": 900,
+    "suggested_route": "menú de avisos (campana) — overlay global"
+  }
+]

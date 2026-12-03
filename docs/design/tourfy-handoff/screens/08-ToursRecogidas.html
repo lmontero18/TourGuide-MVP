@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tourfy · Recogidas</title>
+<!-- Referencia visual estática exportada del canvas de diseño de Tourfy. No es código de producción. -->
+<link rel="stylesheet" href="../design-system/tokens.css">
+<link rel="stylesheet" href="../design-system/components.css">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:var(--bg)}
+a{color:var(--text)}a:hover{color:var(--text-2)}
+.tf-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.tf-shell{display:grid;grid-template-columns:var(--sidebar-w) minmax(0,1fr)}
+.tf-g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tf-g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tf-g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:1100px){.tf-g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:820px){.tf-shell{grid-template-columns:1fr}.tf-shell > .tf-side{display:none}.tf-g4,.tf-g3,.tf-g2{grid-template-columns:1fr}.tf-hide-sm{display:none !important}}
+</style>
+</head>
+<body>
+<div class="tf-shell" data-theme="dark" style="width: 100%; min-height: 1000px; background: var(--bg); color: var(--text); font-family: var(--font-sans)">
+  <nav class="tf-side" aria-label="Principal" style="width: auto; min-height: 100%">
+    <div class="tf-brand"><div class="tf-brand-logo">EC</div><div><div class="tf-brand-name">Ecoterra Costa Rica</div><div class="tf-field-help">La Fortuna</div></div></div>
+    <label class="tf-input tf-input--search" style="height: 32px"><svg class="tf-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span class="tf-sr">Buscar</span><input placeholder="Buscar"><span class="tf-kbd">⌘K</span></label>
+    <div class="tf-nav"><div class="tf-nav-label">Trabajo</div><a class="tf-nav-item" href="#"><svg class="tf-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Conversaciones</a><a class="tf-nav-item" href="#"><svg class="tf-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5v11"/><path d="M12 5v6"/><path d="M18 5v14"/></svg>Leads</a></div><div class="tf-nav"><div class="tf-nav-label">Negocio</div><a class="tf-nav-item" href="#"><svg class="tf-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>Métricas</a></div><div class="tf-nav"><div class="tf-nav-label">Tu bot</div><a class="tf-nav-item" href="#" aria-current="page"><svg class="tf-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>Tours y preguntas<span class="tf-badge">2</span></a><a class="tf-nav-item" href="#"><svg class="tf-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>Plantillas</a></div><div class="tf-nav"><div class="tf-nav-label">Cuenta</div><a class="tf-nav-item" href="#"><svg class="tf-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Agentes</a><a class="tf-nav-item" href="#"><svg class="tf-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>Configuración</a></div>
+    <div style="margin-top: auto; display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; align-items: center; gap: 8px; padding: 8px; border-top: 1px solid var(--border)">
+        <span class="tf-avatar">LM</span>
+        <span class="label" style="flex: 1; color: var(--text-2)">Luis Montero</span>
+        <button class="tf-btn tf-btn--ghost tf-btn--icon tf-btn--sm" style="width: 28px" aria-label="Cambiar a tema claro"><svg class="tf-ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></button>
+        <button class="tf-btn tf-btn--ghost tf-btn--icon tf-btn--sm" style="width: 28px" aria-label="Avisos"><svg class="tf-ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></button>
+      </div>
+      <div class="tf-powered" style="margin-top: 0">Powered by Tourfy</div>
+    </div>
+  </nav>
+  <main style="position: relative; display: flex; flex-direction: column; gap: 24px; padding: 32px; min-width: 0">
+    <header style="display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; justify-content: space-between">
+        <div style="display: flex; flex-direction: column; gap: 4px; min-width: 260px; flex: 1">
+          <h1 class="page-title" style="margin: 0; color: var(--text)">Lo que sabe tu bot</h1>
+          <p class="body" style="margin: 0; color: var(--text-2); max-width: 640px">Tus tours, la información de tu agencia y las preguntas frecuentes. El bot responde con esto. Los cambios se guardan solos.</p>
+        </div>
+        <div class="tf-row"></div>
+      </header>
+    <div class="tf-tabs" role="tablist">
+      <button class="tf-tab" role="tab" aria-selected="false">Tours <span class="tf-badge">20</span></button>
+      <button class="tf-tab" role="tab" aria-selected="false">Tu agencia <span class="tf-badge">5</span></button>
+      <button class="tf-tab" role="tab" aria-selected="false">Preguntas frecuentes <span class="tf-badge">4</span></button>
+      <button class="tf-tab" role="tab" aria-selected="true">Recogidas <span class="tf-chip tf-chip--bot">Nuevo</span></button>
+    </div>
+    <div class="tf-empty">
+      <div class="tf-empty-icon"><svg class="tf-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></div>
+      <div class="tf-empty-title">Todavía no hay horarios de recogida</div>
+      <div class="tf-empty-text">Sin esta tabla, el bot no puede decirle al cliente a qué hora lo pasan a buscar a su hotel.</div>
+      <div class="tf-row" style="justify-content: center"><button class="tf-btn tf-btn--primary"><svg class="tf-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>Subir Excel (.xlsx)</button><button class="tf-btn tf-btn--ghost">Armar la tabla a mano</button></div>
+    </div>
+    <div class="tf-g3"><div class="tf-card" style="padding: 16px; display: flex; gap: 12px; align-items: flex-start; border-radius: var(--radius-xl)">
+        <span class="tf-badge" style="flex: none">1</span>
+        <div style="display: flex; flex-direction: column; gap: 2px"><span class="item-title">Sube tu Excel</span><span class="body" style="color: var(--text-2)">El mismo que ya usa tu equipo: hoteles en la primera columna y tours arriba, con la hora de recogida en cada celda.</span></div>
+      </div><div class="tf-card" style="padding: 16px; display: flex; gap: 12px; align-items: flex-start; border-radius: var(--radius-xl)">
+        <span class="tf-badge" style="flex: none">2</span>
+        <div style="display: flex; flex-direction: column; gap: 2px"><span class="item-title">Lo agrupamos por zonas</span><span class="body" style="color: var(--text-2)">Leemos el archivo y agrupamos los hoteles cercanos en zonas.</span></div>
+      </div><div class="tf-card" style="padding: 16px; display: flex; gap: 12px; align-items: flex-start; border-radius: var(--radius-xl)">
+        <span class="tf-badge" style="flex: none">3</span>
+        <div style="display: flex; flex-direction: column; gap: 2px"><span class="item-title">Revisas antes de guardar</span><span class="body" style="color: var(--text-2)">Confirmas las horas. Desde ahí el bot le dice a cada cliente a qué hora lo recogen.</span></div>
+      </div></div>
+    
+  </main>
+</div>
+</body>
+</html>
