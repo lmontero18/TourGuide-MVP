@@ -1,0 +1,25 @@
+{
+  "v": 3,
+  "assetGroups": {},
+  "blobs": {},
+  "createdOnFiles": {
+    "at": "2026-11-14T22:02:59Z",
+    "v": 1
+  },
+  "docs": {
+    "readme": "project/README.md",
+    "sections": []
+  },
+  "groups": [],
+  "lastChange": {
+    "at": "2026-11-14T22:02:59Z",
+    "by": "Luis Montero",
+    "note": "Primera versión: tokens oscuro/claro y 17 componentes con estados",
+    "via": "Claude (chat)"
+  },
+  "layout": "files",
+  "libraries": [],
+  "namespace": "Tourfy",
+  "sections": {},
+  "title": "Tourfy"
+}

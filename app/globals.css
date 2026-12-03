@@ -1,5 +1,9 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
+/* El design system de Tourfy tiene una clase de texto `.overline` (rotulos en
+   mayusculas). Sin esto Tailwind genera su utilidad `overline` (una linea
+   sobre el texto) al verla en los componentes. */
+@source not inline("overline");
 
 :root {
   /* Navy spectrum */

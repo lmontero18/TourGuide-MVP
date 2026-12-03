@@ -1,0 +1,47 @@
+<!-- @dsCard height=300 -->
+<div class="cv">
+<!--
+blocks: accent ×2 (104×120 slab, 224×56 two-wide), chart-3 tiles (104 wide, 56–88 tall), stage-cotizando / stage-listo / stage-reservado as 6px column bars
+arrangement: four kanban columns from x=496 bleeding off the right and bottom edges, the white slabs where a lead is about to close
+pattern: geometric, modular, dense UI — tiles cut by radius-lg, one merged two-wide, because Tourfy's core view is a 5-stage kanban whose only colour is the stage bar
+scales: column pitch 104 + space-4 gap, bar-to-tile space-3 (12), tile gap space-3, tile corners radius-lg (12), bars radius-full
+-->
+<svg class="art" viewBox="0 0 960 300" width="960" height="300" aria-hidden="true">
+  <rect class="bar-a" x="496" y="28" width="104" height="6" />
+  <rect class="tile" x="496" y="46" width="104" height="72" />
+  <rect class="tile" x="496" y="130" width="104" height="56" />
+  <rect class="tile" x="496" y="198" width="104" height="120" />
+
+  <rect class="bar-b" x="616" y="28" width="104" height="6" />
+  <rect class="ink" x="616" y="46" width="104" height="120" />
+  <rect class="tile" x="616" y="178" width="104" height="56" />
+  <rect class="tile" x="616" y="246" width="104" height="72" />
+
+  <rect class="bar-c" x="736" y="28" width="104" height="6" />
+  <rect class="bar-n" x="856" y="28" width="120" height="6" />
+  <rect class="ink" x="736" y="46" width="240" height="56" />
+  <rect class="tile" x="736" y="114" width="104" height="88" />
+  <rect class="tile" x="856" y="114" width="120" height="56" />
+  <rect class="tile" x="856" y="182" width="120" height="136" />
+  <rect class="tile" x="736" y="214" width="104" height="104" />
+</svg>
+<div class="txt">
+  <div class="name">Tourfy</div>
+  <div class="tag">Sobrio, rápido, confiable: la bandeja que vende tours.</div>
+</div>
+</div>
+<style>
+  html, body { margin: 0; background: var(--bg); }
+  .cv { position: relative; width: 960px; height: 300px; overflow: hidden; background: var(--bg); }
+  .art { position: absolute; inset: 0; }
+  .tile { fill: var(--chart-3); rx: var(--radius-lg); }
+  .ink { fill: var(--accent); rx: var(--radius-lg); }
+  .bar-a { fill: var(--stage-cotizando); rx: 3px; }
+  .bar-b { fill: var(--stage-listo); rx: 3px; }
+  .bar-c { fill: var(--stage-reservado); rx: 3px; }
+  .bar-n { fill: var(--chart-2); rx: 3px; }
+  .txt { position: absolute; left: 48px; bottom: 40px; max-width: 400px; }
+  .name { font-family: var(--font-sans); font-weight: 600; font-size: 112px; line-height: .92; letter-spacing: -0.04em; color: var(--text); }
+  .tag { margin-top: 16px; font-family: var(--font-sans); font-size: 14px; line-height: 20px; color: var(--text-2); }
+</style>
+<script>void 0;</script>
