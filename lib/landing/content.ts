@@ -6,7 +6,7 @@ import type { Locale } from "@/i18n/config";
 // - Español: copiado tal cual del diseño (docs/design/tourfy-landing-handoff).
 //   La landing usa "usted" a proposito: le habla al dueño de la agencia.
 // - Ingles: BORRADOR para revisar.
-// - Los textos entre corchetes ([X], [X minutos], [correo]...) son pendientes
+// - Los textos entre corchetes ([X], [X minutos]...) son pendientes
 //   de contenido: se muestran tal cual hasta completarlos.
 
 export const WHATSAPP_NUMBER = "50687745540"; // +506 8774 5540
@@ -527,7 +527,7 @@ const es: LandingContent = {
     contact: "Contacto",
     legal: "Legal",
     whatsapp: "WhatsApp",
-    email: "[correo]@tourfy.app",
+    email: "naia@naiaautomate.com",
     terms: "Términos",
     privacy: "Privacidad",
     dataDeletion: "Eliminación de datos",
@@ -872,7 +872,7 @@ const en: LandingContent = {
     contact: "Contact",
     legal: "Legal",
     whatsapp: "WhatsApp",
-    email: "[correo]@tourfy.app",
+    email: "naia@naiaautomate.com",
     terms: "Terms",
     privacy: "Privacy",
     dataDeletion: "Data deletion",
