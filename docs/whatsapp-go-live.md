@@ -131,6 +131,11 @@ Ruta: App Dashboard → **Casos de uso → Personalizar** (WhatsApp) → **"Inco
   Crear una configuración nueva de Login for Business (v4, con la opción de conectar números
   de la app WhatsApp Business) y apuntar `NEXT_PUBLIC_META_CONFIG_ID` a ella. Suscribir además
   los campos `smb_message_echoes`, `smb_app_state_sync` y `account_update`.
+- [ ] **5.4c Importar historial (flag `historyImport`):** suscribir el campo `history`
+  **despues** de que el codigo que lo procesa este en prod (si no, las fotos del historial
+  entran como mensajes nuevos y el bot contesta). Prender el flag en la org antes de conectar
+  desde `/settings/whatsapp`: el popup ofrece la app WhatsApp Business y al conectar se piden
+  contactos + historial (una sola vez, 24 h). Ver `lib/whatsapp/history.ts`.
 - [ ] **5.5 Facturación:** definir el flujo de tarjeta de crédito de los clientes onboarded
   (cada cliente agrega su tarjeta a la cuenta en la plataforma de WhatsApp Business).
 

@@ -25,13 +25,16 @@ interface SessionInfo {
 
 interface Props {
   onConnected?: (account: { phone_number: string; status: string }) => void;
+  // Flag historyImport: el popup ofrece conectar el numero de la app WhatsApp
+  // Business (coexistencia) y despues se importan sus chats.
+  businessApp?: boolean;
 }
 
 // FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING: el numero sigue en la app WhatsApp
 // Business del celular (coexistencia, CODE-190).
 type SignupEvent = "FINISH" | "FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING" | "CANCEL" | "ERROR";
 
-export default function ConnectWhatsAppButton({ onConnected }: Props) {
+export default function ConnectWhatsAppButton({ onConnected, businessApp = false }: Props) {
   const t = useTranslations("dashboard.connectWhatsApp");
   const [sdkReady, setSdkReady] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -161,11 +164,14 @@ export default function ConnectWhatsAppButton({ onConnected }: Props) {
         config_id: CONFIG_ID,
         response_type: "code",
         override_default_response_type: true,
-        // Embedded Signup v4: extras vacio a proposito. Productos y la opcion
-        // de conectar un numero de la app WhatsApp Business salen de la
-        // configuracion de Login for Business (CONFIG_ID). v2 se apaga el
-        // 15/10/2026.
-        extras: {},
+        // Embedded Signup v4: productos y permisos salen de la configuracion
+        // de Login for Business (CONFIG_ID). Sin featureType el popup NO ofrece
+        // conectar un numero que sigue en la app WhatsApp Business (visto
+        // 9/10); con el flag historyImport se pide explicito. En v5 viene
+        // prendido por defecto.
+        extras: businessApp
+          ? { setup: {}, featureType: "whatsapp_business_app_onboarding", sessionInfoVersion: "3" }
+          : {},
       }
     );
   };

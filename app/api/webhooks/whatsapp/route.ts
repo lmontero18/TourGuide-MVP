@@ -9,6 +9,7 @@ import { notifyTemplateStatus } from '@/lib/whatsapp/templateStatus'
 import { detectAbuse, type AbuseReason } from '@/lib/bot/abuse'
 import { recentAgent } from '@/lib/conversations/recentAgent'
 import { applyContactSync, applyMessageEchoes } from '@/lib/whatsapp/coexistence'
+import { applyHistory } from '@/lib/whatsapp/history'
 
 // ~10 min de nota de voz en opus. Mas largo no se manda a Whisper (costo).
 const MAX_AUDIO_BYTES = 2.5 * 1024 * 1024
@@ -101,6 +102,9 @@ export async function POST(request: NextRequest) {
     ...new Set(
       (body.entry ?? [])
         .flatMap((entry) => entry.changes ?? [])
+        // El historial del celular llega en muchos webhooks seguidos una sola
+        // vez: no cuenta para el limite (si se corta, no se puede pedir de nuevo).
+        .filter((change) => change.field !== 'history')
         .map((change) => change.value?.metadata?.phone_number_id)
         .filter((id): id is string => !!id)
     ),
@@ -127,7 +131,8 @@ export async function POST(request: NextRequest) {
         entry: (body.entry ?? []).map((entry) => ({
           ...entry,
           changes: (entry.changes ?? []).filter(
-            (change) => !blocked.has(change.value?.metadata?.phone_number_id ?? '')
+            (change) =>
+              change.field === 'history' || !blocked.has(change.value?.metadata?.phone_number_id ?? '')
           ),
         })),
       }
@@ -246,6 +251,31 @@ async function processWebhook(body: WebhookPayload) {
             tags: { route: 'webhooks/whatsapp', org_id: acc.org_id },
           })
         }
+        continue
+      }
+
+      // Historial del celular (coexistencia). Va antes que todo lo demas: Meta
+      // manda las fotos del historial en un webhook `history` con la forma de
+      // un mensaje entrante, y si llegara al flujo normal el bot le
+      // contestaria a clientes de hace meses. No se descargan.
+      if (change.field === 'history') {
+        const phoneNumberId = value.metadata?.phone_number_id
+        if (!value.history || !phoneNumberId) continue
+        const { data: account } = await supabase
+          .from('whatsapp_accounts')
+          .select('org_id')
+          .eq('phone_number_id', phoneNumberId)
+          .maybeSingle()
+        if (!account) {
+          baseLog.warn('history event for unknown phone_number_id', { phone_number_id: phoneNumberId })
+          continue
+        }
+        const log = baseLog.child({ org_id: account.org_id })
+        if (!(await orgHasFeature(supabase, account.org_id, 'historyImport'))) {
+          log.info('history event ignored: historyImport off for org')
+          continue
+        }
+        await applyHistory(supabase, account.org_id, value.history, log)
         continue
       }
 

@@ -10,9 +10,12 @@ import { queryKeys } from "@/lib/query/keys";
 import ConnectWhatsAppButton from "@/components/whatsapp/ConnectWhatsAppButton";
 import BillingCard from "@/components/whatsapp/BillingCard";
 import WhatsAppSettingsSkeleton from "@/components/skeletons/WhatsAppSettingsSkeleton";
+import { useAuth } from "@/hooks/useAuth";
+import { hasFeature } from "@/lib/features";
 
 export default function WhatsAppSettingsPage() {
   const t = useTranslations("dashboard.settings.whatsapp");
+  const { featureFlags } = useAuth();
   const queryClient = useQueryClient();
   const { data: account = null, isPending: loading, refetch } = useWhatsAppAccount();
   const [submitting, setSubmitting] = useState(false);
@@ -116,7 +119,10 @@ export default function WhatsAppSettingsPage() {
               <p className="text-xs text-slate-400 mb-4">
                 {t("connectSub")}
               </p>
-              <ConnectWhatsAppButton onConnected={() => { void loadAccount(); }} />
+              <ConnectWhatsAppButton
+                businessApp={hasFeature(featureFlags, "historyImport")}
+                onConnected={() => { void loadAccount(); }}
+              />
             </section>
 
             {/* Fallback avanzado: conexión manual con credenciales de Meta */}

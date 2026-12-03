@@ -39,6 +39,11 @@ export const FEATURES = {
   // traspaso, el bot queda apagado para siempre con ellos, van a la pestaña
   // Negocios y no crean leads.
   businessContacts: 'live',
+  // Coexistencia: el popup de conectar ofrece el numero de la app WhatsApp
+  // Business y, al conectar, se importan los chats de los ultimos 6 meses
+  // (webhook `history`, ver lib/whatsapp/history.ts). Meta lo deja pedir una
+  // sola vez y en las 24 h siguientes a conectar.
+  historyImport: 'beta',
 } as const satisfies Record<string, FeatureStage>
 
 export type FeatureKey = keyof typeof FEATURES

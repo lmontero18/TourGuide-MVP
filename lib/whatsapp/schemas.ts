@@ -93,6 +93,9 @@ export const webhookPayloadSchema = z.looseObject({
                   // validan por item en lib/whatsapp/coexistence.ts.
                   message_echoes: z.array(z.unknown()).optional(),
                   state_sync: z.array(z.unknown()).optional(),
+                  // Historial de chats del celular (webhook `history`). Se
+                  // valida en lib/whatsapp/historyParse.ts.
+                  history: z.array(z.unknown()).optional(),
                   // Estados de entrega de lo que enviamos (bot o agentes). Solo
                   // interesan los 'failed' con codigo de error (ej. 131042).
                   statuses: z
