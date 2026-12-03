@@ -26,24 +26,34 @@
   },
   "auth": {
     "panel": {
-      "badge": "Hecho para LATAM",
-      "quote": "“Muchas consultas de viajeros llegan fuera de horario. Tu bot las responde todas; tú solo cierras la venta.”",
-      "quoteName": "Tourfy",
-      "quoteRole": "Tu vendedor 24/7 en WhatsApp",
-      "statReplyTime": "tiempo de respuesta",
-      "statAvailability": "disponibilidad"
+      "cardName": "Sofía Ramírez",
+      "cardTimeDark": "Hoy, 2:14 a. m.",
+      "cardTimeLight": "Hoy, 10:42 a. m.",
+      "cardStage": "Listo para cerrar",
+      "cardText": "El bot cotizó Volcán Arenal para 4 y te avisó.",
+      "titleDark": "Mientras dormías, el bot siguió atendiendo.",
+      "titleLight": "Mientras guiabas el tour, el bot siguió vendiendo.",
+      "sub": "Revisa los clientes que dejó listos y cierra la venta.",
+      "copyright": "© {year} Tourfy · Hecho en Costa Rica",
+      "terms": "Términos",
+      "privacy": "Privacidad",
+      "support": "Soporte"
     },
     "login": {
-      "title": "Te damos la bienvenida",
-      "sub": "Entra a tu panel de Tourfy",
-      "email": "Correo electrónico",
+      "title": "Bienvenido de vuelta",
+      "sub": "Entra para ver quién te escribió mientras no estabas.",
+      "email": "Correo",
       "emailPlaceholder": "tu@agencia.com",
       "password": "Contraseña",
       "passwordPlaceholder": "••••••••",
-      "forgot": "¿Olvidaste tu contraseña?",
-      "submit": "Iniciar sesión",
-      "noAccount": "Beta cerrada: el acceso es solo por invitación.",
-      "signUp": "Regístrate"
+      "forgot": "¿La olvidaste?",
+      "submit": "Entrar",
+      "showPassword": "Mostrar contraseña",
+      "hidePassword": "Ocultar contraseña",
+      "noAgency": "¿Tu agencia todavía no usa Tourfy?",
+      "demo": "Agenda una demo",
+      "demoText": "Hola, quiero agendar una demo de Tourfy",
+      "invited": "Las cuentas se crean después de la demo. Si te invitaron, revisa tu correo."
     },
     "register": {
       "title": "Crea tu cuenta",
@@ -256,9 +266,15 @@
     "proLock": {
       "sent": "Listo, le avisamos al equipo de Tourfy. Te escribimos pronto.",
       "error": "No se pudo enviar. Intenta otra vez.",
-      "teamSales": {"title": "Ventas y leads por persona en Pro", "description": "Cuánto vendió cada persona del equipo y qué parte de sus clientes reservó."},
+      "teamSales": {
+        "title": "Ventas y leads por persona en Pro",
+        "description": "Cuánto vendió cada persona del equipo y qué parte de sus clientes reservó."
+      },
       "exportLocked": "Exportar a CSV es parte del plan Pro.",
-      "ficha": {"title": "Ficha completa en Pro", "description": "Estados, próximo paso y seguimiento de cada cliente."},
+      "ficha": {
+        "title": "Ficha completa en Pro",
+        "description": "Estados, próximo paso y seguimiento de cada cliente."
+      },
       "badge": "Pro",
       "cta": "Pasar a Pro",
       "message": "{agency} quiere pasar a Tourfy Pro (desde: {feature}).",
