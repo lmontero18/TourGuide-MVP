@@ -33,7 +33,10 @@ export async function getBotMessagesAnswered(): Promise<number | null> {
   try {
     return await cachedCount();
   } catch (error) {
-    log.error("no se pudo contar los mensajes del bot", { error });
+    // warn y no error: la landing sigue bien con la cifra fija. En local pasa
+    // siempre que el Supabase local esta apagado.
+    const message = error instanceof Error ? error.message : (error as { message?: string })?.message ?? String(error);
+    log.warn("no se pudo contar los mensajes del bot, se muestra la cifra fija", { reason: message });
     return null;
   }
 }
