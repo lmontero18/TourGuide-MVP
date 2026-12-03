@@ -96,9 +96,10 @@ function TermsEs() {
 
       <h2>3. Precio y facturación</h2>
       <ul>
-        <li>La suscripción cuesta <strong>US$200 por mes</strong> en el plan Starter y{" "}
-          <strong>US$300 por mes</strong> en el plan Pro, salvo que acordemos otro precio por
+        <li>La suscripción cuesta <strong>US$80 por mes</strong> en el plan Starter y{" "}
+          <strong>US$125 por mes</strong> en el plan Pro, salvo que acordemos otro precio por
           escrito. Se cobra por adelantado al inicio de cada período mensual.</li>
+        <li>El <strong>primer mes es gratis</strong>. Si cancelas antes de que termine, no se te cobra nada.</li>
         <li>Los pagos se procesan con Stripe. La suscripción se <strong>renueva automáticamente</strong> cada
           mes hasta que la canceles.</li>
         <li>Los precios no incluyen impuestos de tu país. Si alguna ley local te obliga a pagar,
@@ -245,9 +246,10 @@ function TermsEn() {
 
       <h2>3. Pricing and billing</h2>
       <ul>
-        <li>The subscription costs <strong>US$200 per month</strong> on the Starter plan and{" "}
-          <strong>US$300 per month</strong> on the Pro plan, unless we agree on a different price in
+        <li>The subscription costs <strong>US$80 per month</strong> on the Starter plan and{" "}
+          <strong>US$125 per month</strong> on the Pro plan, unless we agree on a different price in
           writing. It is charged in advance at the start of each monthly period.</li>
+        <li>The <strong>first month is free</strong>. If you cancel before it ends, you are not charged.</li>
         <li>Payments are processed by Stripe. The subscription <strong>renews automatically</strong> every
           month until you cancel.</li>
         <li>Prices exclude taxes in your country. If local law requires you to pay, withhold or
