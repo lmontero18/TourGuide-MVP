@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { usePathname } from "next/navigation";
 import { LANDING_ROOT_ID } from "./theme";
 
 // Unico componente cliente del "reveal": anima la aparicion de los .lp-reveal
@@ -8,6 +9,11 @@ import { LANDING_ROOT_ID } from "./theme";
 // movimiento reducido) todo se ve desde el principio: el CSS solo oculta
 // cuando la raiz tiene .lp-js, que se pone aca.
 export function Reveal() {
+  // En el blog Reveal vive en el layout y no se vuelve a montar al navegar
+  // entre paginas: se re-ejecuta con cada ruta para observar lo nuevo (si
+  // no, lo que llega navegando queda con opacidad 0).
+  const pathname = usePathname();
+
   useEffect(() => {
     const root = document.getElementById(LANDING_ROOT_ID);
     if (!root) return;
@@ -45,7 +51,7 @@ export function Reveal() {
       io.disconnect();
       timers.forEach(clearTimeout);
     };
-  }, []);
+  }, [pathname]);
 
   return null;
 }
