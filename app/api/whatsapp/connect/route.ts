@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { registerPhoneNumber, requestSmbAppDataSync } from '@/lib/whatsapp/client'
 import { createLogger } from '@/lib/logger'
+import { orgHasFeature } from '@/lib/features'
 
 const GRAPH_API_BASE = 'https://graph.facebook.com/v21.0'
 
@@ -195,6 +196,18 @@ export async function POST(request: NextRequest) {
         log.info('business app contact sync requested', { phone_number_id, request_id: requestId })
       } catch (err) {
         log.warn('business app contact sync request failed', { phone_number_id, error: err })
+      }
+
+      // Historial de chats (6 meses), despues de los contactos como pide Meta.
+      // Llega por el webhook `history` (lib/whatsapp/history.ts). Igual que los
+      // contactos: una sola vez, en 24h, y si falla la conexion sigue.
+      if (await orgHasFeature(serviceClient, userData.org_id, 'historyImport')) {
+        try {
+          const requestId = await requestSmbAppDataSync(phone_number_id, access_token, 'history')
+          log.info('business app history sync requested', { phone_number_id, request_id: requestId })
+        } catch (err) {
+          log.warn('business app history sync request failed', { phone_number_id, error: err })
+        }
       }
     }
 
