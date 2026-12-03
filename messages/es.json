@@ -1538,11 +1538,13 @@
     "title": "Guías para agencias de turismo",
     "sub": "Automatización de WhatsApp, CRM y gestión de reservas — sin humo, para operadores de LATAM.",
     "readMore": "Leer más",
+    "readingTime": "{minutes} min de lectura",
+    "byline": "Por Luis Montero, Tourfy",
     "back": "Blog",
     "related": "Artículos relacionados",
     "ctaTitle": "¿Quieres que tu WhatsApp responda solo, 24/7?",
     "ctaSub": "Tourfy responde el WhatsApp de tu agencia con tus tours y tus precios, a cualquier hora.",
-    "ctaButton": "Conoce Tourfy"
+    "ctaButton": "Escríbenos por WhatsApp"
   },
   "localeToggle": {
     "switchTo": "Cambiar a {lang}",

@@ -7,7 +7,14 @@ import { WHATSAPP_URL, type LandingContent } from "@/lib/landing/content";
 const linkStyle = { textDecoration: "none", color: "var(--text-2)" } as const;
 const columnStyle = { display: "flex", flexDirection: "column", gap: 8 } as const;
 
-export function Footer({ c, locale }: { c: LandingContent; locale: Locale }) {
+interface FooterProps {
+  c: LandingContent;
+  locale: Locale;
+  /** Prefijo de las anclas: "" en la landing, la home en otras paginas (blog) */
+  anchorBase?: string;
+}
+
+export function Footer({ c, locale, anchorBase = "" }: FooterProps) {
   const f = c.footer;
   return (
     <footer style={{ borderTop: "1px solid var(--border)", overflow: "hidden" }}>
@@ -25,16 +32,16 @@ export function Footer({ c, locale }: { c: LandingContent; locale: Locale }) {
         <div style={{ display: "flex", gap: 48, flexWrap: "wrap" }}>
           <nav className="lp-reveal" aria-label={f.product} style={columnStyle}>
             <span className="overline lp-overline">{f.product}</span>
-            <a href="#caracteristicas" className="body lp-text-link" style={linkStyle}>
+            <a href={`${anchorBase}#caracteristicas`} className="body lp-text-link" style={linkStyle}>
               {c.nav.features}
             </a>
-            <a href="#como-funciona" className="body lp-text-link" style={linkStyle}>
+            <a href={`${anchorBase}#como-funciona`} className="body lp-text-link" style={linkStyle}>
               {c.nav.how}
             </a>
-            <a href="#precios" className="body lp-text-link" style={linkStyle}>
+            <a href={`${anchorBase}#precios`} className="body lp-text-link" style={linkStyle}>
               {c.nav.pricing}
             </a>
-            <a href="#preguntas" className="body lp-text-link" style={linkStyle}>
+            <a href={`${anchorBase}#preguntas`} className="body lp-text-link" style={linkStyle}>
               {c.nav.faq}
             </a>
           </nav>

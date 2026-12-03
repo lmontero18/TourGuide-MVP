@@ -3,7 +3,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { ArrowLeft, ArrowRight, MessageSquare } from "lucide-react";
 import { getAllPosts, getPostBySlug } from "@/lib/blog";
+import { PostMeta } from "@/components/blog/PostMeta";
+import { ButtonLink } from "@/components/ui/tourfy";
+import { PUBLIC_DEFAULT_LOCALE } from "@/i18n/routing";
+import { getLandingContent, whatsappLink } from "@/lib/landing/content";
 import {
   BLOG_AUTHOR,
   BLOG_LOCALES,
@@ -56,6 +61,7 @@ export default async function BlogPostPage({
 
   const t = await getTranslations("blog");
   const locale = await getLocale();
+  const c = getLandingContent(PUBLIC_DEFAULT_LOCALE);
 
   // El nombre del archivo es el slug — convencion de content/blog/
   const { default: Content } = await import(`@/content/blog/${slug}.mdx`);
@@ -85,86 +91,73 @@ export default async function BlogPostPage({
   };
 
   return (
-    <article className="pt-28 pb-16 sm:pt-32 sm:pb-24">
+    <>
       <JsonLd data={articleJsonLd} />
-      <div className="mx-auto max-w-2xl px-5 sm:px-6 lg:px-8">
-        <Link
-          href="/blog"
-          className="text-sm font-semibold text-slate-500 hover:text-navy-900 transition-colors"
-        >
-          ← {t("back")}
-        </Link>
+      <article style={{ position: "relative", paddingTop: 48, paddingBottom: 96 }}>
+        <div className="bl-read">
+          <Link href="/blog" className="label bl-back">
+            <ArrowLeft size={16} strokeWidth={1.5} aria-hidden="true" />
+            {t("back")}
+          </Link>
 
-        {/* Contenido en español — lang explicito para semantica/SEO
-            independiente del locale de la UI */}
-        <div lang="es">
-          <header className="mt-6">
-            <time
-              dateTime={post.date}
-              className="text-xs font-semibold text-slate-500"
-            >
-              {new Date(`${post.date}T00:00:00`).toLocaleDateString(locale, {
-                day: "numeric",
-                month: "long",
-                year: "numeric",
-              })}
-            </time>
-            <h1 className="mt-2 font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-navy-950 leading-tight">
-              {post.title}
-            </h1>
-            <p className="mt-3 text-lg text-slate-500 leading-relaxed">
-              {post.description}
-            </p>
-          </header>
+          {/* Contenido en español: lang explicito para semantica/SEO
+              independiente del idioma de la UI */}
+          <div lang="es">
+            <header className="lp-in" style={{ display: "flex", flexDirection: "column", gap: 16, marginTop: 28, paddingBottom: 32, borderBottom: "1px solid var(--border)" }}>
+              <PostMeta
+                date={post.date}
+               
+                locale={locale}
+                readingLabel={t("readingTime", { minutes: post.readingMinutes })}
+                byline={t("byline")}
+              />
+              <h1 className="bl-h1 bl-h1--post">{post.title}</h1>
+              <p className="bl-lead">{post.description}</p>
+            </header>
 
-          <div className="prose prose-slate mt-10 max-w-none prose-headings:font-display prose-headings:tracking-tight prose-headings:text-navy-950 prose-a:text-blue-600 prose-strong:text-navy-950">
-            <Content />
+            <div className="bl-prose" style={{ marginTop: 40 }}>
+              <Content />
+            </div>
           </div>
+
+          <aside className="tf-card bl-cta lp-reveal" style={{ marginTop: 72 }}>
+            <p className="lp-h2" style={{ fontSize: 28, lineHeight: "34px", maxWidth: 480 }}>
+              {t("ctaTitle")}
+            </p>
+            <p className="body-lg" style={{ margin: 0, color: "var(--text-2)", maxWidth: 480 }}>
+              {t("ctaSub")}
+            </p>
+            <ButtonLink href={whatsappLink(c.whatsappText.contact)} external variant="primary" size="lg" icon={MessageSquare} style={{ marginTop: 6 }}>
+              {t("ctaButton")}
+            </ButtonLink>
+          </aside>
         </div>
 
         {related.length > 0 && (
-          <nav aria-labelledby="related-heading" className="mt-16 border-t border-slate-200 pt-10">
-            <h2
-              id="related-heading"
-              className="font-display text-xl font-bold tracking-tight text-navy-950"
-            >
+          <nav aria-labelledby="related-heading" className="bl-read" style={{ marginTop: 96 }}>
+            <h2 id="related-heading" className="lp-h2" style={{ fontSize: 28, lineHeight: "34px", marginBottom: 24 }}>
               {t("related")}
             </h2>
-            <ul className="mt-5 space-y-4">
+            <div className="bl-grid" style={{ gridTemplateColumns: "1fr" }}>
               {related.map((p) => (
-                <li key={p.slug}>
-                  <Link
-                    href={`/blog/${p.slug}`}
-                    className="block rounded-2xl border border-slate-200/80 bg-white p-5 transition-all hover:border-slate-300 hover:shadow-lg hover:shadow-slate-200/50"
-                  >
-                    <span lang="es" className="font-display text-base font-bold text-navy-950">
-                      {p.title}
-                    </span>
-                    <span lang="es" className="mt-1 block text-sm text-slate-500 leading-relaxed">
-                      {p.description}
-                    </span>
-                  </Link>
-                </li>
+                <Link key={p.slug} href={`/blog/${p.slug}`} className="tf-card bl-card lp-lift lp-reveal" style={{ minHeight: 0 }}>
+                  <PostMeta date={p.date} locale={locale} readingLabel={t("readingTime", { minutes: p.readingMinutes })} />
+                  <span lang="es" className="bl-card-title">
+                    {p.title}
+                  </span>
+                  <span lang="es" className="body" style={{ color: "var(--text-2)" }}>
+                    {p.description}
+                  </span>
+                  <span className="label bl-card-more">
+                    {t("readMore")}
+                    <ArrowRight size={16} strokeWidth={1.5} aria-hidden="true" />
+                  </span>
+                </Link>
               ))}
-            </ul>
+            </div>
           </nav>
         )}
-
-        <aside className="mt-12 rounded-2xl border border-slate-200 bg-slate-50 p-6 sm:p-8 text-center">
-          <p className="font-display text-xl font-bold tracking-tight text-navy-950">
-            {t("ctaTitle")}
-          </p>
-          <p className="mt-2 text-sm sm:text-base text-slate-500 leading-relaxed">
-            {t("ctaSub")}
-          </p>
-          <Link
-            href="/"
-            className="mt-5 inline-flex h-11 items-center justify-center rounded-xl bg-navy-900 px-6 text-sm font-bold text-white transition-colors hover:bg-navy-800"
-          >
-            {t("ctaButton")}
-          </Link>
-        </aside>
-      </div>
-    </article>
+      </article>
+    </>
   );
 }
