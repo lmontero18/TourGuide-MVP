@@ -30,6 +30,7 @@
 /* ── Cuerpo del articulo (MDX) ── */
 .tf-landing .bl-prose { font: 400 17px/29px var(--font-sans); color: var(--text-2); }
 .tf-landing .bl-prose > * + * { margin-top: 20px; }
+.tf-landing .bl-prose .bl-h1 { color: var(--text); }
 .tf-landing .bl-prose h2 { font: 600 28px/36px var(--font-sans); letter-spacing: -0.02em; color: var(--text); margin-top: 56px; scroll-margin-top: 24px; }
 .tf-landing .bl-prose h3 { font: 600 20px/28px var(--font-sans); letter-spacing: -0.01em; color: var(--text); margin-top: 36px; }
 .tf-landing .bl-prose h2 + *, .tf-landing .bl-prose h3 + * { margin-top: 12px; }
