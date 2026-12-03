@@ -69,7 +69,6 @@ export function Hero({ c }: { c: LandingContent }) {
             {h.secondaryCta}
           </ButtonLink>
         </div>
-        <Checks items={h.checks} shadow="var(--lp-hero-checks-shadow)" className="lp-in lp-d5" />
       </div>
 
       <div className="lp-wrap lp-mock-pad" style={{ display: "flex", justifyContent: "center", paddingTop: 200, maxWidth: 1320 }}>

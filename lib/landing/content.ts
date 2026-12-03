@@ -92,7 +92,6 @@ export interface LandingContent {
     subtitle: string;
     primaryCta: string;
     secondaryCta: string;
-    checks: string[];
   };
   mockup: {
     label: string;
@@ -231,7 +230,6 @@ const es: LandingContent = {
       "Tourfy contesta su WhatsApp en menos de 1 minuto, en el idioma del turista, con sus tours y sus precios reales. Cuando el cliente está listo para reservar, se lo pasa a su equipo.",
     primaryCta: "Verlo funcionando con sus tours",
     secondaryCta: "Ver cómo funciona",
-    checks: ["Lo configuramos con usted en una llamada", "Nunca inventa precios", "Sin contrato", "Primer mes gratis"],
   },
   mockup: {
     label: "Vista del producto: bandeja de WhatsApp de Tourfy",
@@ -573,7 +571,6 @@ const en: LandingContent = {
       "Tourfy answers your WhatsApp in under 1 minute, in the traveler's language, with your real tours and prices. When the customer is ready to book, it hands them to your team.",
     primaryCta: "See it working with your tours",
     secondaryCta: "See how it works",
-    checks: ["We set it up with you on one call", "Never makes up prices", "No contract", "First month free"],
   },
   mockup: {
     label: "Product view: Tourfy's WhatsApp inbox",

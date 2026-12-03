@@ -15,7 +15,6 @@
   --lp-photo-text-2: #c9ced6;
   --lp-origin-pos: 42% 55%;
   --lp-hero-shade: radial-gradient(ellipse 720px 420px at 50% 340px, color-mix(in srgb, var(--bg) 62%, transparent) 0%, color-mix(in srgb, var(--bg) 30%, transparent) 55%, transparent 100%), linear-gradient(to bottom, transparent 62%, var(--bg) 100%);
-  --lp-hero-checks-shadow: 0 1px 10px var(--bg), 0 0 2px var(--bg);
   width: 100%;
   min-height: 100vh;
   overflow-x: clip;
@@ -30,7 +29,6 @@
   --lp-photo-text-2: #4a4a4a;
   --lp-origin-pos: 30% 55%;
   --lp-hero-shade: linear-gradient(to bottom, transparent 62%, var(--bg) 100%);
-  --lp-hero-checks-shadow: none;
 }
 
 /* Imagenes por tema: se renderizan las dos y se muestra la del tema activo.
