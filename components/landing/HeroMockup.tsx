@@ -54,11 +54,11 @@ export function HeroMockup({ c }: { c: LandingContent }) {
       className="lp-mockin"
       role="img"
       aria-label={m.label}
-      style={{ width: "100%", maxWidth: 1160, borderRadius: "var(--radius-2xl)", padding: 8, background: "var(--surface-1)", boxShadow: "var(--shadow-overlay)" }}
+      style={{ width: "100%", maxWidth: 1240, borderRadius: "var(--radius-2xl)", padding: 8, background: "var(--surface-1)", boxShadow: "var(--shadow-overlay)" }}
     >
       <div
         className="lp-mock-grid"
-        style={{ display: "grid", gridTemplateColumns: "184px 260px minmax(0, 1fr) 264px", height: 640, borderRadius: "var(--radius-xl)", overflow: "hidden", border: "1px solid var(--border)", background: "var(--bg)", textAlign: "left" }}
+        style={{ display: "grid", gridTemplateColumns: "184px 280px minmax(0, 1fr) 288px", height: 640, borderRadius: "var(--radius-xl)", overflow: "hidden", border: "1px solid var(--border)", background: "var(--bg)", textAlign: "left" }}
       >
         {/* Menu lateral */}
         <div
@@ -163,7 +163,6 @@ export function HeroMockup({ c }: { c: LandingContent }) {
                   </span>
                   <span className="tf-row" style={{ gap: 6, flexWrap: "wrap" }}>
                     <StageChip stage={item.stage}>{m.stages[item.stage]}</StageChip>
-                    <TempChip temp={item.temp}>{m.temps[item.temp]}</TempChip>
                   </span>
                 </div>
               </div>
@@ -183,9 +182,11 @@ export function HeroMockup({ c }: { c: LandingContent }) {
                 {m.chat.contact.phone}
               </span>
             </div>
-            <Chip tone="bot" icon={Bot}>
-              {m.chat.botActive}
-            </Chip>
+            <span className="lp-hide-md" style={{ display: "inline-flex" }}>
+              <Chip tone="bot" icon={Bot}>
+                {m.chat.botActive}
+              </Chip>
+            </span>
             <ButtonPreview variant="secondary" size="sm" icon={Hand} className="lp-hide-sm">
               {m.chat.takeChat}
             </ButtonPreview>
@@ -224,7 +225,7 @@ export function HeroMockup({ c }: { c: LandingContent }) {
             title={m.panel.summaryTitle}
             style={{ padding: "14px 16px" }}
             action={
-              <span className="tf-row caption" style={{ gap: 4, textTransform: "none", letterSpacing: 0, color: "var(--text-2)" }}>
+              <span className="tf-row caption" style={{ gap: 4, textTransform: "none", letterSpacing: 0, color: "var(--text-2)", whiteSpace: "nowrap" }}>
                 <Icon icon={Sparkles} small />
                 {m.panel.refresh}
               </span>

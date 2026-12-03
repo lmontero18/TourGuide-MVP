@@ -189,7 +189,7 @@ export interface LandingContent {
 
 const es: LandingContent = {
   meta: {
-    title: "Tourfy — Sus tours se venden solos a las 2 de la mañana",
+    title: "Tourfy | Sus tours se venden solos a las 2 de la mañana",
     description:
       "Tourfy contesta su WhatsApp en menos de 1 minuto, en el idioma del turista, con sus tours y sus precios reales. Cuando el cliente está listo para reservar, se lo pasa a su equipo.",
   },
@@ -531,7 +531,7 @@ const es: LandingContent = {
 // bot ya estaban en ingles en el diseño y quedan iguales.
 const en: LandingContent = {
   meta: {
-    title: "Tourfy — Your tours sell themselves at 2 a.m.",
+    title: "Tourfy | Your tours sell themselves at 2 a.m.",
     description:
       "Tourfy answers your WhatsApp in under 1 minute, in the traveler's language, with your real tours and prices. When the customer is ready to book, it hands them to your team.",
   },
