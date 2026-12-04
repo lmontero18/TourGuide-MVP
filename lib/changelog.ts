@@ -29,6 +29,9 @@ export const CHANGELOG: ChangelogEntry[] = [
     en: {
       title: 'Hours for each day',
       body: 'Open on Saturday but not Sunday? In Settings you can now set hours for each day of the week. The bot and the after-hours metrics use them.',
+    },
+  },
+  {
     id: 'bot-greeting',
     date: '2026-12-04T22:00:00Z',
     href: '/settings/bot',
