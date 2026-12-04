@@ -182,3 +182,4 @@ button.tf-chip.tf-chip--negocio { color: var(--negocio-text); background: var(--
 .tf-panel .tf-input.tf-inline-input:focus-within { outline: none; border-color: var(--text-3); }
 .tf-panel .tf-dl dt { align-self: start; min-height: 20px; }
 .tf-next > .tf-ic-sm { flex: none; margin-top: 3px; }
+.tf-input input[type="file"], input[type="file"][hidden] { display: none; }

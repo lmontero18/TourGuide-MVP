@@ -163,7 +163,7 @@ export default function ChatInput({ onSend, onSendFiles, disabled, placeholder }
               type="file"
               multiple
               accept={OUTBOUND_ACCEPT}
-              className="hidden"
+              hidden
               onChange={(e) => {
                 if (e.target.files) addFiles(e.target.files);
                 e.target.value = "";
