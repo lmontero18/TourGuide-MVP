@@ -4,7 +4,8 @@ import type { Logger } from '@/lib/logger'
 import { HISTORY_DECLINED_CODE, parseHistory, type ImportedThread } from './historyParse'
 
 // Guarda el historial de chats del celular (webhook `history`, ver
-// historyParse.ts). Cada chat queda como una conversacion RESUELTA con el bot
+// historyParse.ts). Mensajes y contactos nuevos quedan con imported = true
+// (no cuentan en Metricas). Cada chat queda como una conversacion RESUELTA con el bot
 // prendido: es pasado, no algo que el equipo tenga que atender. No llama al
 // bot, no crea leads, no manda avisos ni toca last_seen_at. Si el cliente ya
 // tiene una conversacion en Tourfy (escribio despues de conectar), los mensajes
@@ -56,12 +57,19 @@ async function importThread(
   const first = thread.messages[0].createdAt
   const last = thread.messages[thread.messages.length - 1].createdAt
 
+  // Contacto nuevo creado por la importacion: imported = true, asi no cuenta
+  // como contacto nuevo en Metricas. Si ya existia (escribio despues de
+  // conectar) no se toca: ignoreDuplicates no lo pisa.
+  await service
+    .from('contacts')
+    .upsert({ org_id: orgId, phone: thread.phone, imported: true }, { onConflict: 'org_id,phone', ignoreDuplicates: true })
   const { data: contact, error: contactError } = await service
     .from('contacts')
-    .upsert({ org_id: orgId, phone: thread.phone }, { onConflict: 'org_id,phone' })
     .select('id')
+    .eq('org_id', orgId)
+    .eq('phone', thread.phone)
     .single()
-  if (contactError || !contact) throw contactError ?? new Error('contact upsert returned nothing')
+  if (contactError || !contact) throw contactError ?? new Error('contact lookup returned nothing')
 
   const { data: existing } = await service
     .from('conversations')
@@ -116,6 +124,8 @@ async function importThread(
         from_bot: false,
         wa_message_id: m.wamid,
         created_at: m.createdAt,
+        // Fuera de las metricas (get_org_metrics / get_team_metrics).
+        imported: true,
       }))
     if (rows.length === 0) continue
 
