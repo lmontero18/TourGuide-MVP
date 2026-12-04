@@ -87,6 +87,8 @@ const businessHoursRangeSchema = z.object({
 const weeklyBusinessHoursSchema = z.object({
   weekdays: businessHoursRangeSchema,
   weekend: businessHoursRangeSchema.nullable(),
+  // Horario por cada dia (flag hoursByDay), 0 = domingo.
+  days: z.array(businessHoursRangeSchema.nullable()).length(7).optional(),
 })
 
 const botConfigSchema = z.object({

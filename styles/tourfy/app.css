@@ -162,6 +162,12 @@
 .tf-section { padding: 20px; display: flex; flex-direction: column; gap: 16px; border-radius: var(--radius-xl); }
 .tf-hours-row { display: grid; grid-template-columns: 160px 1fr 1fr; gap: 12px; align-items: end; padding: 12px 0; border-top: 1px solid var(--border); }
 @media (max-width: 820px) { .tf-hours-row { grid-template-columns: 1fr 1fr; } .tf-hours-row > .label { grid-column: 1 / -1; padding-bottom: 0 !important; } }
+/* Horario por cada dia (flag hoursByDay): dia, abierto/cerrado, horas */
+.tf-days { display: flex; flex-direction: column; }
+.tf-day-row { display: grid; grid-template-columns: 110px auto 1fr; gap: 16px; align-items: center; min-height: 56px; padding: 8px 0; border-top: 1px solid var(--border); }
+.tf-day-times { display: flex; align-items: center; gap: 8px; }
+.tf-day-times .tf-input { flex: 0 1 150px; }
+@media (max-width: 520px) { .tf-day-row { grid-template-columns: 1fr auto; } .tf-day-row > :last-child { grid-column: 1 / -1; } }
 .tf-self-start { align-self: flex-start; }
 .tf-tag { flex: none; white-space: nowrap; }
 

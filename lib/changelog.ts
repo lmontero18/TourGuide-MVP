@@ -17,6 +17,18 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: 'hours-by-day',
+    date: '2026-12-04T23:00:00Z',
+    href: '/settings',
+    adminOnly: true,
+    feature: 'hoursByDay',
+    es: {
+      title: 'Un horario para cada día',
+      body: '¿Abren el sábado pero no el domingo? En Configuración ahora pones el horario de cada día de la semana. El bot y las métricas de fuera de horario lo usan.',
+    },
+    en: {
+      title: 'Hours for each day',
+      body: 'Open on Saturday but not Sunday? In Settings you can now set hours for each day of the week. The bot and the after-hours metrics use them.',
     id: 'bot-greeting',
     date: '2026-12-04T22:00:00Z',
     href: '/settings/bot',

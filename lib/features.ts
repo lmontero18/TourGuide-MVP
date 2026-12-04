@@ -50,6 +50,9 @@ export const FEATURES = {
   // Configuracion > Bot: saludo inicial que escribe la agencia y bienvenida a
   // clientes que vuelven despues de 30+ dias (lib/bot/greeting.ts).
   botGreeting: 'beta',
+  // Configuracion > Horario: un horario por cada dia de la semana en vez de
+  // lunes-viernes y fin de semana (business_hours.days).
+  hoursByDay: 'beta',
   // "¿Sigue disponible?" con el tour en la lista: el bot da precio y pide fecha
   // y personas en vez de pasar al equipo (BOT_HANDOFF_AVAILABILITY en lib/bot/limits.ts).
   availabilityReply: 'beta',

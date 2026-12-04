@@ -51,6 +51,10 @@ export interface BusinessHours {
 export interface WeeklyBusinessHours {
   weekdays: BusinessHours
   weekend: BusinessHours | null
+  // Flag hoursByDay: un rango por dia (null = cerrado), indice 0 = domingo
+  // (Date.getDay). Si esta, manda sobre weekdays/weekend, que se siguen
+  // guardando (lunes y sabado) para lo que lee el formato de antes.
+  days?: (BusinessHours | null)[]
 }
 
 export interface BotConfig {

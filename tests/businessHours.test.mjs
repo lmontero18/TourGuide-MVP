@@ -1,7 +1,7 @@
 // handoffTimeNote: abierto/cerrado y cuando abre. Correr con: pnpm test
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { handoffTimeNote, isOpenNow } from '../lib/bot/businessHours.ts'
+import { describeBusinessHours, expandDays, handoffTimeNote, isOpenNow, weeklyFromDays } from '../lib/bot/businessHours.ts'
 
 const TZ = 'America/Costa_Rica' // UTC-6, sin horario de verano
 const weekdaysOnly = { weekdays: { start: '09:00', end: '18:00' }, weekend: null }
@@ -52,4 +52,36 @@ test('isOpenNow: horario de Efrain (6:30 a 22:00 todos los dias)', () => {
   assert.equal(isOpenNow(efrain, TZ, at('2026-11-14T21:59:00')), true)
   assert.equal(isOpenNow(efrain, TZ, at('2026-11-14T22:00:00')), false)
   assert.equal(isOpenNow(weekdaysOnly, TZ, at('2026-11-14T11:00:00')), false)
+})
+
+// Horario por cada dia (flag hoursByDay): sabado medio dia, domingo cerrado.
+
+const R = (start, end) => ({ start, end })
+const byDay = weeklyFromDays([null, R('08:00', '17:00'), R('08:00', '17:00'), R('08:00', '17:00'), R('08:00', '17:00'), R('08:00', '17:00'), R('08:00', '12:00')])
+
+test('days: guarda weekdays/weekend de compatibilidad', () => {
+  assert.deepEqual(byDay.weekdays, R('08:00', '17:00'))
+  assert.deepEqual(byDay.weekend, R('08:00', '12:00'))
+})
+
+test('days: abierto el sabado a la mañana, cerrado el domingo', () => {
+  // 2026-12-05 es sabado; 10:00 en Costa Rica = 16:00 UTC
+  assert.equal(isOpenNow(byDay, 'America/Costa_Rica', new Date('2026-12-05T16:00:00Z')), true)
+  assert.equal(isOpenNow(byDay, 'America/Costa_Rica', new Date('2026-12-05T19:00:00Z')), false)
+  assert.equal(isOpenNow(byDay, 'America/Costa_Rica', new Date('2026-12-06T16:00:00Z')), false)
+})
+
+test('days: sabado a la tarde dice que abren el lunes', () => {
+  assert.match(handoffTimeNote(byDay, 'America/Costa_Rica', new Date('2026-12-05T20:00:00Z')), /el lunes a las 8:00/)
+})
+
+test('days: texto del horario para el bot', () => {
+  assert.equal(describeBusinessHours(byDay), 'Lunes a viernes: 08:00 a 17:00. Sabado: 08:00 a 12:00. Domingo: cerrado.')
+})
+
+test('formato de antes: expandDays da sabado y domingo iguales', () => {
+  const d = expandDays({ weekdays: R('09:00', '18:00'), weekend: null })
+  assert.equal(d[0], null)
+  assert.equal(d[6], null)
+  assert.deepEqual(d[3], R('09:00', '18:00'))
 })
