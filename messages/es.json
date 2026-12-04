@@ -256,9 +256,15 @@
     "proLock": {
       "sent": "Listo, le avisamos al equipo de Tourfy. Te escribimos pronto.",
       "error": "No se pudo enviar. Intenta otra vez.",
-      "teamSales": {"title": "Ventas y leads por persona en Pro", "description": "Cuánto vendió cada persona del equipo y qué parte de sus clientes reservó."},
+      "teamSales": {
+        "title": "Ventas y leads por persona en Pro",
+        "description": "Cuánto vendió cada persona del equipo y qué parte de sus clientes reservó."
+      },
       "exportLocked": "Exportar a CSV es parte del plan Pro.",
-      "ficha": {"title": "Ficha completa en Pro", "description": "Estados, próximo paso y seguimiento de cada cliente."},
+      "ficha": {
+        "title": "Ficha completa en Pro",
+        "description": "Estados, próximo paso y seguimiento de cada cliente."
+      },
       "badge": "Pro",
       "cta": "Pasar a Pro",
       "message": "{agency} quiere pasar a Tourfy Pro (desde: {feature}).",
@@ -308,7 +314,13 @@
       "more": "Más",
       "menu": "Menú",
       "bookings": "Reservas",
-      "poweredBy": "Powered by Tourfy"
+      "poweredBy": "Powered by Tourfy",
+      "sectionWork": "Trabajo",
+      "sectionBusiness": "Negocio",
+      "sectionBot": "Tu bot",
+      "sectionAccount": "Cuenta",
+      "nav": "Principal",
+      "toursNoPrice": "{count, plural, one {# tour sin precio} other {# tours sin precio}}"
     },
     "tours": {
       "title": "Lo que sabe tu bot",
@@ -479,9 +491,9 @@
         "pickToursCta": "+ Elige los tours que recogen en hotel",
         "addZoneCta": "+ Agrega la primera zona",
         "addZoneHint": "Una zona es un grupo de hoteles donde se recoge a la misma hora.",
-        "heroTitle": "Sube tu Excel de recogidas",
-        "heroText": "El mismo que ya usa tu equipo: hoteles en la primera columna y tours arriba, con la hora de recogida en cada celda. Lo leemos, agrupamos los hoteles en zonas y revisas antes de guardar.",
-        "heroManual": "o arma la tabla a mano",
+        "heroTitle": "Todavía no hay horarios de recogida",
+        "heroText": "Sin esta tabla, el bot no puede decirle al cliente a qué hora lo pasan a buscar a su hotel.",
+        "heroManual": "Armar la tabla a mano",
         "emptyReadOnly": "Todavía no hay recogidas cargadas.",
         "uploadCta": "Subir Excel (.xlsx)",
         "importExcel": "Importar Excel",
@@ -544,9 +556,38 @@
         "allFilled": "todo cargado",
         "noTourSelected": "Elige qué tours llevan recogida en hotel",
         "tourSettings": "Salidas y operador",
-        "cellHint": "Click en una hora para cambiarla."
+        "cellHint": "Click en una hora para cambiarla.",
+        "steps": {
+          "1": {
+            "title": "Sube tu Excel",
+            "text": "El mismo que ya usa tu equipo: hoteles en la primera columna y tours arriba, con la hora de recogida en cada celda."
+          },
+          "2": {
+            "title": "Lo agrupamos por zonas",
+            "text": "Leemos el archivo y agrupamos los hoteles cercanos en zonas."
+          },
+          "3": {
+            "title": "Revisas antes de guardar",
+            "text": "Confirmas las horas. Desde ahí el bot le dice a cada cliente a qué hora lo recogen."
+          }
+        }
       },
-      "lastEdit": "Última modificación: {by} · {when}"
+      "lastEdit": "Última modificación: {by} · {when}",
+      "addPrice": "Agregar precio",
+      "addPrices": "Agregar precios",
+      "searchLabel": "Buscar tour",
+      "typeFilter": "Tipo de tour",
+      "open": "Abrir",
+      "openTour": "Abrir {name}",
+      "noPriceTitle": "{count, plural, one {1 tour sin precio} other {# tours sin precio}}",
+      "noPriceText": "El bot no puede cotizar {names}{count, plural, one {} =2 {} =3 {} other { y otros}}, y pasa esas consultas a tu equipo.",
+      "newBadge": "Nuevo",
+      "detailTitle": "Detalle de {name}",
+      "autosaves": "Los cambios se guardan solos",
+      "faqSearch": "Buscar pregunta",
+      "edit": "Editar",
+      "view": "Ver",
+      "done": "Listo"
     },
     "topbar": {
       "search": "Buscar…",
@@ -616,16 +657,16 @@
       "returnedToBot": "Conversación devuelta al bot",
       "resolve": "Resolver",
       "reopen": "Reabrir",
-      "resolvedBanner": "Conversación resuelta. Si el cliente vuelve a escribir, se reabre con el bot.",
+      "resolvedBanner": "Conversación resuelta. Si el cliente vuelve a escribir, la atiende el bot.",
       "pendingBanner": "Esperando agente: el bot pidió que una persona atienda esta conversación",
       "resolvedToast": "Conversación resuelta",
       "reopenedToast": "Conversación reabierta",
-      "windowClosedTitle": "Pasaron más de 24 h desde el último mensaje del cliente.",
+      "windowClosedTitle": "Pasaron 24 h desde su último mensaje",
       "windowClosedBody": "WhatsApp no permite responder con texto libre hasta que el cliente vuelva a escribir.",
       "windowClosedPlaceholder": "La ventana de 24 h se cerró: espera a que el cliente escriba",
       "windowClosing": "Quedan {left} para responder: después WhatsApp cierra la ventana de 24 h.",
       "windowClosedToast": "Pasaron más de 24 h desde el último mensaje del cliente: WhatsApp no permite responder hasta que vuelva a escribir.",
-      "windowClosedTemplateBody": "WhatsApp solo permite escribirle con una plantilla aprobada hasta que vuelva a escribir.",
+      "windowClosedTemplateBody": "Para volver a escribirle, envía una plantilla aprobada por Meta.",
       "sendTemplate": "Enviar plantilla",
       "templates": {
         "choose": "Elige una plantilla aprobada",
@@ -718,7 +759,9 @@
       "markBusiness": "Es un negocio (apagar bot)",
       "markCustomer": "Es un cliente",
       "markedBusiness": "Marcado como negocio. El bot no le va a responder.",
-      "markedCustomer": "Marcado como cliente. Puedes devolverlo al bot cuando quieras."
+      "markedCustomer": "Marcado como cliente. Puedes devolverlo al bot cuando quieras.",
+      "resolvedChip": "Resuelta",
+      "messageLabel": "Mensaje"
     },
     "metrics": {
       "title": "Métricas",
@@ -878,13 +921,15 @@
             "qualified": "Listas para cerrar",
             "converted": "Reservadas"
           },
-          "lost": "{count, plural, one {# consulta perdida} other {# consultas perdidas}}"
+          "lost": "{count, plural, one {# consulta perdida} other {# consultas perdidas}}",
+          "pctNote": "El porcentaje compara cada paso con el anterior."
         },
         "tours": {
           "title": "Tours más pedidos",
           "empty": "Todavía no hay consultas con un tour en este período.",
           "leads": "{count, plural, one {# consulta} other {# consultas}}",
-          "sales": "{count, plural, one {# reserva} other {# reservas}}"
+          "sales": "{count, plural, one {# reserva} other {# reservas}}",
+          "leadsWord": "{count, plural, one {consulta} other {consultas}}"
         },
         "waiting": {
           "title": "Clientes esperando ahora",
@@ -904,7 +949,8 @@
           "handoffsValue": "{unanswered} de {total}",
           "hoursNote": "Los tiempos cuentan solo dentro del horario de atención de la agencia."
         }
-      }
+      },
+      "subtitle": "Cómo le va a tu agencia en WhatsApp: consultas, cotizaciones y reservas."
     },
     "settings": {
       "title": "Configuración",
@@ -1038,7 +1084,12 @@
         "emails": "Correos",
         "notifications": "Avisos del equipo",
         "billing": "Facturación"
-      }
+      },
+      "subtitle": "Los datos de tu agencia, el horario de atención y las conexiones.",
+      "sectionsLabel": "Secciones de configuración",
+      "unsaved": "Tienes cambios sin guardar en {section}.",
+      "bothSections": "Organización y Horario de atención",
+      "discard": "Descartar"
     },
     "agents": {
       "title": "Agentes",
@@ -1088,7 +1139,33 @@
         "nobody": "Nadie tiene los avisos generales prendidos. Si el bot pide que alguien atienda a un cliente, nadie del equipo se va a enterar.",
         "error": "No pudimos guardar el cambio. Intenta de nuevo."
       },
-      "owner": "dueño"
+      "owner": "dueño",
+      "subtitle": "Las personas de tu equipo que atienden conversaciones en Tourfy.",
+      "search": "Buscar miembro",
+      "summary": "{count, plural, one {# miembro} other {# miembros}} · {admins, plural, one {# administrador} other {# administradores}} · {agents, plural, one {# agente} other {# agentes}}",
+      "col": {
+        "person": "Persona",
+        "role": "Rol",
+        "chats": "Chats (7 días)",
+        "response": "Responde en",
+        "lastUsed": "Último uso"
+      },
+      "noData": "Sin datos",
+      "neverSignedIn": "Nunca entró",
+      "youTag": "Tú",
+      "pendingTag": "Invitación pendiente",
+      "optionsFor": "Opciones de {name}",
+      "removeTitle": "¿Quitar a {name} del equipo?",
+      "roleName": {
+        "admin": "Administrador",
+        "agent": "Agente",
+        "owner": "Dueño"
+      },
+      "rolesTitle": "Roles",
+      "adminHelp": "Ve métricas, cambia la configuración y gestiona el equipo.",
+      "agentHelp": "Ve y responde conversaciones, y mueve leads por el embudo.",
+      "neverInTitle": "{count, plural, one {1 persona nunca entró} other {# personas nunca entraron}}",
+      "neverInText": "Reenvíales la invitación para que puedan atender."
     },
     "notifications": {
       "open": "Ver",
@@ -1112,10 +1189,10 @@
     },
     "templates": {
       "title": "Plantillas de WhatsApp",
-      "intro": "Las plantillas son mensajes aprobados por Meta que te permiten escribirle a un cliente después de las 24 horas desde su último mensaje. Meta revisa cada plantilla (puede tardar hasta 24 h) y cobra por cada envío.",
+      "intro": "Mensajes aprobados por Meta para escribirle a un cliente después de 24 horas desde su último mensaje. Meta revisa cada plantilla (hasta 24 h) y cobra cada envío.",
       "new": "Nueva plantilla",
       "startersTitle": "Empieza con una de estas",
-      "useStarter": "Usar como base →",
+      "useStarter": "Usar como base",
       "loading": "Cargando plantillas…",
       "loadError": "No pudimos cargar las plantillas desde Meta. Recarga la página.",
       "empty": "Todavía no hay plantillas. Crea la primera o empieza con una de las sugeridas.",
@@ -1247,6 +1324,23 @@
         "cardTitle": "Plantillas enviadas este mes",
         "cardSub": "Meta cobra cada plantilla; las de marketing cuestan más que las de utilidad.",
         "seeHistory": "Ver historial"
+      },
+      "emptyTitle": "Todavía no tienes plantillas",
+      "emptyText": "Sin una plantilla aprobada no puedes retomar a los clientes que dejaron de escribir hace más de 24 horas.",
+      "create": "Crear plantilla",
+      "list": {
+        "template": "Plantilla",
+        "category": "Categoría",
+        "language": "Idioma",
+        "status": "Estado",
+        "sends": "Envíos este mes",
+        "actions": "Acciones",
+        "availableWhenApproved": "Disponible al aprobarse",
+        "fixAndResend": "Corrígela y envíala de nuevo",
+        "options": "Opciones de {name}",
+        "view": "Ver plantilla",
+        "close": "Cerrar",
+        "rejectedTitle": "Meta rechazó {name}"
       }
     },
     "connectWhatsApp": {
@@ -1264,7 +1358,7 @@
     "leads": {
       "title": "Leads",
       "intro": "Cada conversación se vuelve un lead. La IA llena la ficha y lo mueve por el embudo; tu equipo marca las reservas con su monto.",
-      "search": "Buscar por nombre, teléfono o tour…",
+      "search": "Buscar por nombre, teléfono o tour",
       "loading": "Cargando leads…",
       "loadError": "No pudimos cargar los leads.",
       "emptyTitle": "Todavía no hay leads",
@@ -1296,7 +1390,10 @@
         "won": "Reservas este mes",
         "wonHint": "marcadas por tu equipo",
         "revenue": "Ingresos reservados",
-        "revenueHint": "suma de los montos de este mes"
+        "revenueHint": "suma de los montos de este mes",
+        "wonEmpty": "Todavía nadie marcó una reserva este mes.",
+        "seeReady": "Ver {count} listos para cerrar",
+        "revenueEmpty": "Aparecen cuando marcas Reservado con su monto."
       },
       "fichaTitle": "Ficha del cliente",
       "fichaButton": "Ficha",
@@ -1386,7 +1483,59 @@
         "perPerson": "Por persona",
         "total": "Total del grupo",
         "quoteUnit": "Por persona o total",
-        "quoteTotal": "Total"
+        "quoteTotal": "Total",
+        "whatsHappening": "Qué está pasando",
+        "nextStep": "Próximo paso:",
+        "addSummary": "Agregar resumen",
+        "addNextStep": "Agregar próximo paso",
+        "changeStage": "Cambiar etapa",
+        "markBooked": "Marcar reservado",
+        "markBookedAmount": "Marcar reservado · {amount}",
+        "labels": {
+          "tour_interest": "Tour",
+          "travel_date": "Fecha",
+          "group_size": "Grupo",
+          "pickup": "Recogida",
+          "language": "Idioma",
+          "quote": "Cotizado",
+          "needs": "Necesidades"
+        },
+        "missing": {
+          "tour_interest": "Agregar tour",
+          "travel_date": "Falta fecha",
+          "group_size": "Falta grupo",
+          "pickup": "Agregar hotel",
+          "language": "Falta idioma",
+          "quote": "Sin cotizar",
+          "needs": "Agregar"
+        }
+      },
+      "searchLabel": "Buscar leads",
+      "noMatches": "Ningún lead coincide con la búsqueda o los filtros.",
+      "view": {
+        "label": "Vista",
+        "board": "Tablero",
+        "list": "Lista"
+      },
+      "filter": {
+        "button": "Filtrar",
+        "temperature": "Temperatura",
+        "clear": "Quitar filtros"
+      },
+      "sort": {
+        "button": "Ordenar",
+        "recent": "Más recientes",
+        "oldest": "Más antiguos",
+        "name": "Nombre",
+        "amount": "Monto"
+      },
+      "list": {
+        "name": "Cliente",
+        "tour": "Tour",
+        "temperature": "Temperatura",
+        "date": "Fecha",
+        "amount": "Monto",
+        "updated": "Actualizado"
       }
     },
     "common": {
@@ -1493,7 +1642,7 @@
       "overADay": "{count, plural, one {# hace más de un día} other {# hace más de un día}}",
       "tabs": {
         "toAnswer": "Por responder",
-        "mine": "Mías",
+        "mine": "Asignadas a mí",
         "all": "Todas",
         "business": "Negocios"
       },
@@ -1524,11 +1673,14 @@
       "channels": {
         "whatsapp": "WhatsApp"
       },
-      "resolved": "Resuelta"
+      "resolved": "Resuelta",
+      "nobodyWaiting": "Nadie espera respuesta",
+      "filterLabel": "Filtrar bandeja",
+      "searchLabel": "Buscar conversación"
     },
     "theme": {
-      "dark": "Modo oscuro",
-      "light": "Modo claro"
+      "dark": "Cambiar a tema oscuro",
+      "light": "Cambiar a tema claro"
     }
   },
   "blog": {

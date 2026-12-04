@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import SettingsShell from "@/components/settings/SettingsShell";
+import { Alert } from "@/components/ui/tourfy";
 import TeamNotifications from "@/components/settings/TeamNotifications";
 import { AgentRowsSkeleton } from "@/components/skeletons/AgentsSkeleton";
 import { useAgents } from "@/hooks/useAgents";
@@ -22,10 +23,10 @@ export default function NotificationSettingsPage() {
       {agents ? (
         <TeamNotifications agents={agents} onChange={setNotifications} />
       ) : error ? (
-        <p className="text-sm text-red-600">{t("errors.load")}</p>
+        <Alert tone="error" title={t("errors.load")} />
       ) : (
-        <section className="rounded-2xl border border-slate-200 bg-white">
-          <AgentRowsSkeleton />
+        <section className="tf-card" style={{ borderRadius: "var(--radius-xl)", overflow: "hidden" }}>
+          <AgentRowsSkeleton variant="notifications" />
         </section>
       )}
     </SettingsShell>

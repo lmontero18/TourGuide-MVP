@@ -2,6 +2,8 @@
 
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
+import { Clock, Plus, Upload } from "lucide-react";
+import { Badge, Button, EmptyState, SearchInput } from "@/components/ui/tourfy";
 import type { PickupData, PickupTour, Tour } from "@/types";
 import type { PickupDraft } from "@/lib/pickups/parseSheet";
 import { importPickupsFile, usePickups } from "@/hooks/usePickups";
@@ -249,7 +251,7 @@ function PickupsEditor({ initial, tours, save, onImported, readOnly }: EditorPro
   const isEmpty = !data.zones.length && !data.tours.length;
 
   if (isEmpty && readOnly) {
-    return <p className="rounded-2xl border border-slate-200 bg-white px-6 py-12 text-center text-sm text-slate-500">{t("emptyReadOnly")}</p>;
+    return <EmptyState icon={Clock} title={t("heroTitle")}>{t("emptyReadOnly")}</EmptyState>;
   }
 
   if (isEmpty && !manual) {
@@ -269,14 +271,7 @@ function PickupsEditor({ initial, tours, save, onImported, readOnly }: EditorPro
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={t("search")}
-            aria-label={t("search")}
-            className="h-9 w-64 rounded-lg border border-slate-200 bg-white px-3 text-sm text-navy-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
-          />
+          <SearchInput label={t("search")} placeholder={t("search")} value={query} onChange={(e) => setQuery(e.target.value)} style={{ width: 256 }} />
           <p className="text-sm text-slate-500">{t("counts", { zones: data.zones.length, places: data.places.length })}</p>
         </div>
         <div className="flex items-center gap-2">
@@ -284,9 +279,9 @@ function PickupsEditor({ initial, tours, save, onImported, readOnly }: EditorPro
             <>
               <SaveStatus state={saveState} onRetry={() => void flush()} />
               <UploadButton onImported={onImported} variant="secondary" />
-              <button onClick={addZone} className="h-9 rounded-lg bg-navy-900 px-3 text-xs font-semibold text-white hover:bg-navy-800">
+              <Button variant="primary" icon={Plus} onClick={addZone}>
                 {t("addZone")}
-              </button>
+              </Button>
             </>
           )}
         </div>
@@ -510,15 +505,33 @@ function PickupsEditor({ initial, tours, save, onImported, readOnly }: EditorPro
 // Pantalla vacia: el camino principal es subir el Excel que ya usan.
 function ImportHero({ onImported, onManual }: { onImported: EditorProps["onImported"]; onManual: () => void }) {
   const t = useTranslations("dashboard.tours.pickups");
+  const steps = [1, 2, 3] as const;
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white px-6 py-12 text-center">
-      <h2 className="font-display text-xl font-bold text-navy-900">{t("heroTitle")}</h2>
-      <p className="mx-auto mt-2 max-w-lg text-sm text-slate-500">{t("heroText")}</p>
-      <div className="mt-6 flex flex-col items-center gap-3">
-        <UploadButton onImported={onImported} variant="primary" />
-        <button onClick={onManual} className="text-sm font-semibold text-slate-500 underline hover:text-navy-900">{t("heroManual")}</button>
+    <>
+      <EmptyState
+        icon={Clock}
+        title={t("heroTitle")}
+        action={
+          <>
+            <UploadButton onImported={onImported} variant="primary" />
+            <Button variant="ghost" onClick={onManual}>{t("heroManual")}</Button>
+          </>
+        }
+      >
+        {t("heroText")}
+      </EmptyState>
+      <div className="tf-g3">
+        {steps.map((n) => (
+          <div key={n} className="tf-card" style={{ padding: 16, display: "flex", gap: 12, alignItems: "flex-start", borderRadius: "var(--radius-xl)" }}>
+            <Badge>{n}</Badge>
+            <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+              <span className="item-title">{t(`steps.${n}.title`)}</span>
+              <span className="body" style={{ color: "var(--text-2)" }}>{t(`steps.${n}.text`)}</span>
+            </div>
+          </div>
+        ))}
       </div>
-    </div>
+    </>
   );
 }
 
@@ -540,20 +553,12 @@ function UploadButton({ onImported, variant }: { onImported: EditorProps["onImpo
   };
 
   return (
-    <span className={`inline-flex flex-col ${variant === "primary" ? "items-center" : "items-end"}`}>
-      <input ref={input} type="file" accept=".xlsx" className="sr-only" tabIndex={-1} onChange={(e) => void upload(e.target.files?.[0])} />
-      <button
-        onClick={() => input.current?.click()}
-        disabled={busy}
-        className={
-          variant === "primary"
-            ? "h-11 rounded-lg bg-navy-900 px-5 text-sm font-semibold text-white hover:bg-navy-800 disabled:opacity-50"
-            : "h-9 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-navy-900 hover:border-slate-300 hover:bg-slate-50 disabled:opacity-50"
-        }
-      >
+    <span style={{ display: "inline-flex", flexDirection: "column", alignItems: variant === "primary" ? "center" : "flex-end" }}>
+      <input ref={input} type="file" accept=".xlsx" className="tf-sr" tabIndex={-1} aria-hidden="true" onChange={(e) => void upload(e.target.files?.[0])} />
+      <Button variant={variant} icon={Upload} onClick={() => input.current?.click()} disabled={busy}>
         {busy ? t("uploading") : variant === "primary" ? t("uploadCta") : t("importExcel")}
-      </button>
-      {error && <span role="alert" className="mt-1 max-w-xs text-xs text-red-600">{error}</span>}
+      </Button>
+      {error && <span role="alert" className="caption" style={{ marginTop: 4, maxWidth: 320, color: "var(--danger-text)" }}>{error}</span>}
     </span>
   );
 }

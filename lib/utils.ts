@@ -19,6 +19,10 @@ export function formatPhone(phone: string) {
     // Mexican number: +52 55 1234 5678
     return `+${cleaned.slice(0, 2)} ${cleaned.slice(2, 4)} ${cleaned.slice(4, 8)} ${cleaned.slice(8)}`
   }
+  if (cleaned.length === 11 && cleaned.startsWith('506')) {
+    // Costa Rica: +506 8598 0215
+    return `+506 ${cleaned.slice(3, 7)} ${cleaned.slice(7)}`
+  }
   // Fallback: just add +
   return `+${cleaned}`
 }

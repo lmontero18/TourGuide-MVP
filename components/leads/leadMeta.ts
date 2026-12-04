@@ -1,4 +1,5 @@
 import type { Lead, LeadDetails, LeadIntent, LeadStatus } from "@/types";
+import type { StageKey, TempKey } from "@/components/ui/tourfy/Chip";
 
 export const STAGES: LeadStatus[] = ["new", "contacted", "qualified", "converted", "lost"];
 
@@ -54,3 +55,27 @@ export function isCurrentLead(lead: Pick<Lead, "status" | "closed_at" | "updated
   if (!lastMessageIso) return true;
   return new Date(lastMessageIso).getTime() <= new Date(lead.closed_at ?? lead.updated_at).getTime();
 }
+
+// Etapa y temperatura -> claves del design system (StageChip / TempChip).
+export const STAGE_KEY: Record<LeadStatus, StageKey> = {
+  new: "nuevo",
+  contacted: "cotizando",
+  qualified: "listo",
+  converted: "reservado",
+  lost: "perdido",
+};
+
+// Color de la etapa (punto del embudo, barra de la columna del tablero).
+export const STAGE_COLOR: Record<LeadStatus, string> = {
+  new: "var(--stage-nuevo)",
+  contacted: "var(--stage-cotizando)",
+  qualified: "var(--stage-listo)",
+  converted: "var(--stage-reservado)",
+  lost: "var(--stage-perdido)",
+};
+
+export const TEMP_KEY: Record<LeadIntent, TempKey> = {
+  browsing: "frio",
+  quoting: "tibio",
+  ready: "caliente",
+};

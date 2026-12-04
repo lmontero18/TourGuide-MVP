@@ -26,14 +26,14 @@ function lastMonths(n: number): string[] {
 
 function Breakdown({ title, rows, total }: { title: string; rows: { name: string; count: number }[]; total: number }) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4">
+    <div className="tf-card tf-card-pad">
       <p className="text-xs font-bold text-navy-900">{title}</p>
       <div className="mt-3 space-y-2">
         {rows.slice(0, 5).map((r) => (
           <div key={r.name} className="flex items-center gap-3">
             <span className="w-28 shrink-0 truncate text-xs text-slate-600" title={r.name}>{r.name}</span>
             <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-100">
-              <div className="h-full rounded-full bg-navy-900" style={{ width: `${total ? (r.count / total) * 100 : 0}%` }} />
+              <div className="h-full rounded-full bg-[var(--chart-1)]" style={{ width: `${total ? (r.count / total) * 100 : 0}%` }} />
             </div>
             <span className="w-8 shrink-0 text-right text-xs font-bold tabular-nums text-navy-900">{r.count}</span>
           </div>
@@ -89,7 +89,7 @@ export default function TemplateHistory() {
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {kpis.map((k) => (
-          <div key={k.label} className="rounded-xl border border-slate-200 bg-white p-4">
+          <div key={k.label} className="tf-card tf-card-pad">
             <p className="text-xs text-slate-500">{k.label}</p>
             {isPending ? (
               <Skeleton className="mt-2 h-7 w-12" />

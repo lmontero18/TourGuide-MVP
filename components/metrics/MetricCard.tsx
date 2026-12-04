@@ -1,6 +1,8 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { ArrowDownRight, ArrowUpRight, type LucideIcon } from "lucide-react";
+import { Delta, Icon, Kpi } from "@/components/ui/tourfy";
 
 interface MetricCardProps {
   label: string;
@@ -11,30 +13,28 @@ interface MetricCardProps {
   note?: string;
   // Definición de la métrica, visible al pasar el mouse por el label.
   hint?: string;
-  icon?: React.ReactNode;
+  icon?: LucideIcon;
+  primary?: boolean;
 }
 
-export default function MetricCard({ label, value, change, positive, note, hint, icon }: MetricCardProps) {
+// Numero grande de Metricas (Kpi del design system).
+export default function MetricCard({ label, value, change, positive, note, hint, icon, primary }: MetricCardProps) {
   const t = useTranslations("dashboard.metrics");
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5">
-      <div className="flex items-center justify-between mb-3">
-        <span
-          title={hint}
-          className={`text-xs font-bold uppercase tracking-wider text-slate-400 ${hint ? "cursor-help underline decoration-dotted decoration-slate-300 underline-offset-4" : ""}`}
-        >
-          {label}
-        </span>
-        {icon && <div className="h-8 w-8 rounded-lg bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-400">{icon}</div>}
-      </div>
-      <p className="font-display text-2xl font-extrabold tracking-tight text-navy-900">{value}</p>
-      {change ? (
-        <p className={`text-xs font-medium mt-1 ${positive ? "text-green-600" : "text-red-500"}`}>
-          {positive ? "+" : ""}{change} {t("change")}
-        </p>
-      ) : note ? (
-        <p className="text-xs font-medium mt-1 text-slate-400">{note}</p>
-      ) : null}
-    </div>
+    <Kpi
+      primary={primary}
+      icon={icon}
+      label={<span title={hint} style={hint ? { cursor: "help", textDecoration: "underline dotted", textUnderlineOffset: 4 } : undefined}>{label}</span>}
+      value={value}
+      delta={
+        change ? (
+          <Delta direction={positive ? "up" : "down"}>
+            <Icon icon={positive ? ArrowUpRight : ArrowDownRight} small />
+            {change.replace("-", "")}
+          </Delta>
+        ) : undefined
+      }
+      foot={change ? t("change") : note}
+    />
   );
 }

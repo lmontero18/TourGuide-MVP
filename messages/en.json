@@ -256,9 +256,15 @@
     "proLock": {
       "sent": "Done, we let the Tourfy team know. We'll get back to you soon.",
       "error": "Couldn't send it. Please try again.",
-      "teamSales": {"title": "Sales and leads per person on Pro", "description": "How much each team member sold and how many of their customers booked."},
+      "teamSales": {
+        "title": "Sales and leads per person on Pro",
+        "description": "How much each team member sold and how many of their customers booked."
+      },
       "exportLocked": "Exporting to CSV is part of the Pro plan.",
-      "ficha": {"title": "Full customer card on Pro", "description": "Stages, next step and follow-up for every customer."},
+      "ficha": {
+        "title": "Full customer card on Pro",
+        "description": "Stages, next step and follow-up for every customer."
+      },
       "badge": "Pro",
       "cta": "Upgrade to Pro",
       "message": "{agency} wants to upgrade to Tourfy Pro (from: {feature}).",
@@ -308,7 +314,13 @@
       "more": "More",
       "menu": "Menu",
       "bookings": "Bookings",
-      "poweredBy": "Powered by Tourfy"
+      "poweredBy": "Powered by Tourfy",
+      "sectionWork": "Work",
+      "sectionBusiness": "Business",
+      "sectionBot": "Your bot",
+      "sectionAccount": "Account",
+      "nav": "Main",
+      "toursNoPrice": "{count, plural, one {# tour without a price} other {# tours without a price}}"
     },
     "tours": {
       "title": "What your bot knows",
@@ -544,9 +556,38 @@
         "allFilled": "all filled in",
         "noTourSelected": "Choose which tours include hotel pickup",
         "tourSettings": "Departures and operator",
-        "cellHint": "Click a time to change it."
+        "cellHint": "Click a time to change it.",
+        "steps": {
+          "1": {
+            "title": "Upload your Excel",
+            "text": "The one your team already uses: hotels in the first column and tours on top, with the pickup time in each cell."
+          },
+          "2": {
+            "title": "We group it by zones",
+            "text": "We read the file and group nearby hotels into zones."
+          },
+          "3": {
+            "title": "You review before saving",
+            "text": "You confirm the times. From then on the bot tells each customer when they'll be picked up."
+          }
+        }
       },
-      "lastEdit": "Last edited by {by} · {when}"
+      "lastEdit": "Last edited by {by} · {when}",
+      "addPrice": "Add price",
+      "addPrices": "Add prices",
+      "searchLabel": "Search tour",
+      "typeFilter": "Tour type",
+      "open": "Open",
+      "openTour": "Open {name}",
+      "noPriceTitle": "{count, plural, one {1 tour without a price} other {# tours without a price}}",
+      "noPriceText": "The bot can't quote {names}{count, plural, one {} =2 {} =3 {} other { and others}}, so it hands those questions to your team.",
+      "newBadge": "New",
+      "detailTitle": "{name} details",
+      "autosaves": "Changes save automatically",
+      "faqSearch": "Search question",
+      "edit": "Edit",
+      "view": "View",
+      "done": "Done"
     },
     "topbar": {
       "search": "Search...",
@@ -620,12 +661,12 @@
       "pendingBanner": "Waiting for agent: the bot asked for a person to handle this conversation",
       "resolvedToast": "Conversation resolved",
       "reopenedToast": "Conversation reopened",
-      "windowClosedTitle": "More than 24 h have passed since the customer's last message.",
+      "windowClosedTitle": "24 h have passed since their last message",
       "windowClosedBody": "WhatsApp doesn't allow free-text replies until the customer writes again.",
       "windowClosedPlaceholder": "The 24-hour window closed: wait for the customer to write",
       "windowClosing": "{left} left to reply: after that WhatsApp closes the 24-hour window.",
       "windowClosedToast": "More than 24 h have passed since the customer's last message: WhatsApp won't allow a reply until they write again.",
-      "windowClosedTemplateBody": "WhatsApp only allows an approved template until the customer writes again.",
+      "windowClosedTemplateBody": "To write to them again, send a template approved by Meta.",
       "sendTemplate": "Send template",
       "templates": {
         "choose": "Choose an approved template",
@@ -718,7 +759,9 @@
       "markBusiness": "It is a business (turn bot off)",
       "markCustomer": "It is a customer",
       "markedBusiness": "Marked as business. The bot will not reply to them.",
-      "markedCustomer": "Marked as customer. You can hand it back to the bot anytime."
+      "markedCustomer": "Marked as customer. You can hand it back to the bot anytime.",
+      "resolvedChip": "Resolved",
+      "messageLabel": "Message"
     },
     "metrics": {
       "title": "Metrics",
@@ -878,13 +921,15 @@
             "qualified": "Ready to close",
             "converted": "Booked"
           },
-          "lost": "{count, plural, one {# inquiry lost} other {# inquiries lost}}"
+          "lost": "{count, plural, one {# inquiry lost} other {# inquiries lost}}",
+          "pctNote": "The percentage compares each step with the previous one."
         },
         "tours": {
           "title": "Most requested tours",
           "empty": "No inquiries with a tour in this period yet.",
           "leads": "{count, plural, one {# inquiry} other {# inquiries}}",
-          "sales": "{count, plural, one {# booking} other {# bookings}}"
+          "sales": "{count, plural, one {# booking} other {# bookings}}",
+          "leadsWord": "{count, plural, one {inquiry} other {inquiries}}"
         },
         "waiting": {
           "title": "Clients waiting now",
@@ -904,7 +949,8 @@
           "handoffsValue": "{unanswered} of {total}",
           "hoursNote": "Times count only within the agency's business hours."
         }
-      }
+      },
+      "subtitle": "How your agency is doing on WhatsApp: inquiries, quotes and bookings."
     },
     "settings": {
       "title": "Settings",
@@ -1038,7 +1084,12 @@
         "emails": "Emails",
         "notifications": "Team alerts",
         "billing": "Billing"
-      }
+      },
+      "subtitle": "Your agency details, business hours and connections.",
+      "sectionsLabel": "Settings sections",
+      "unsaved": "You have unsaved changes in {section}.",
+      "bothSections": "Organization and Business hours",
+      "discard": "Discard"
     },
     "agents": {
       "title": "Agents",
@@ -1088,7 +1139,33 @@
         "nobody": "Nobody has general alerts on. If the bot asks for someone to help a customer, nobody on the team will find out.",
         "error": "We couldn't save the change. Please try again."
       },
-      "owner": "owner"
+      "owner": "owner",
+      "subtitle": "The people on your team who handle conversations in Tourfy.",
+      "search": "Search member",
+      "summary": "{count, plural, one {# member} other {# members}} · {admins, plural, one {# admin} other {# admins}} · {agents, plural, one {# agent} other {# agents}}",
+      "col": {
+        "person": "Person",
+        "role": "Role",
+        "chats": "Chats (7 days)",
+        "response": "Replies in",
+        "lastUsed": "Last used"
+      },
+      "noData": "No data",
+      "neverSignedIn": "Never signed in",
+      "youTag": "You",
+      "pendingTag": "Invitation pending",
+      "optionsFor": "Options for {name}",
+      "removeTitle": "Remove {name} from the team?",
+      "roleName": {
+        "admin": "Admin",
+        "agent": "Agent",
+        "owner": "Owner"
+      },
+      "rolesTitle": "Roles",
+      "adminHelp": "Sees metrics, changes settings and manages the team.",
+      "agentHelp": "Sees and replies to conversations, and moves leads through the funnel.",
+      "neverInTitle": "{count, plural, one {1 person never signed in} other {# people never signed in}}",
+      "neverInText": "Resend their invitation so they can help."
     },
     "notifications": {
       "open": "Open",
@@ -1103,7 +1180,7 @@
       "sound": "Sound",
       "denied": "You blocked notifications in this browser. Enable them from the lock icon in the address bar.",
       "unsupported": "This browser doesn't support desktop notifications.",
-      "events": "We notify you when the bot asks for a person, when a customer writes in one of your conversations (even one you had resolved), when another agent takes a conversation you had, and when Meta doesn't deliver a message you sent.",
+      "events": "We alert you when the bot asks for a person, when a customer writes in one of your conversations (even if you had resolved it), when another agent takes a conversation you had, and when Meta fails to deliver a message you sent.",
       "failedTitle": "Your message to {name} wasn't delivered",
       "assignedTitle": "{name} was assigned to you",
       "assignedBody": "Open the conversation to reply.",
@@ -1115,7 +1192,7 @@
       "intro": "Templates are Meta-approved messages that let you write to a customer more than 24 hours after their last message. Meta reviews each template (up to 24 h) and charges per send.",
       "new": "New template",
       "startersTitle": "Start from one of these",
-      "useStarter": "Use as a base →",
+      "useStarter": "Use as a base",
       "loading": "Loading templates…",
       "loadError": "We couldn't load templates from Meta. Reload the page.",
       "empty": "No templates yet. Create the first one or start from a suggestion.",
@@ -1247,6 +1324,23 @@
         "cardTitle": "Templates sent this month",
         "cardSub": "Meta charges for every template; marketing ones cost more than utility ones.",
         "seeHistory": "See history"
+      },
+      "emptyTitle": "You don't have templates yet",
+      "emptyText": "Without an approved template you can't reach customers who stopped writing more than 24 hours ago.",
+      "create": "Create template",
+      "list": {
+        "template": "Template",
+        "category": "Category",
+        "language": "Language",
+        "status": "Status",
+        "sends": "Sends this month",
+        "actions": "Actions",
+        "availableWhenApproved": "Available once approved",
+        "fixAndResend": "Fix it and send it again",
+        "options": "Options for {name}",
+        "view": "View template",
+        "close": "Close",
+        "rejectedTitle": "Meta rejected {name}"
       }
     },
     "connectWhatsApp": {
@@ -1264,7 +1358,7 @@
     "leads": {
       "title": "Leads",
       "intro": "Every conversation becomes a lead. AI fills in the card and moves it through the pipeline; your team marks bookings with their amount.",
-      "search": "Search by name, phone or tour…",
+      "search": "Search by name, phone or tour",
       "loading": "Loading leads…",
       "loadError": "We couldn't load your leads.",
       "emptyTitle": "No leads yet",
@@ -1296,7 +1390,10 @@
         "won": "Bookings this month",
         "wonHint": "marked by your team",
         "revenue": "Booked revenue",
-        "revenueHint": "sum of this month's amounts"
+        "revenueHint": "sum of this month's amounts",
+        "wonEmpty": "Nobody has marked a booking this month yet.",
+        "seeReady": "See {count} ready to close",
+        "revenueEmpty": "They show up when you mark Booked with its amount."
       },
       "fichaTitle": "Customer card",
       "fichaButton": "Card",
@@ -1386,7 +1483,59 @@
         "perPerson": "Per person",
         "total": "Group total",
         "quoteUnit": "Per person or total",
-        "quoteTotal": "Total"
+        "quoteTotal": "Total",
+        "whatsHappening": "What's happening",
+        "nextStep": "Next step:",
+        "addSummary": "Add summary",
+        "addNextStep": "Add next step",
+        "changeStage": "Change stage",
+        "markBooked": "Mark as booked",
+        "markBookedAmount": "Mark as booked · {amount}",
+        "labels": {
+          "tour_interest": "Tour",
+          "travel_date": "Date",
+          "group_size": "Group",
+          "pickup": "Pickup",
+          "language": "Language",
+          "quote": "Quoted",
+          "needs": "Needs"
+        },
+        "missing": {
+          "tour_interest": "Add tour",
+          "travel_date": "Missing date",
+          "group_size": "Missing group",
+          "pickup": "Add hotel",
+          "language": "Missing language",
+          "quote": "Not quoted",
+          "needs": "Add"
+        }
+      },
+      "searchLabel": "Search leads",
+      "noMatches": "No leads match the search or filters.",
+      "view": {
+        "label": "View",
+        "board": "Board",
+        "list": "List"
+      },
+      "filter": {
+        "button": "Filter",
+        "temperature": "Temperature",
+        "clear": "Clear filters"
+      },
+      "sort": {
+        "button": "Sort",
+        "recent": "Most recent",
+        "oldest": "Oldest",
+        "name": "Name",
+        "amount": "Amount"
+      },
+      "list": {
+        "name": "Customer",
+        "tour": "Tour",
+        "temperature": "Temperature",
+        "date": "Date",
+        "amount": "Amount",
+        "updated": "Updated"
       }
     },
     "common": {
@@ -1493,7 +1642,7 @@
       "overADay": "{count} over a day",
       "tabs": {
         "toAnswer": "To answer",
-        "mine": "Mine",
+        "mine": "Assigned to me",
         "all": "All",
         "business": "Business"
       },
@@ -1524,11 +1673,14 @@
       "channels": {
         "whatsapp": "WhatsApp"
       },
-      "resolved": "Resolved"
+      "resolved": "Resolved",
+      "nobodyWaiting": "Nobody is waiting",
+      "filterLabel": "Filter inbox",
+      "searchLabel": "Search conversations"
     },
     "theme": {
-      "dark": "Dark mode",
-      "light": "Light mode"
+      "dark": "Switch to dark theme",
+      "light": "Switch to light theme"
     }
   },
   "blog": {

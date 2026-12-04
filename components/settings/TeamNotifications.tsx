@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { Switch } from "@/components/ui/tourfy";
 import { toast } from "sonner";
 import type { NotifyScope, TeamMember } from "@/types";
 
@@ -23,10 +24,10 @@ export default function TeamNotifications({ agents, onChange }: TeamNotification
   };
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white">
+    <section className="tf-card" style={{ borderRadius: "var(--radius-xl)", overflow: "hidden" }}>
       <div className="flex items-end justify-between gap-4 border-b border-slate-100 px-5 py-3">
         <div>
-          <h2 className="text-sm font-bold text-navy-900">{t("title")}</h2>
+          <h2 className="section-title" style={{ margin: 0 }}>{t("title")}</h2>
           <p className="mt-0.5 text-xs text-slate-400">{t("sub")}</p>
         </div>
         <span className="shrink-0 text-[11px] font-semibold uppercase tracking-wide text-slate-400">{t("column")}</span>
@@ -38,12 +39,12 @@ export default function TeamNotifications({ agents, onChange }: TeamNotification
         </p>
       )}
 
-      <div className="divide-y divide-slate-100">
+      <div>
         {agents.map((a) => {
           const name = a.full_name?.trim() || a.email.split("@")[0];
           const on = a.notify_scope === "all";
           return (
-            <div key={a.id} className="flex items-center justify-between gap-4 px-5 py-3">
+            <div key={a.id} className="tf-list-row" style={{ justifyContent: "space-between" }}>
               <div className="min-w-0">
                 <p className="truncate text-sm font-medium text-navy-900">
                   {name}
@@ -51,16 +52,7 @@ export default function TeamNotifications({ agents, onChange }: TeamNotification
                 </p>
                 <p className="truncate text-xs text-slate-400">{a.email}</p>
               </div>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={on}
-                aria-label={t("toggleLabel", { name })}
-                onClick={() => toggle(a)}
-                className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${on ? "bg-emerald-500" : "bg-slate-300"}`}
-              >
-                <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all ${on ? "left-[18px]" : "left-0.5"}`} />
-              </button>
+              <Switch checked={on} onChange={() => toggle(a)} label={t("toggleLabel", { name })} />
             </div>
           );
         })}

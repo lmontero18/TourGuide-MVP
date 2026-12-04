@@ -1,5 +1,7 @@
 "use client";
 
+import { Paperclip, Send } from "lucide-react";
+import { Button } from "@/components/ui/tourfy";
 import { useLayoutEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -89,7 +91,8 @@ export default function ChatInput({ onSend, onSendFiles, disabled, placeholder }
 
   return (
     <div
-      className={`relative border-t border-slate-200 bg-white p-3 ${dragging ? "ring-2 ring-inset ring-blue-400" : ""}`}
+      className="relative"
+      style={{ padding: "12px 20px 20px", boxShadow: dragging ? "inset 0 0 0 2px var(--focus)" : undefined }}
       onDragOver={(e) => {
         if (!canAttach || !e.dataTransfer.types.includes("Files")) return;
         e.preventDefault();
@@ -106,7 +109,7 @@ export default function ChatInput({ onSend, onSendFiles, disabled, placeholder }
       }}
     >
       {dragging && (
-        <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-blue-50/90 text-sm font-semibold text-blue-700">
+        <div className="label pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-surface-3/95 text-fg">
           {t("dropFiles")}
         </div>
       )}
@@ -152,7 +155,7 @@ export default function ChatInput({ onSend, onSendFiles, disabled, placeholder }
         </div>
       )}
 
-      <div className="flex items-end gap-2">
+      <div className="tf-input tf-composer">
         {onSendFiles && (
           <>
             <input
@@ -160,24 +163,21 @@ export default function ChatInput({ onSend, onSendFiles, disabled, placeholder }
               type="file"
               multiple
               accept={OUTBOUND_ACCEPT}
-              className="hidden"
+              hidden
               onChange={(e) => {
                 if (e.target.files) addFiles(e.target.files);
                 e.target.value = "";
               }}
             />
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              iconOnly
+              icon={Paperclip}
               onClick={() => fileRef.current?.click()}
               disabled={disabled || files.length >= MAX_FILES}
               aria-label={t("attach")}
               title={t("attach")}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-500 transition-all hover:border-slate-300 hover:text-navy-900 disabled:opacity-30 disabled:cursor-not-allowed"
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
-              </svg>
-            </button>
+            />
           </>
         )}
         <textarea
@@ -197,18 +197,19 @@ export default function ChatInput({ onSend, onSendFiles, disabled, placeholder }
           }}
           placeholder={files.length ? t("captionPlaceholder") : placeholder || t("typePlaceholder")}
           disabled={disabled}
-          rows={2}
-          className="flex-1 resize-none overflow-y-auto rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-navy-900 placeholder:text-slate-400 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 disabled:opacity-50 transition-all"
+          rows={1}
+          aria-label={t("messageLabel")}
+          className="tf-composer-text"
         />
-        <button
+        <Button
+          variant="primary"
+          iconOnly
+          icon={Send}
           onClick={handleSend}
           disabled={disabled || (!value.trim() && !files.length)}
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-navy-900 text-white transition-all hover:bg-navy-800 active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed"
-        >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M22 2L11 13" /><path d="M22 2l-7 20-4-9-9-4 20-7z" />
-          </svg>
-        </button>
+          aria-label={t("send")}
+          title={t("send")}
+        />
       </div>
     </div>
   );

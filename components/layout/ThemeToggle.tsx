@@ -1,79 +1,61 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
+import { Moon, Sun } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useAuth } from "@/hooks/useAuth";
-import { hasFeature } from "@/lib/features";
+import { Button } from "@/components/ui/tourfy";
+import { APP_ROOT_ID, APP_THEME_COOKIE, type AppTheme } from "./theme";
 
-// Modo oscuro (prueba, flag inboxPreview). Los colores viven en
-// app/globals.css bajo html[data-theme="dark"]; aca solo se pone el atributo
-// y se recuerda la eleccion en este navegador.
-const STORAGE_KEY = "tourfy-theme";
-type Theme = "light" | "dark";
-
-function readStored(): Theme {
-  try {
-    return localStorage.getItem(STORAGE_KEY) === "dark" ? "dark" : "light";
-  } catch {
-    return "light";
-  }
+function root() {
+  return document.getElementById(APP_ROOT_ID);
 }
 
-function apply(theme: Theme) {
-  if (theme === "dark") document.documentElement.dataset.theme = "dark";
-  else delete document.documentElement.dataset.theme;
+function currentTheme(): AppTheme {
+  return root()?.getAttribute("data-theme") === "light" ? "light" : "dark";
 }
 
-// Montado en el layout del dashboard: aplica el tema guardado y lo saca al
-// salir (la landing y el login quedan siempre claros).
-export function DashboardTheme() {
-  const { featureFlags } = useAuth();
-  const enabled = hasFeature(featureFlags, "inboxPreview");
+// El tema vive en data-theme de la raiz del panel (lo pone el server): se lee
+// del DOM y se escucha con un MutationObserver.
+function subscribe(onChange: () => void) {
+  const el = root();
+  if (!el) return () => {};
+  const mo = new MutationObserver(onChange);
+  mo.observe(el, { attributes: true, attributeFilter: ["data-theme"] });
+  return () => mo.disconnect();
+}
+
+// Copia el tema al <html> (color-scheme y fondo detras del panel) mientras el
+// panel esta montado.
+export function HtmlTheme({ theme }: { theme: AppTheme }) {
   useEffect(() => {
-    if (!enabled) return;
-    apply(readStored());
-    return () => apply("light");
-  }, [enabled]);
+    const html = document.documentElement;
+    const sync = () => (html.dataset.theme = currentTheme());
+    sync();
+    const stop = subscribe(sync);
+    return () => {
+      stop();
+      delete html.dataset.theme;
+    };
+  }, [theme]);
   return null;
 }
 
-export default function ThemeToggle() {
+export default function ThemeToggle({ initial }: { initial: AppTheme }) {
   const t = useTranslations("dashboard.theme");
-  const { featureFlags } = useAuth();
-  // Sin hidratacion que cuidar: hasta que carga el usuario (solo en el
-  // navegador) el boton no se muestra.
-  const [theme, setTheme] = useState<Theme>(() => (typeof window === "undefined" ? "light" : readStored()));
-  if (!hasFeature(featureFlags, "inboxPreview")) return null;
+  const theme = useSyncExternalStore(subscribe, currentTheme, () => initial);
 
   const toggle = () => {
-    const next: Theme = theme === "dark" ? "light" : "dark";
-    setTheme(next);
-    apply(next);
-    try {
-      localStorage.setItem(STORAGE_KEY, next);
-    } catch {
-      // Sin storage el tema dura hasta recargar.
-    }
+    const next: AppTheme = currentTheme() === "dark" ? "light" : "dark";
+    const el = root();
+    // Sin transiciones de color a medias: todo cambia junto
+    el?.classList.add("tf-theme-switching");
+    el?.setAttribute("data-theme", next);
+    document.cookie = `${APP_THEME_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`;
+    requestAnimationFrame(() => requestAnimationFrame(() => el?.classList.remove("tf-theme-switching")));
   };
 
   const label = theme === "dark" ? t("light") : t("dark");
   return (
-    <button
-      onClick={toggle}
-      title={label}
-      aria-label={label}
-      className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-navy-900"
-    >
-      {theme === "dark" ? (
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-          <circle cx="12" cy="12" r="4" />
-          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
-        </svg>
-      ) : (
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-        </svg>
-      )}
-    </button>
+    <Button variant="ghost" size="sm" iconOnly icon={theme === "dark" ? Sun : Moon} onClick={toggle} aria-label={label} title={label} />
   );
 }

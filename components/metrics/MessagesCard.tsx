@@ -10,16 +10,16 @@ interface MessagesCardProps {
 export default function MessagesCard({ messages }: MessagesCardProps) {
   const t = useTranslations("dashboard.metrics.messages");
   const rows = [
-    { key: "client", count: messages.client, color: "bg-blue-500" },
-    { key: "bot", count: messages.bot, color: "bg-navy-900" },
+    { key: "client", count: messages.client, color: "bg-[var(--chart-2)]" },
+    { key: "bot", count: messages.bot, color: "bg-[var(--chart-1)]" },
     { key: "agent", count: messages.agent, color: "bg-green-500" },
   ] as const;
   const total = Math.max(1, messages.client + messages.bot + messages.agent);
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5">
+    <div className="tf-card tf-card-pad">
       <div className="mb-4">
-        <h3 className="text-sm font-bold text-navy-900">{t("title")}</h3>
+        <h3 className="tf-card-title">{t("title")}</h3>
         <p className="text-xs text-slate-400 mt-0.5">{t("sub")}</p>
       </div>
       <div className="space-y-3">

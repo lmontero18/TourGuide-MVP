@@ -27,7 +27,7 @@ export function StageChip({ stage, children, withChevron, className }: StageChip
   );
 }
 
-const TEMP_ICON: Record<TempKey, LucideIcon> = {
+export const TEMP_ICON: Record<TempKey, LucideIcon> = {
   frio: Snowflake,
   tibio: Thermometer,
   caliente: Flame,

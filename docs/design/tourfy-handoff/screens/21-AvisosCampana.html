@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tourfy · Avisos</title>
+<!-- Referencia visual estática exportada del canvas de diseño de Tourfy. No es código de producción. -->
+<link rel="stylesheet" href="../design-system/tokens.css">
+<link rel="stylesheet" href="../design-system/components.css">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:var(--bg)}
+a{color:var(--text)}a:hover{color:var(--text-2)}
+.tf-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.tf-shell{display:grid;grid-template-columns:var(--sidebar-w) minmax(0,1fr)}
+.tf-g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tf-g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tf-g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:1100px){.tf-g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:820px){.tf-shell{grid-template-columns:1fr}.tf-shell > .tf-side{display:none}.tf-g4,.tf-g3,.tf-g2{grid-template-columns:1fr}.tf-hide-sm{display:none !important}}
+</style>
+</head>
+<body>
+<div class="tf-shell" data-theme="dark" style="position: relative; width: 100%; min-height: 900px; background: var(--bg); color: var(--text); font-family: var(--font-sans)">
+  <nav class="tf-side" aria-label="Principal" style="width: auto; min-height: 100%">
+    <div class="tf-brand"><div class="tf-brand-logo">EC</div><div><div class="tf-brand-name">Ecoterra Costa Rica</div><div class="tf-field-help">La Fortuna</div></div></div>
+    <label class="tf-input tf-input--search" style="height: 32px"><svg class="tf-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span class="tf-sr">Buscar</span><input placeholder="Buscar"><span class="tf-kbd">⌘K</span></label>
+    <div class="tf-nav"><div class="tf-nav-label">Trabajo</div><a class="tf-nav-item" href="#"><svg class="tf-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Conversaciones</a><a class="tf-nav-item" href="#"><svg class="tf-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5v11"/><path d="M12 5v6"/><path d="M18 5v14"/></svg>Leads</a></div><div class="tf-nav"><div class="tf-nav-label">Negocio</div><a class="tf-nav-item" href="#"><svg class="tf-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>Métricas</a></div><div class="tf-nav"><div class="tf-nav-label">Tu bot</div><a class="tf-nav-item" href="#"><svg class="tf-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>Tours y preguntas<span class="tf-badge">2</span></a><a class="tf-nav-item" href="#"><svg class="tf-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>Plantillas</a></div><div class="tf-nav"><div class="tf-nav-label">Cuenta</div><a class="tf-nav-item" href="#"><svg class="tf-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Agentes</a><a class="tf-nav-item" href="#" aria-current="page"><svg class="tf-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>Configuración</a></div>
+    <div style="margin-top: auto; display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; align-items: center; gap: 8px; padding: 8px; border-top: 1px solid var(--border)">
+        <span class="tf-avatar">LM</span>
+        <span class="label" style="flex: 1; color: var(--text-2)">Luis Montero</span>
+        <button class="tf-btn tf-btn--ghost tf-btn--icon tf-btn--sm" style="width: 28px" aria-label="Cambiar a tema claro"><svg class="tf-ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></button>
+        <button class="tf-btn tf-btn--ghost tf-btn--icon tf-btn--sm" style="width: 28px" aria-label="Avisos"><svg class="tf-ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></button>
+      </div>
+      <div class="tf-powered" style="margin-top: 0">Powered by Tourfy</div>
+    </div>
+  </nav>
+  <main style="position: relative; display: flex; flex-direction: column; min-width: 0">
+    <div style="display: flex; flex-direction: column; gap: 24px; padding: 32px; flex: 1">
+      <header style="display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; justify-content: space-between">
+        <div style="display: flex; flex-direction: column; gap: 4px; min-width: 260px; flex: 1">
+          <h1 class="page-title" style="margin: 0; color: var(--text)">Configuración</h1>
+          <p class="body" style="margin: 0; color: var(--text-2); max-width: 640px">Los datos de tu agencia, el horario de atención y las conexiones.</p>
+        </div>
+        <div class="tf-row"></div>
+      </header>
+      <div style="display: grid; grid-template-columns: 200px minmax(0, 680px); gap: 32px; align-items: start">
+        <nav class="tf-nav tf-hide-sm" aria-label="Secciones de configuración"><a class="tf-nav-item" href="#" aria-current="page"><svg class="tf-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>General</a><a class="tf-nav-item" href="#"><svg class="tf-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>WhatsApp</a><a class="tf-nav-item" href="#"><svg class="tf-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>Correos</a><a class="tf-nav-item" href="#"><svg class="tf-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Avisos del equipo</a><a class="tf-nav-item" href="#"><svg class="tf-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/></svg>Facturación</a></nav>
+        <div style="display: flex; flex-direction: column; gap: 16px">
+          <section class="tf-card" style="padding: 20px; display: flex; flex-direction: column; gap: 16px; border-radius: var(--radius-xl)">
+            <h2 class="section-title" style="margin: 0">Organización</h2>
+            <div class="tf-field"><label class="tf-field-label" for="cfg-name">Nombre de la agencia</label><div class="tf-input"><input id="cfg-name" value="Ecoterra Costa Rica"></div></div>
+            <div class="tf-field"><span class="tf-field-label">Logo</span>
+              <div style="display: flex; gap: 12px; align-items: center"><div class="tf-brand-logo" style="width: 48px; height: 48px; border-radius: var(--radius-lg); font-size: 14px">EC</div><div style="display: flex; flex-direction: column; gap: 6px"><button class="tf-btn tf-btn--secondary tf-btn--sm" style="align-self: flex-start"><svg class="tf-ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>Subir logo</button><span class="tf-field-help">JPG, PNG o WebP, hasta 4 MB. Mejor cuadrado y con fondo transparente. Aparece arriba del menú para todo tu equipo.</span></div></div>
+            </div>
+            <div class="tf-field"><label class="tf-field-label" for="cfg-tz">Zona horaria</label><div class="tf-input"><svg class="tf-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg><select id="cfg-tz"><option>Costa Rica (UTC-6)</option></select></div></div>
+          </section>
+          <section class="tf-card" style="padding: 20px; display: flex; flex-direction: column; gap: 4px; border-radius: var(--radius-xl)">
+            <h2 class="section-title" style="margin: 0">Horario de atención</h2>
+            <span class="body" style="color: var(--text-2); margin-bottom: 8px">Los mensajes que llegan fuera de este horario se marcan como fuera de horario en tus métricas.</span>
+            <div style="display: grid; grid-template-columns: 160px 1fr 1fr; gap: 12px; align-items: end; padding: 12px 0; border-top: 1px solid var(--border)">
+            <span class="label" style="padding-bottom: 10px">Lunes a viernes</span>
+            <div class="tf-field"><span class="tf-field-label">Abre</span><label class="tf-input"><svg class="tf-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span class="tf-sr">Abre Lunes a viernes</span><input value="7:00 a. m."></label></div>
+            <div class="tf-field"><span class="tf-field-label">Cierra</span><label class="tf-input"><svg class="tf-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span class="tf-sr">Cierra Lunes a viernes</span><input value="9:00 p. m."></label></div>
+          </div>
+            <div style="display: grid; grid-template-columns: 160px 1fr 1fr; gap: 12px; align-items: end; padding: 12px 0; border-top: 1px solid var(--border)">
+            <span class="label" style="padding-bottom: 10px">Sábado y domingo</span>
+            <div class="tf-field"><span class="tf-field-label">Abre</span><label class="tf-input"><svg class="tf-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span class="tf-sr">Abre Sábado y domingo</span><input value="7:00 a. m."></label></div>
+            <div class="tf-field"><span class="tf-field-label">Cierra</span><label class="tf-input"><svg class="tf-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span class="tf-sr">Cierra Sábado y domingo</span><input value="9:00 p. m."></label></div>
+          </div>
+            <label class="tf-row" style="padding-top: 12px; border-top: 1px solid var(--border); color: var(--text-2)"><input type="checkbox" style="accent-color: var(--accent); width: 16px; height: 16px"><span class="body">Cerrado los fines de semana</span></label>
+          </section></div>
+      </div>
+    </div>
+    
+    
+  </main>
+  <div role="dialog" aria-label="Avisos" style="position: absolute; left: 16px; bottom: 72px; width: 320px; padding: 16px; display: flex; flex-direction: column; gap: 12px; background: var(--surface-2); border-radius: var(--radius-xl); box-shadow: var(--shadow-overlay)">
+      <div style="display: flex; flex-direction: column; gap: 4px"><span class="section-title">Avisos</span><span class="body" style="color: var(--text-2)">Te avisamos cuando el bot pide una persona, cuando un cliente te escribe en una conversación tuya (también si ya la habías resuelto), cuando otro agente toma una conversación que tenías y cuando Meta no entrega un mensaje que enviaste.</span></div>
+      <div style="display: flex; align-items: center; gap: 12px; padding-top: 12px; border-top: 1px solid var(--border)"><div style="flex: 1; display: flex; flex-direction: column"><span class="item-title">Notificaciones de escritorio</span><span class="caption" style="color: var(--text-3)">Te avisa aunque estés en otra pestaña o aplicación.</span></div><button type="button" role="switch" aria-checked="true" aria-label="Notificaciones de escritorio" style="all: unset; cursor: pointer; position: relative; flex: none; width: 40px; height: 24px; border-radius: var(--radius-full); background: var(--accent)"><span aria-hidden="true" style="position: absolute; top: 3px; right: 3px; background: var(--on-accent); width: 18px; height: 18px; border-radius: 50%"></span></button></div>
+      <div style="display: flex; align-items: center; gap: 12px"><span class="item-title" style="flex: 1">Sonido</span><button type="button" role="switch" aria-checked="true" aria-label="Sonido" style="all: unset; cursor: pointer; position: relative; flex: none; width: 40px; height: 24px; border-radius: var(--radius-full); background: var(--accent)"><span aria-hidden="true" style="position: absolute; top: 3px; right: 3px; background: var(--on-accent); width: 18px; height: 18px; border-radius: 50%"></span></button></div>
+    </div>
+</div>
+</body>
+</html>

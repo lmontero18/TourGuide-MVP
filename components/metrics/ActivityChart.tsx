@@ -23,9 +23,9 @@ export default function ActivityChart({ daily }: ActivityChartProps) {
   });
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5">
+    <div className="tf-card tf-card-pad">
       <div className="mb-6">
-        <h3 className="text-sm font-bold text-navy-900">{t("title")}</h3>
+        <h3 className="tf-card-title">{t("title")}</h3>
         <p className="text-xs text-slate-400 mt-0.5">{t("sub")}</p>
       </div>
 
@@ -38,7 +38,7 @@ export default function ActivityChart({ daily }: ActivityChartProps) {
               title={`${fmt.format(new Date(`${day.date}T12:00:00Z`))}: ${day.conversations}`}
             >
               <div
-                className="absolute bottom-0 left-0 right-0 rounded-t-md bg-navy-900 transition-all duration-500"
+                className="absolute bottom-0 left-0 right-0 rounded-t-md bg-[var(--chart-1)] transition-all duration-500"
                 style={{ height: `${(day.conversations / max) * 100}%` }}
               />
             </div>

@@ -1,5 +1,5 @@
 import { useId, type ComponentPropsWithoutRef, type CSSProperties, type ReactNode } from "react";
-import { CircleAlert, Search } from "lucide-react";
+import { ChevronDown, CircleAlert, Search } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Icon } from "./Icon";
@@ -50,6 +50,114 @@ export function Field({ label, help, error, icon, prefix, suffix, disabled, id, 
         )
       )}
     </div>
+  );
+}
+
+interface FieldShellProps {
+  label: string;
+  /** Etiqueta solo para lectores de pantalla (campos dentro de una tabla) */
+  hideLabel?: boolean;
+  help?: ReactNode;
+  error?: ReactNode;
+  className?: string;
+  inputId: string;
+  hintId: string;
+  inputClassName?: string;
+  disabled?: boolean;
+  children: ReactNode;
+}
+
+function FieldShell({ label, hideLabel, help, error, className, inputId, hintId, inputClassName, disabled, children }: FieldShellProps) {
+  return (
+    <div className={cn("tf-field", className)}>
+      <label className={hideLabel ? "tf-sr" : "tf-field-label"} htmlFor={inputId}>
+        {label}
+      </label>
+      <div className={cn("tf-input", inputClassName, error && "is-error", disabled && "is-disabled")}>{children}</div>
+      {error ? (
+        <span id={hintId} className="tf-field-error">
+          <Icon icon={CircleAlert} small />
+          {error}
+        </span>
+      ) : (
+        help && (
+          <span id={hintId} className="tf-field-help">
+            {help}
+          </span>
+        )
+      )}
+    </div>
+  );
+}
+
+interface TextareaFieldProps extends ComponentPropsWithoutRef<"textarea"> {
+  label: string;
+  hideLabel?: boolean;
+  help?: ReactNode;
+  error?: ReactNode;
+}
+
+// Texto largo (descripcion de un tour, respuesta de una pregunta).
+export function TextareaField({ label, hideLabel, help, error, disabled, id, className, rows = 4, ...rest }: TextareaFieldProps) {
+  const autoId = useId();
+  const inputId = id ?? autoId;
+  const hintId = `${inputId}-hint`;
+  return (
+    <FieldShell {...{ label, hideLabel, help, error, className, inputId, hintId, disabled }} inputClassName="tf-input--area">
+      <textarea
+        id={inputId}
+        rows={rows}
+        disabled={disabled}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error || help ? hintId : undefined}
+        style={{ whiteSpace: "pre-wrap", width: "100%", resize: "vertical" }}
+        {...rest}
+      />
+    </FieldShell>
+  );
+}
+
+interface SelectFieldProps extends ComponentPropsWithoutRef<"select"> {
+  label: string;
+  hideLabel?: boolean;
+  help?: ReactNode;
+  error?: ReactNode;
+}
+
+// Select nativo con el look de Input (accesible y con teclado sin trabajo extra).
+export function SelectField({ label, hideLabel, help, error, disabled, id, className, children, ...rest }: SelectFieldProps) {
+  const autoId = useId();
+  const inputId = id ?? autoId;
+  const hintId = `${inputId}-hint`;
+  return (
+    <FieldShell {...{ label, hideLabel, help, error, className, inputId, hintId, disabled }} inputClassName="tf-input--select">
+      <select
+        id={inputId}
+        disabled={disabled}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error || help ? hintId : undefined}
+        {...rest}
+      >
+        {children}
+      </select>
+      <Icon icon={ChevronDown} />
+    </FieldShell>
+  );
+}
+
+interface SearchInputProps extends Omit<ComponentPropsWithoutRef<"input">, "type"> {
+  /** Que busca, para lectores de pantalla ("Buscar leads") */
+  label: string;
+}
+
+// Buscador: icono de lupa y etiqueta oculta (el placeholder dice que busca).
+export function SearchInput({ label, className, style, ...rest }: SearchInputProps) {
+  return (
+    <label className={cn("tf-input tf-input--search", className)} style={style}>
+      <Icon icon={Search} />
+      <span className="tf-sr">{label}</span>
+      <input type="search" {...rest} />
+    </label>
   );
 }
 

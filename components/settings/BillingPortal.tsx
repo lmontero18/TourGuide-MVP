@@ -1,6 +1,8 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { Check, ExternalLink } from "lucide-react";
+import { Icon, buttonClassName } from "@/components/ui/tourfy";
 import { useAuth } from "@/hooks/useAuth";
 import { billingPortalUrl } from "@/lib/billing/portal";
 
@@ -11,15 +13,15 @@ export default function BillingPortal() {
   const { user } = useAuth();
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-5">
-      <h2 className="text-sm font-bold text-navy-900">{t("title")}</h2>
-      <p className="mt-0.5 mb-4 text-xs text-slate-400">{t("sub")}</p>
-      <ul className="mb-4 grid gap-2 text-sm text-slate-600 sm:grid-cols-2">
+    <section className="tf-card tf-section">
+      <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+        <h2 className="section-title" style={{ margin: 0 }}>{t("title")}</h2>
+        <p className="body" style={{ margin: 0, color: "var(--text-2)" }}>{t("sub")}</p>
+      </div>
+      <ul className="tf-g2 body" style={{ margin: 0, padding: 0, listStyle: "none", gap: 8, color: "var(--text-2)" }}>
         {(["card", "invoices", "tax", "cancel"] as const).map((k) => (
-          <li key={k} className="flex items-center gap-2">
-            <svg className="h-4 w-4 shrink-0 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5} aria-hidden>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-            </svg>
+          <li key={k} style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <span style={{ color: "var(--success-text)", display: "inline-flex" }}><Icon icon={Check} /></span>
             {t(`items.${k}`)}
           </li>
         ))}
@@ -28,14 +30,12 @@ export default function BillingPortal() {
         href={billingPortalUrl(user?.email)}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-navy-900 px-5 text-sm font-bold text-white transition-colors hover:bg-navy-800"
+        className={buttonClassName({ variant: "primary", className: "tf-self-start" })}
       >
         {t("open")}
-        <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5} aria-hidden>
-          <path strokeLinecap="round" strokeLinejoin="round" d="M14 5h5v5M19 5l-8 8M10 5H5v14h14v-5" />
-        </svg>
+        <Icon icon={ExternalLink} />
       </a>
-      <p className="mt-3 text-xs text-slate-500">{t("hint")}</p>
+      <p className="caption" style={{ margin: 0, color: "var(--text-3)" }}>{t("hint")}</p>
     </section>
   );
 }

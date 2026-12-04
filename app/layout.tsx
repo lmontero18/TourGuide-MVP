@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
-import { Toaster } from "sonner";
+import RootToaster from "@/components/layout/RootToaster";
 import { SITE_URL } from "@/lib/seo";
 import "./globals.css";
 
@@ -52,7 +52,7 @@ export default async function RootLayout({
         <NextIntlClientProvider locale={locale} messages={messages}>
           {children}
         </NextIntlClientProvider>
-        <Toaster position="top-right" richColors closeButton />
+        <RootToaster />
       </body>
     </html>
   );

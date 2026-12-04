@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import TopBar from "@/components/layout/TopBar";
+import { Lock, Plus, RefreshCw } from "lucide-react";
+import { Alert, Button, Chip, PageHeader, Tabs, type TabItem } from "@/components/ui/tourfy";
 import type { FaqDraft } from "@/components/tours/TourCards";
 import ToursTable from "@/components/tours/ToursTable";
 import TourDrawer from "@/components/tours/TourDrawer";
@@ -14,7 +15,6 @@ import type { BotConfig, BusinessSection, KnowledgeEdit, KnowledgeSection, Organ
 import { promptUsage } from "@/lib/bot/compilePrompt";
 import KnowledgeCapacity from "@/components/tours/KnowledgeCapacity";
 import ImportDialog from "@/components/tours/ImportDialog";
-import { needsReview } from "@/lib/tours/review";
 import { isNewFeature } from "@/lib/changelog";
 import { useQueryClient } from "@tanstack/react-query";
 import { useOrganization } from "@/hooks/useOrganization";
@@ -22,7 +22,6 @@ import { queryKeys } from "@/lib/query/keys";
 import { useAuth } from "@/hooks/useAuth";
 import { hasFeature } from "@/lib/features";
 import ProGate from "@/components/plans/ProGate";
-import { LockIcon } from "@/components/ui/ProLock";
 import PickupsTab from "@/components/tours/PickupsTab";
 import LastEdit from "@/components/tours/LastEdit";
 
@@ -81,11 +80,9 @@ export default function ToursSettingsPage() {
 
   if (!org) {
     return (
-      <div className="flex h-full flex-col">
-        <TopBar title={t("title")} />
-        <div className="flex-1 overflow-y-auto p-5">
-          {isError ? <p className="text-sm text-red-600">{t("loadError")}</p> : <ToursSkeleton />}
-        </div>
+      <div className="tf-page">
+        <PageHeader title={t("title")} description={t("subtitle")} />
+        {isError ? <Alert tone="error" title={t("loadError")} /> : <ToursSkeleton />}
       </div>
     );
   }
@@ -241,97 +238,61 @@ function ToursEditor({ initialOrg }: { initialOrg: Organization }) {
     setSelectedId(null);
   }, [selectedId]);
 
-  const pendingTours = tours.filter((tour) => tour.name.trim() && needsReview(tour)).length;
 
-  const TABS: { key: Tab; label: string; count?: number; pending?: number; isNew?: boolean }[] = [
-    { key: "tours", label: t("tabTours"), count: tours.length, pending: pendingTours },
+  const TABS: TabItem<Tab>[] = [
+    { key: "tours", label: t("tabTours"), count: tours.length },
     { key: "business", label: t("tabBusiness"), count: business.length },
     { key: "faqs", label: t("tabFaqs"), count: faqs.length },
     // Recogidas: detras del flag `pickups`.
-    ...(showPickups ? [{ key: "pickups" as const, label: t("tabPickups"), isNew: true }] : []),
+    ...(showPickups
+      ? [{ key: "pickups" as const, label: <>{t("tabPickups")} <Chip tone="bot">{t("newBadge")}</Chip></> }]
+      : []),
   ];
 
   return (
-    <div className="flex h-full flex-col">
-      <TopBar title={t("title")}>
-        {!readOnly && <SaveStatus state={saveState} onRetry={() => void flush()} />}
-      </TopBar>
+    <div className="tf-page">
+      <PageHeader
+        title={t("title")}
+        description={t("subtitle")}
+        actions={
+          !readOnly && (
+            <>
+              <SaveStatus state={saveState} onRetry={() => void flush()} />
+              <KnowledgeCapacity ratio={capacity} />
+              <Button icon={RefreshCw} onClick={() => setImportOpen(true)}>
+                {t("reimport.open")}
+                {isNewFeature("tours-reimport") && <Chip tone="bot">{t("reimport.newBadge")}</Chip>}
+              </Button>
+              {tab === "tours" && (
+                <Button variant="primary" icon={Plus} onClick={addTour}>
+                  {t("addTour")}
+                </Button>
+              )}
+            </>
+          )
+        }
+      />
 
-      <div className="flex-1 overflow-y-auto p-5">
-          <div className="mx-auto max-w-5xl space-y-5">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <p className="max-w-2xl text-sm text-slate-500">{t("subtitle")}</p>
-              {!readOnly && <div className="flex flex-wrap items-end gap-4">
-                <KnowledgeCapacity ratio={capacity} />
-                <button
-                  onClick={() => setImportOpen(true)}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-navy-900 transition-colors hover:border-slate-300 hover:bg-slate-50"
-                >
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                    <path d="M21 12a9 9 0 0 1-15.5 6.2M3 12a9 9 0 0 1 15.5-6.2M21 4v5h-5M3 20v-5h5" />
-                  </svg>
-                  {t("reimport.open")}
-                  {isNewFeature("tours-reimport") && (
-                    <span className="rounded-full bg-blue-50 px-1.5 py-px text-[10px] font-bold text-blue-700">{t("reimport.newBadge")}</span>
-                  )}
-                </button>
-              </div>}
-            </div>
+      {/* Agentes (CODE-200): aviso propio, visible, arriba de las pestañas. */}
+      {readOnly && (
+        <Alert tone="info" icon={Lock} title={t("readOnlyTitle")}>
+          {t("readOnlyNotice")}
+        </Alert>
+      )}
 
-            {/* Agentes (CODE-200): aviso propio, visible, arriba de las pestañas. */}
-            {readOnly && (
-              <div role="note" className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-                <LockIcon size={16} className="mt-0.5 shrink-0" />
-                <p>
-                  <strong className="font-bold">{t("readOnlyTitle")}</strong> {t("readOnlyNotice")}
-                </p>
-              </div>
-            )}
-
-            <div role="tablist" className="flex gap-6 border-b border-slate-200">
-              {TABS.map((item) => {
-                const active = tab === item.key;
-                return (
-                  <button
-                    key={item.key}
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => setTab(item.key)}
-                    className={`-mb-px inline-flex items-center gap-2 border-b-2 pb-2.5 text-sm font-bold transition-colors ${
-                      active ? "border-navy-900 text-navy-900" : "border-transparent text-slate-400 hover:text-navy-900"
-                    }`}
-                  >
-                    {item.label}
-                    {item.count !== undefined && (
-                      <span className={`rounded-full px-1.5 text-[11px] tabular-nums ${active ? "bg-navy-900 text-white" : "bg-slate-100 text-slate-400"}`}>
-                        {item.count}
-                      </span>
-                    )}
-                    {item.isNew && (
-                      <span className="rounded-full bg-blue-50 px-1.5 py-px text-[10px] font-bold text-blue-700">{t("reimport.newBadge")}</span>
-                    )}
-                    {!!item.pending && (
-                      <span title={t("pendingTitle", { count: item.pending })} className="rounded-full bg-amber-100 px-1.5 text-[11px] font-bold tabular-nums text-amber-800">
-                        {item.pending}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-
-            <LastEdit edit={edits[TAB_SECTION[tab]]} className="-mt-2" />
-
-            {tab === "tours" && <ToursTable tours={tours} selectedId={selectedId} onSelect={setSelectedId} onAdd={readOnly ? undefined : addTour} />}
-            {tab === "business" && <BusinessGrid sections={business} readOnly={readOnly} onChange={(v) => edit({ business: v })} />}
-            {tab === "faqs" && <FaqAccordion faqs={faqs} readOnly={readOnly} onChange={(v) => edit({ faqs: v })} />}
-            {tab === "pickups" && showPickups && (
-              <ProGate feature="pickups">
-                <PickupsTab tours={tours} readOnly={readOnly} />
-              </ProGate>
-            )}
-          </div>
+      <div>
+        <Tabs items={TABS} value={tab} onChange={setTab} label={t("title")} />
+        <LastEdit edit={edits[TAB_SECTION[tab]]} className="mt-2" />
       </div>
+
+      {tab === "tours" && <ToursTable tours={tours} selectedId={selectedId} onSelect={setSelectedId} onAdd={readOnly ? undefined : addTour} />}
+      {tab === "business" && <BusinessGrid sections={business} readOnly={readOnly} onChange={(v) => edit({ business: v })} />}
+      {tab === "faqs" && <FaqAccordion faqs={faqs} readOnly={readOnly} onChange={(v) => edit({ faqs: v })} />}
+      {tab === "pickups" && showPickups && (
+        <ProGate feature="pickups">
+          <PickupsTab tours={tours} readOnly={readOnly} />
+        </ProGate>
+      )}
 
       <ImportDialog
         open={importOpen && !readOnly}

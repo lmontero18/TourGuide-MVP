@@ -4,12 +4,13 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import ConversationListSkeleton from "./ConversationListSkeleton";
-import ChannelIcon from "./ChannelIcon";
 import { useAuth } from "@/hooks/useAuth";
 import { useLeads, type LeadWithContact } from "@/hooks/useLeads";
 import { useConversationsContext } from "@/components/providers/ConversationsProvider";
 import type { ConversationListItem } from "@/hooks/useConversations";
-import { STAGE_DOT, formatMoney, isCurrentLead } from "@/components/leads/leadMeta";
+import { STAGE_KEY, TEMPERATURE, TEMP_KEY, formatMoney, isCurrentLead } from "@/components/leads/leadMeta";
+import { Bot, Clock } from "lucide-react";
+import { Avatar, Badge, Chip, SearchInput, StageChip, TempChip } from "@/components/ui/tourfy";
 import { parseReaction } from "@/lib/whatsapp/placeholders";
 import { track } from "@/lib/usage/client";
 import { hasFeature } from "@/lib/features";
@@ -52,11 +53,11 @@ function waitedMs(c: ConversationListItem, now: number) {
   return c.lastMessageIso ? now - new Date(c.lastMessageIso).getTime() : 0;
 }
 
-// Rojo pasado un dia, naranja pasadas 4 horas, amarillo antes.
+// Rojo pasado un dia, amarillo pasadas 4 horas, gris antes.
 function waitTone(ms: number) {
-  if (ms >= DAY_MS) return "bg-red-50 text-red-700 ring-red-100";
-  if (ms >= 4 * HOUR_MS) return "bg-orange-50 text-orange-700 ring-orange-100";
-  return "bg-amber-50 text-amber-700 ring-amber-100";
+  if (ms >= DAY_MS) return "tf-chip--wait-late";
+  if (ms >= 4 * HOUR_MS) return "tf-chip--wait-mid";
+  return "";
 }
 
 type ShortT = (key: "min" | "h" | "d", values: { count: number }) => string;
@@ -120,10 +121,6 @@ export default function InboxList({ activeId }: { activeId?: string }) {
     () => conversations.filter((c) => inTab.business(c) && isWaiting(c)).length,
     [conversations, inTab]
   );
-  const overADay = useMemo(
-    () => conversations.filter((c) => inTab.toAnswer(c) && waitedMs(c, now) >= DAY_MS).length,
-    [conversations, now, inTab]
-  );
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -149,67 +146,56 @@ export default function InboxList({ activeId }: { activeId?: string }) {
   }, [conversations, tab, search, leadByConversation, now, inTab]);
 
   const isLoading = authLoading || loading;
+  const tTemp = useTranslations("dashboard.leads.temperature");
 
   return (
-    <div className="flex h-full flex-col bg-white">
-      <div className="px-5 pt-5">
-        <h2 className="font-display text-2xl font-extrabold text-navy-900">{t("title")}</h2>
-        <p className="mt-1 text-sm text-slate-500">
-          <span className="font-semibold text-navy-900">{t("toAnswerCount", { count: counts.toAnswer })}</span>
-          {overADay > 0 && <span className="text-red-600"> · {t("overADay", { count: overADay })}</span>}
-        </p>
-        <div className="mt-4 flex items-center gap-5 border-b border-slate-100" role="tablist">
-          {tabs.map((k) => (
-            <button
-              key={k}
-              role="tab"
-              aria-selected={tab === k}
-              onClick={() => {
-                setTab(k);
-                track("inbox_filter", { filter: k });
-              }}
-              className={`-mb-px inline-flex items-center gap-1.5 whitespace-nowrap border-b-2 pb-2.5 text-sm transition-colors ${
-                tab === k ? "border-navy-900 font-semibold text-navy-900" : "border-transparent text-slate-500 hover:text-navy-900"
-              }`}
-            >
-              {((k === "toAnswer" && counts.toAnswer > 0) || (k === "business" && businessWaiting > 0)) && (
-                <span className="h-1.5 w-1.5 rounded-full bg-red-500" />
-              )}
-              {t(`tabs.${k}`)}
-              {k === "business" ? (
-                businessWaiting > 0 && <span className="text-xs text-slate-400">{businessWaiting}</span>
-              ) : (
-                <span className="text-xs text-slate-400">{counts[k]}</span>
-              )}
-            </button>
-          ))}
+    <section aria-label={t("title")} style={{ height: "100%", display: "flex", flexDirection: "column", minHeight: 0, background: "var(--surface-1)" }}>
+      <div style={{ padding: "24px 16px 12px", display: "flex", flexDirection: "column", gap: 12 }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+          <h1 className="page-title" style={{ margin: 0 }}>{t("title")}</h1>
+          <span className="caption" style={{ color: "var(--text-3)", whiteSpace: "nowrap" }}>
+            {counts.toAnswer > 0 ? t("toAnswerCount", { count: counts.toAnswer }) : t("nobodyWaiting")}
+          </span>
         </div>
+        <div role="group" aria-label={t("filterLabel")} style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+          {tabs.map((k) => {
+            const selected = tab === k;
+            const count = k === "business" ? businessWaiting : counts[k];
+            const attention = (k === "toAnswer" && counts.toAnswer > 0) || (k === "business" && businessWaiting > 0);
+            return (
+              <button
+                key={k}
+                type="button"
+                aria-pressed={selected}
+                className="tf-inbox-tab"
+                onClick={() => {
+                  setTab(k);
+                  track("inbox_filter", { filter: k });
+                }}
+              >
+                <span className="label" style={{ color: selected ? "var(--text)" : "var(--text-2)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", minWidth: 0 }}>{t(`tabs.${k}`)}</span>
+                {(k !== "business" || businessWaiting > 0) && <Badge attention={attention}>{count}</Badge>}
+              </button>
+            );
+          })}
+        </div>
+        <SearchInput
+          label={t("searchLabel")}
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          // Una vez por busqueda (al salir del campo), no por tecla. Sin el texto.
+          onBlur={() => search.trim() && track("inbox_search")}
+          placeholder={t("search")}
+        />
       </div>
 
-      <div className="px-3 py-3">
-        <div className="relative">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden>
-            <circle cx="11" cy="11" r="8" /><path d="M21 21l-4.35-4.35" />
-          </svg>
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            // Una vez por busqueda (al salir del campo), no por tecla. Sin el texto.
-            onBlur={() => search.trim() && track("inbox_search")}
-            placeholder={t("search")}
-            className="h-9 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-3 text-sm text-navy-900 outline-none placeholder:text-slate-400 focus:border-slate-300 focus:ring-2 focus:ring-slate-200"
-          />
-        </div>
-      </div>
-
-      <div className="flex-1 overflow-y-auto px-2 pb-3">
+      <div style={{ padding: "0 8px 16px", display: "flex", flexDirection: "column", gap: 2, overflowY: "auto", flex: 1, minHeight: 0 }}>
         {isLoading ? (
           <ConversationListSkeleton />
         ) : filtered.length === 0 ? (
-          <div className="px-6 py-16 text-center">
-            <p className="text-sm font-medium text-slate-500">{t(`empty.${tab}`)}</p>
-          </div>
+          <p className="body" style={{ margin: 0, padding: "48px 24px", textAlign: "center", color: "var(--text-2)" }}>
+            {t(`empty.${tab}`)}
+          </p>
         ) : (
           filtered.map((c) => {
             const business = inTab.business(c);
@@ -221,78 +207,65 @@ export default function InboxList({ activeId }: { activeId?: string }) {
               ? [reaction.emoji, tChat(reaction.removed ? "reactionRemoved" : "reacted")].filter(Boolean).join(" ")
               : c.lastMessage;
             const active = c.id === activeId;
+            const unread = c.unreadCount > 0;
             return (
               <Link
                 key={c.id}
                 href={`/conversations/${c.id}`}
                 prefetch={false}
-                className={`mb-1 flex gap-3 rounded-xl border px-3 py-3 transition-colors ${
-                  active ? "border-slate-200 bg-slate-50 shadow-sm" : "border-transparent hover:bg-slate-50"
-                }`}
+                aria-current={active ? "true" : undefined}
+                className="tf-inbox-item"
               >
-                <div className="relative h-10 w-10 shrink-0">
-                  <div className={`flex h-10 w-10 items-center justify-center rounded-full text-xs font-bold ${c.unreadCount > 0 ? "bg-navy-900 text-white" : "bg-slate-100 text-slate-600"}`}>
+                <span style={{ position: "relative", flex: "none" }}>
+                  <Avatar size={36} style={{ fontSize: 12, ...(unread ? { background: "var(--accent)", color: "var(--on-accent)" } : {}) }}>
                     {initials(c.contactName)}
-                  </div>
-                  {/* De donde escribe el cliente; la etapa va en su etiqueta */}
-                  <ChannelIcon channel={c.channel} className="absolute -bottom-0.5 -right-0.5" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <span className={`truncate text-sm text-navy-900 ${c.unreadCount > 0 ? "font-bold" : "font-semibold"}`}>
+                  </Avatar>
+                </span>
+                <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 4 }}>
+                  <span style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                    <span className="item-title" style={{ flex: 1, color: "var(--text)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontWeight: unread ? 600 : 500 }}>
                       {c.contactName || c.contactPhone}
                     </span>
-                    <span className="shrink-0 text-xs text-slate-400">{stamp(c.lastMessageIso, locale, t("yesterday"), now)}</span>
-                  </div>
-                  {lead?.tour_interest && <p className="truncate text-sm text-navy-800">{lead.tour_interest}</p>}
-                  <p className="truncate text-sm text-slate-500">{preview}</p>
-                  <div className="mt-2 flex min-w-0 items-center gap-1.5">
+                    <span className="caption" style={{ color: "var(--text-3)", flex: "none" }}>
+                      {stamp(c.lastMessageIso, locale, t("yesterday"), now)}
+                    </span>
+                  </span>
+                  <span className="body" style={{ color: unread ? "var(--text)" : "var(--text-2)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                    {lead?.tour_interest || preview}
+                  </span>
+                  <span className="tf-row">
                     {waiting !== null && (
-                      <span className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[11px] font-semibold ring-1 ${waitTone(waiting)}`}>
-                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                          <circle cx="12" cy="12" r="9" />
-                          <path d="M12 7v5l3 2" />
-                        </svg>
+                      <Chip tone="neutral" icon={Clock} className={waitTone(waiting)}>
                         {t("waiting", { time: shortDuration(waiting, t) })}
-                      </span>
+                      </Chip>
                     )}
-                    {business && (
-                      <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-md bg-violet-50 px-1.5 py-0.5 text-[11px] font-semibold text-violet-700 ring-1 ring-violet-100">
-                        <span aria-hidden>🤝</span>
-                        {t("businessTag")}
-                      </span>
-                    )}
+                    {business && <Chip tone="negocio">{t("businessTag")}</Chip>}
                     {lead && (
-                      <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-md bg-slate-50 px-1.5 py-0.5 text-[11px] font-medium text-slate-600 ring-1 ring-slate-200">
-                        <span className={`h-1.5 w-1.5 rounded-full ${STAGE_DOT[lead.status]}`} />
+                      <StageChip stage={STAGE_KEY[lead.status]}>
                         {lead.status === "converted" && lead.amount != null
                           ? formatMoney(lead.amount, lead.currency, locale)
                           : tStage(lead.status)}
-                      </span>
+                      </StageChip>
                     )}
-                    {c.status === "resolved" && (
-                      <span className="shrink-0 whitespace-nowrap rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] font-semibold text-slate-500">{t("resolved")}</span>
+                    {lead?.intent && lead.status !== "converted" && lead.status !== "lost" && (
+                      <TempChip temp={TEMP_KEY[lead.intent]}>{tTemp(TEMPERATURE[lead.intent].key)}</TempChip>
                     )}
-                    {c.botActive && c.status !== "resolved" && (
-                      <span className="shrink-0 whitespace-nowrap rounded-md bg-blue-50 px-1.5 py-0.5 text-[11px] font-semibold text-blue-700 ring-1 ring-blue-100">{t("bot")}</span>
-                    )}
+                    {c.status === "resolved" && <Chip tone="neutral">{t("resolved")}</Chip>}
+                    {c.botActive && c.status !== "resolved" && <Chip tone="bot" icon={Bot}>{t("bot")}</Chip>}
                     {!c.botActive && c.assignee && (
                       // Iniciales del agente: el nombre completo no entra junto a las etiquetas.
-                      <span
-                        title={c.assignee.name}
-                        className="ml-auto flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-100 text-[9px] font-bold text-slate-500 ring-1 ring-slate-200"
-                      >
-                        {initials(c.assignee.name)}
+                      <span title={c.assignee.name} style={{ marginLeft: "auto" }}>
+                        <Avatar size={20} style={{ fontSize: 9 }}>{initials(c.assignee.name)}</Avatar>
                       </span>
                     )}
-                    {c.unreadCount > 0 && <span className={`${!c.botActive && c.assignee ? "" : "ml-auto "}h-2 w-2 shrink-0 rounded-full bg-blue-600`} aria-label={t("unread")} />}
-                  </div>
-                </div>
+                    {unread && <span className="tf-badge tf-badge--dot" style={{ marginLeft: !c.botActive && c.assignee ? 0 : "auto" }} aria-label={t("unread")} role="img" />}
+                  </span>
+                </span>
               </Link>
             );
           })
         )}
       </div>
-    </div>
+    </section>
   );
 }

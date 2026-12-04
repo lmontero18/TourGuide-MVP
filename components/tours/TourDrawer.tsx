@@ -5,6 +5,8 @@ import { useTranslations } from "next-intl";
 import type { KnowledgeEdit, PriceTier, Tour } from "@/types";
 import SaveStatus, { type SaveState } from "./SaveStatus";
 import LastEdit from "./LastEdit";
+import { Bot, ChevronDown, Plus, Trash2, X } from "lucide-react";
+import { Button, Field, Icon, TextareaField } from "@/components/ui/tourfy";
 
 interface TourDrawerProps {
   tour: Tour | null;
@@ -39,7 +41,7 @@ function botLine(tour: Tour) {
 
 // Monto con estado de texto propio: un input controlado por numero no deja
 // escribir "12." ni borrar del todo.
-function AmountInput({ value, onChange, className, label }: { value: number; onChange: (n: number) => void; className: string; label: string }) {
+function AmountInput({ value, onChange, label }: { value: number; onChange: (n: number) => void; label: string }) {
   const [text, setText] = useState(Number.isFinite(value) ? String(value) : "");
   return (
     <input
@@ -51,7 +53,7 @@ function AmountInput({ value, onChange, className, label }: { value: number; onC
         setText(raw);
         onChange(raw.trim() === "" ? NaN : Number(raw));
       }}
-      className={className}
+      style={{ textAlign: "right", fontVariantNumeric: "tabular-nums" }}
     />
   );
 }
@@ -71,131 +73,127 @@ export default function TourDrawer({ tour, saveState, lastEdit, onChange, onDele
 
   const prices = tour?.prices ?? [];
   const setPrices = (next: PriceTier[]) => tour && onChange({ ...tour, prices: next });
-  const input =
-    "w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-navy-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20";
 
+  if (!tour) return null;
   return (
     <>
-      <div
-        onClick={onClose}
-        className={`fixed inset-0 z-30 bg-navy-900/25 transition-opacity ${open ? "opacity-100" : "pointer-events-none opacity-0"}`}
-      />
+      <div aria-hidden="true" onClick={onClose} style={{ position: "fixed", inset: 0, zIndex: 30, background: "var(--overlay)" }} />
       <aside
-        aria-label={t("editTour")}
-        aria-hidden={!open}
-        className={`fixed inset-y-0 right-0 z-40 flex w-full max-w-[520px] flex-col border-l border-slate-200 bg-white shadow-2xl transition-transform duration-300 ease-out motion-reduce:transition-none ${
-          open ? "translate-x-0" : "translate-x-full"
-        }`}
+        aria-label={t("detailTitle", { name: tour.name || t("untitled") })}
+        className="tf-panel tf-drawer"
+        style={{ width: 440, borderRadius: 0, borderWidth: "0 0 0 1px", overflow: "auto" }}
       >
-        {tour && (
-          <>
-            <div className="flex items-start gap-2 border-b border-slate-100 px-5 pb-3 pt-5">
-              <textarea
-                value={tour.name}
-                onChange={(e) => onChange({ ...tour, name: e.target.value })}
-                rows={2}
-                readOnly={readOnly}
-                aria-label={t("tourName")}
-                placeholder={t("tourNamePlaceholder")}
-                className="min-w-0 flex-1 resize-none rounded-lg border border-transparent bg-transparent px-1.5 py-1 font-display text-xl font-extrabold leading-tight text-navy-900 outline-none hover:border-slate-200 focus:border-slate-200"
-              />
-              <button onClick={onClose} aria-label={t("close")} className="px-2 text-2xl leading-none text-slate-400 hover:text-navy-900">×</button>
-            </div>
+        <div className="tf-panel-head">
+          <div style={{ display: "flex", flexDirection: "column", gap: 6, flex: 1, minWidth: 0 }}>
+            <textarea
+              value={tour.name}
+              onChange={(e) => onChange({ ...tour, name: e.target.value })}
+              rows={1}
+              readOnly={readOnly}
+              aria-label={t("tourName")}
+              placeholder={t("tourNamePlaceholder")}
+              className="section-title tf-title-edit"
+            />
+            <span className="caption tf-row" style={{ color: "var(--text-3)", gap: 8 }}>
+              {readOnly ? <LastEdit edit={lastEdit} /> : <>{t("autosaves")} <SaveStatus state={saveState} /></>}
+            </span>
+          </div>
+          <Button variant="ghost" iconOnly icon={X} onClick={onClose} aria-label={t("close")} />
+        </div>
 
-            <div className="flex-1 overflow-y-auto px-5 py-5">
-            <fieldset disabled={readOnly} className="min-w-0 space-y-5">
-              <div>
-                <label htmlFor="tour-category" className="mb-1.5 block text-xs font-bold text-navy-900">{t("type")}</label>
-                <input
-                  id="tour-category"
-                  list="tour-category-options"
-                  value={tour.category ?? ""}
-                  onChange={(e) => onChange({ ...tour, category: e.target.value })}
-                  placeholder={t("categoryPlaceholder")}
-                  className={input}
-                />
-                <datalist id="tour-category-options">
-                  {CATEGORIES.map((c) => <option key={c} value={t(`categories.${c}`)} />)}
-                </datalist>
-              </div>
+        <fieldset disabled={readOnly} style={{ border: 0, margin: 0, padding: 0, minWidth: 0, display: "contents" }}>
+          <div className="tf-panel-sec">
+            <Field
+              label={t("type")}
+              id="tour-category"
+              list="tour-category-options"
+              value={tour.category ?? ""}
+              onChange={(e) => onChange({ ...tour, category: e.target.value })}
+              placeholder={t("categoryPlaceholder")}
+            />
+            <datalist id="tour-category-options">
+              {CATEGORIES.map((c) => <option key={c} value={t(`categories.${c}`)} />)}
+            </datalist>
+          </div>
 
-              <div>
-                <span className="mb-1.5 block text-xs font-bold text-navy-900">{t("prices")}</span>
-                <div className="space-y-2">
-                  {prices.map((p, i) => (
-                    <div key={i} className="grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_88px_28px] items-center gap-2">
-                      <input
-                        aria-label={t("priceFor")}
-                        value={p.label ?? ""}
-                        placeholder={t("priceForPlaceholder")}
-                        onChange={(e) => setPrices(prices.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)))}
-                        className={input}
-                      />
-                      <AmountInput
-                        key={`${tour.id}-${i}-${prices.length}`}
-                        label={t("amount")}
-                        value={p.amount}
-                        onChange={(amount) => setPrices(prices.map((x, j) => (j === i ? { ...x, amount } : x)))}
-                        className={`${input} text-right tabular-nums`}
-                      />
-                      <select
-                        aria-label={t("currency")}
-                        value={p.currency}
-                        onChange={(e) => setPrices(prices.map((x, j) => (j === i ? { ...x, currency: e.target.value } : x)))}
-                        className={input}
-                      >
-                        {[...new Set([p.currency, ...CURRENCIES])].map((c) => <option key={c}>{c}</option>)}
-                      </select>
-                      {!readOnly && (
-                        <button onClick={() => setPrices(prices.filter((_, j) => j !== i))} aria-label={t("removePrice")} className="text-lg text-slate-400 hover:text-red-500">×</button>
-                      )}
-                    </div>
-                  ))}
+          <div className="tf-panel-sec">
+            <div className="tf-panel-sec-title">{t("prices")}</div>
+            {prices.map((p, i) => (
+              <div key={i} style={{ display: "grid", gridTemplateColumns: readOnly ? "1fr 96px 88px" : "1fr 96px 88px 36px", gap: 8, alignItems: "center" }}>
+                <div className="tf-input">
+                  <input
+                    aria-label={t("priceFor")}
+                    value={p.label ?? ""}
+                    placeholder={t("priceForPlaceholder")}
+                    onChange={(e) => setPrices(prices.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)))}
+                  />
                 </div>
-                {!readOnly && (
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  {PRESETS.map((preset) => t(`presets.${preset}`)).map((label) => (
-                    <button
-                      key={label}
-                      onClick={() => setPrices([...prices, { label, amount: NaN, currency: prices[0]?.currency ?? "USD" }])}
-                      className="rounded-full border border-dashed border-slate-300 px-2.5 py-1 text-xs font-semibold text-slate-500 hover:border-slate-400"
-                    >
-                      + {label}
-                    </button>
-                  ))}
+                <div className="tf-input">
+                  <AmountInput
+                    key={`${tour.id}-${i}-${prices.length}`}
+                    label={t("amount")}
+                    value={p.amount}
+                    onChange={(amount) => setPrices(prices.map((x, j) => (j === i ? { ...x, amount } : x)))}
+                  />
                 </div>
-                )}
-                {!readOnly && <p className="mt-1.5 text-xs text-slate-400">{t("pricesHint")}</p>}
+                <div className="tf-input tf-input--select">
+                  <select
+                    aria-label={t("currency")}
+                    value={p.currency}
+                    onChange={(e) => setPrices(prices.map((x, j) => (j === i ? { ...x, currency: e.target.value } : x)))}
+                  >
+                    {[...new Set([p.currency, ...CURRENCIES])].map((c) => <option key={c}>{c}</option>)}
+                  </select>
+                  <Icon icon={ChevronDown} small />
+                </div>
+                {!readOnly && <Button variant="ghost" iconOnly icon={Trash2} onClick={() => setPrices(prices.filter((_, j) => j !== i))} aria-label={t("removePrice")} />}
               </div>
+            ))}
+            {!readOnly && (
+              <div className="tf-row">
+                {PRESETS.map((preset) => t(`presets.${preset}`)).map((label) => (
+                  <button
+                    key={label}
+                    type="button"
+                    className="tf-chip tf-chip--neutral"
+                    onClick={() => setPrices([...prices, { label, amount: NaN, currency: prices[0]?.currency ?? "USD" }])}
+                  >
+                    <Icon icon={Plus} small />
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
+            {!readOnly && <span className="tf-field-help">{t("pricesHint")}</span>}
+          </div>
 
-              <div>
-                <label htmlFor="tour-info" className="mb-1.5 block text-xs font-bold text-navy-900">{t("details")}</label>
-                <textarea
-                  id="tour-info"
-                  value={tour.info}
-                  onChange={(e) => onChange({ ...tour, info: e.target.value })}
-                  className={`${input} min-h-32 resize-y`}
-                />
-                {!readOnly && <p className="mt-1.5 text-xs text-slate-400">{t("detailsHint")}</p>}
-              </div>
+          <div className="tf-panel-sec">
+            <TextareaField
+              label={t("details")}
+              id="tour-info"
+              rows={5}
+              value={tour.info}
+              onChange={(e) => onChange({ ...tour, info: e.target.value })}
+              help={readOnly ? undefined : t("detailsHint")}
+            />
+          </div>
+        </fieldset>
 
-              <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
-                <p className="text-xs font-bold text-navy-900">{t("botView")}</p>
-                <p className="mt-1 text-[13px] leading-relaxed text-slate-600">{botLine(tour)}</p>
-              </div>
-            </fieldset>
-            </div>
+        <div className="tf-panel-sec">
+          <div className="tf-panel-sec-title">{t("botView")}</div>
+          <div className="tf-next" style={{ background: "var(--info-bg)" }}>
+            <Icon icon={Bot} />
+            <span style={{ color: "var(--text)" }}>{botLine(tour)}</span>
+          </div>
+        </div>
 
-            <div className="flex items-center justify-between border-t border-slate-100 px-5 py-3">
-              {readOnly ? <span /> : (
-                <button onClick={() => onDelete(tour.id)} className="text-sm font-semibold text-red-600 hover:text-red-700">{t("deleteTour")}</button>
-              )}
-              <div className="flex min-w-0 items-center gap-3">
-                <LastEdit edit={lastEdit} className="truncate" />
-                {!readOnly && <SaveStatus state={saveState} />}
-              </div>
-            </div>
-          </>
+        {!readOnly && (
+          <div className="tf-panel-sec" style={{ marginTop: "auto" }}>
+            <LastEdit edit={lastEdit} />
+            <Button variant="danger" onClick={() => onDelete(tour.id)} style={{ alignSelf: "flex-start" }}>
+              {t("deleteTour")}
+            </Button>
+          </div>
         )}
       </aside>
     </>

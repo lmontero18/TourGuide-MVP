@@ -14,10 +14,10 @@ export default function TemplatesCard() {
   const stats = useMemo(() => templateStats(rows ?? [], t("unknownAgent")), [rows, t]);
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5">
+    <div className="tf-card tf-card-pad">
       <div className="mb-4 flex items-start justify-between gap-3">
         <div>
-          <h3 className="text-sm font-bold text-navy-900">{t("cardTitle")}</h3>
+          <h3 className="tf-card-title">{t("cardTitle")}</h3>
           <p className="mt-0.5 text-xs text-slate-400">{t("cardSub")}</p>
         </div>
         <Link href="/templates#history" className="text-xs font-semibold text-blue-600 hover:underline">{t("seeHistory")}</Link>

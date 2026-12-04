@@ -1,11 +1,19 @@
 "use client";
 
-import { useState } from "react";
-import { useTranslations } from "next-intl";
+import { useCallback, useRef, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { Ellipsis, MailPlus, Trash2, UserCog } from "lucide-react";
 import type { Role, TeamMember } from "@/types";
+import { timeAgo } from "@/components/leads/leadMeta";
+import { useDismiss, useFixedMenu } from "@/hooks/useDismiss";
+import { Avatar, Button, Chip, Icon, Modal, Tag } from "@/components/ui/tourfy";
 
 interface AgentRowProps {
   agent: TeamMember;
+  /** Chats y tiempo de respuesta de los ultimos 7 dias (Metricas > Equipo) */
+  chats?: number;
+  response?: string;
+  lastUsed?: string | null;
   onChangeRole: (role: Role) => Promise<void>;
   onResend: () => Promise<void>;
   onRemove: () => Promise<void>;
@@ -21,12 +29,20 @@ function initials(agent: TeamMember): string {
     .join("");
 }
 
-export default function AgentRow({ agent, onChangeRole, onResend, onRemove }: AgentRowProps) {
+// Fila de la tabla de Agentes (15-Agentes) con su menu de acciones.
+export default function AgentRow({ agent, chats, response, lastUsed, onChangeRole, onResend, onRemove }: AgentRowProps) {
   const t = useTranslations("dashboard.agents");
+  const locale = useLocale();
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmRemove, setConfirmRemove] = useState(false);
   const [busy, setBusy] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const close = useCallback(() => setMenuOpen(false), []);
+  useDismiss(ref, menuOpen, close);
+  const menu = useFixedMenu(ref, menuOpen, close, "below-right");
   const pending = agent.status === "pending";
+  const name = agent.full_name || agent.email;
+  const last = lastUsed ?? agent.last_sign_in_at;
 
   async function run(action: () => Promise<void>) {
     setBusy(true);
@@ -40,106 +56,86 @@ export default function AgentRow({ agent, onChangeRole, onResend, onRemove }: Ag
   }
 
   return (
-    <div className={`px-5 py-3.5 ${busy ? "opacity-60" : ""}`}>
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0">
-          <div
-            className={`h-9 w-9 shrink-0 rounded-full flex items-center justify-center text-xs font-bold ${
-              pending ? "bg-slate-100 text-slate-400" : "bg-navy-900/10 text-navy-700"
-            }`}
-          >
-            {initials(agent)}
-          </div>
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <span className={`text-sm font-medium truncate ${pending ? "text-slate-500" : "text-navy-900"}`}>
-                {agent.full_name || agent.email}
-              </span>
-              {agent.is_self && (
-                <span className="text-[10px] font-bold text-blue-600 bg-blue-50 rounded px-1.5 py-0.5">{t("you")}</span>
-              )}
-              {pending && (
-                <span className="text-[10px] font-bold text-amber-700 bg-amber-50 rounded px-1.5 py-0.5">{t("pending")}</span>
-              )}
-            </div>
-            {agent.full_name && <span className="text-xs text-slate-400 truncate block">{agent.email}</span>}
+    <tr style={busy ? { opacity: 0.6 } : undefined}>
+      <td className="tf-strong">
+        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          <Avatar size={32}>{initials(agent)}</Avatar>
+          <div style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
+            <span className="tf-row" style={{ gap: 6, flexWrap: "nowrap", color: "var(--text)", fontWeight: 500 }}>
+              <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{name}</span>
+              {agent.is_self && <Tag>{t("youTag")}</Tag>}
+              {pending && <Tag>{t("pendingTag")}</Tag>}
+            </span>
+            {agent.full_name && <span className="caption" style={{ color: "var(--text-3)" }}>{agent.email}</span>}
           </div>
         </div>
-
-        <div className="flex items-center gap-3 shrink-0">
-          <span
-            className={`inline-flex h-6 items-center rounded-full border px-2.5 text-[10px] font-bold uppercase tracking-wider ${
-              agent.role === "admin"
-                ? "bg-navy-900/5 text-navy-700 border-navy-900/10"
-                : "bg-slate-50 text-slate-500 border-slate-200"
-            }`}
-          >
-            {t(agent.role)}
-          </span>
-
-          {!agent.is_self && (
-            <div className="relative">
-              <button
-                onClick={() => setMenuOpen((o) => !o)}
-                disabled={busy}
-                aria-label={t("actions")}
-                className="h-7 w-7 flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-50 transition-colors"
-              >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /><circle cx="5" cy="12" r="1" />
-                </svg>
-              </button>
-              {menuOpen && (
-                <div className="absolute right-0 top-8 z-10 w-48 rounded-xl border border-slate-200 bg-white py-1 shadow-lg">
-                  <button
-                    onClick={() => run(() => onChangeRole(agent.role === "admin" ? "agent" : "admin"))}
-                    className="w-full px-3 py-2 text-left text-xs font-medium text-navy-900 hover:bg-slate-50"
-                  >
-                    {agent.role === "admin" ? t("makeAgent") : t("makeAdmin")}
+      </td>
+      <td>
+        <Chip tone={agent.role === "admin" ? "negocio" : "neutral"}>{t(`roleName.${agent.role}`)}</Chip>
+      </td>
+      <td className="tf-r tf-num">{chats ?? "—"}</td>
+      <td className="tf-r tf-num" style={response ? undefined : { color: "var(--text-3)" }}>{response ?? t("noData")}</td>
+      <td style={last ? undefined : { color: "var(--warning-text)" }}>{last ? timeAgo(last, locale) : t("neverSignedIn")}</td>
+      <td className="tf-r">
+        {!agent.is_self && (
+          <div ref={ref} style={{ position: "relative", display: "inline-block" }}>
+            <Button
+              variant="ghost"
+              size="sm"
+              iconOnly
+              icon={Ellipsis}
+              onClick={() => {
+                if (!menuOpen) menu.place();
+                setMenuOpen((o) => !o);
+              }}
+              disabled={busy}
+              aria-expanded={menuOpen}
+              aria-haspopup="menu"
+              aria-label={t("optionsFor", { name })}
+            />
+            {menuOpen && (
+              <div role="menu" className="tf-menu" style={menu.style}>
+                <button type="button" role="menuitem" className="tf-menu-item" onClick={() => run(() => onChangeRole(agent.role === "admin" ? "agent" : "admin"))}>
+                  <Icon icon={UserCog} />
+                  {agent.role === "admin" ? t("makeAgent") : t("makeAdmin")}
+                </button>
+                {pending && (
+                  <button type="button" role="menuitem" className="tf-menu-item" onClick={() => run(onResend)}>
+                    <Icon icon={MailPlus} />
+                    {t("resend")}
                   </button>
-                  {pending && (
-                    <button
-                      onClick={() => run(onResend)}
-                      className="w-full px-3 py-2 text-left text-xs font-medium text-navy-900 hover:bg-slate-50"
-                    >
-                      {t("resend")}
-                    </button>
-                  )}
-                  <button
-                    onClick={() => {
-                      setMenuOpen(false);
-                      setConfirmRemove(true);
-                    }}
-                    className="w-full px-3 py-2 text-left text-xs font-medium text-red-600 hover:bg-red-50"
-                  >
-                    {t("remove")}
-                  </button>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-      </div>
-
-      {confirmRemove && (
-        <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2">
-          <p className="text-xs text-red-800">{t("removeConfirm")}</p>
-          <div className="flex gap-2 shrink-0">
-            <button
-              onClick={() => setConfirmRemove(false)}
-              className="h-7 rounded-lg px-2.5 text-xs font-medium text-slate-600 hover:text-navy-900"
-            >
-              {t("cancel")}
-            </button>
-            <button
-              onClick={() => run(onRemove)}
-              className="h-7 rounded-lg bg-red-600 px-2.5 text-xs font-bold text-white hover:bg-red-700"
-            >
-              {t("removeYes")}
-            </button>
+                )}
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="tf-menu-item tf-menu-item--danger"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setConfirmRemove(true);
+                  }}
+                >
+                  <Icon icon={Trash2} />
+                  {t("remove")}
+                </button>
+              </div>
+            )}
           </div>
-        </div>
-      )}
-    </div>
+        )}
+        <Modal
+          open={confirmRemove}
+          onClose={() => setConfirmRemove(false)}
+          title={t("removeTitle", { name })}
+          closeLabel={t("cancel")}
+          footer={
+            <>
+              <Button variant="ghost" onClick={() => setConfirmRemove(false)}>{t("cancel")}</Button>
+              <Button variant="danger" onClick={() => run(onRemove)} disabled={busy}>{t("removeYes")}</Button>
+            </>
+          }
+        >
+          <p className="body" style={{ margin: 0, color: "var(--text-2)", textAlign: "left", whiteSpace: "normal" }}>{t("removeConfirm")}</p>
+        </Modal>
+      </td>
+    </tr>
   );
 }
