@@ -1019,6 +1019,10 @@ export type Database = {
       auth_org_id: { Args: never; Returns: string }
       auth_org_starter_gated: { Args: never; Returns: boolean }
       auth_role: { Args: never; Returns: string }
+      business_hours_for_day: {
+        Args: { p_dow: number; p_hours: Json }
+        Returns: Json
+      }
       business_minutes: {
         Args: { p_from: string; p_hours: Json; p_to: string; p_tz: string }
         Returns: number
