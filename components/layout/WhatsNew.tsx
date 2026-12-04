@@ -73,7 +73,7 @@ export default function WhatsNew() {
             <p className="section-title" style={{ margin: 0 }}>{t("title")}</p>
             <p className="caption" style={{ margin: 0, color: "var(--text-3)" }}>{t("sub")}</p>
           </div>
-          <ul style={{ margin: 0, padding: 0, listStyle: "none", maxHeight: "60vh", overflowY: "auto" }}>
+          <ul style={{ margin: 0, padding: 0, listStyle: "none", flex: 1, minHeight: 0, maxHeight: "60vh", overflowY: "auto", overscrollBehavior: "contain" }}>
             {entries.map((entry) => {
               const copy = locale === "en" ? entry.en : entry.es;
               return (

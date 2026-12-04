@@ -44,16 +44,24 @@ export function useFixedMenu(
             position: "fixed",
             left: Math.max(8, Math.min(r.left, window.innerWidth - width - 8)),
             bottom: window.innerHeight - r.top + 8,
+            maxHeight: r.top - 16,
+            display: "flex",
+            flexDirection: "column",
             zIndex: 60,
           }
     );
   }, [anchor, placement, width]);
   useEffect(() => {
     if (!open) return;
-    window.addEventListener("scroll", close, true);
+    // El scroll dentro del propio menu (una lista larga) no lo cierra.
+    const onScroll = (e: Event) => {
+      if (e.target instanceof Element && e.target.closest(".tf-menu")) return;
+      close();
+    };
+    window.addEventListener("scroll", onScroll, true);
     window.addEventListener("resize", close);
     return () => {
-      window.removeEventListener("scroll", close, true);
+      window.removeEventListener("scroll", onScroll, true);
       window.removeEventListener("resize", close);
     };
   }, [open, close]);
