@@ -24,6 +24,13 @@ export function Modal({ open, onClose, title, description, children, footer, clo
   const titleId = useId();
   const descId = useId();
   const ref = useRef<HTMLDivElement>(null);
+  // onClose suele llegar como funcion nueva en cada render: si fuera
+  // dependencia del efecto de abajo, cada render devolveria el foco al primer
+  // campo (y el navegador reabre sus sugerencias de autocompletar).
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
     if (!open) return;
@@ -33,14 +40,14 @@ export function Modal({ open, onClose, title, description, children, footer, clo
     );
     (first ?? ref.current)?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") onCloseRef.current();
     };
     document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("keydown", onKey);
       previous?.focus?.();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
   return (
