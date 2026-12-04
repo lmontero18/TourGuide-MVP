@@ -119,7 +119,7 @@ export default function TourDrawer({ tour, saveState, lastEdit, onChange, onDele
           <div className="tf-panel-sec">
             <div className="tf-panel-sec-title">{t("prices")}</div>
             {prices.map((p, i) => (
-              <div key={i} style={{ display: "grid", gridTemplateColumns: readOnly ? "1fr 96px 88px" : "1fr 96px 88px 36px", gap: 8, alignItems: "center" }}>
+              <div key={i} className={`tf-price-row${readOnly ? " is-readonly" : ""}`}>
                 <div className="tf-input">
                   <input
                     aria-label={t("priceFor")}

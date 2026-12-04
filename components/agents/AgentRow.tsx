@@ -57,25 +57,29 @@ export default function AgentRow({ agent, chats, response, lastUsed, onChangeRol
 
   return (
     <tr style={busy ? { opacity: 0.6 } : undefined}>
-      <td className="tf-strong">
+      <td className="tf-strong tf-cell-wrap">
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <Avatar size={32}>{initials(agent)}</Avatar>
           <div style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
-            <span className="tf-row" style={{ gap: 6, flexWrap: "nowrap", color: "var(--text)", fontWeight: 500 }}>
+            <span className="tf-row tf-wrap-sm" style={{ gap: 6, flexWrap: "nowrap", color: "var(--text)", fontWeight: 500 }}>
               <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{name}</span>
               {agent.is_self && <Tag>{t("youTag")}</Tag>}
               {pending && <Tag>{t("pendingTag")}</Tag>}
             </span>
             {agent.full_name && <span className="caption" style={{ color: "var(--text-3)" }}>{agent.email}</span>}
+            {/* Celular: el rol va aca (la columna Rol no entra) */}
+            <span className="tf-mobile-only" style={{ marginTop: 4 }}>
+              <Chip tone={agent.role === "admin" ? "negocio" : "neutral"}>{t(`roleName.${agent.role}`)}</Chip>
+            </span>
           </div>
         </div>
       </td>
-      <td>
+      <td className="tf-col-sm">
         <Chip tone={agent.role === "admin" ? "negocio" : "neutral"}>{t(`roleName.${agent.role}`)}</Chip>
       </td>
-      <td className="tf-r tf-num">{chats ?? "—"}</td>
-      <td className="tf-r tf-num" style={response ? undefined : { color: "var(--text-3)" }}>{response ?? t("noData")}</td>
-      <td style={last ? undefined : { color: "var(--warning-text)" }}>{last ? timeAgo(last, locale) : t("neverSignedIn")}</td>
+      <td className="tf-r tf-num tf-col-opt tf-col-md">{chats ?? "—"}</td>
+      <td className="tf-r tf-num tf-col-opt tf-col-md" style={response ? undefined : { color: "var(--text-3)" }}>{response ?? t("noData")}</td>
+      <td className="tf-col-opt" style={last ? undefined : { color: "var(--warning-text)" }}>{last ? timeAgo(last, locale) : t("neverSignedIn")}</td>
       <td className="tf-r">
         {!agent.is_self && (
           <div ref={ref} style={{ position: "relative", display: "inline-block" }}>

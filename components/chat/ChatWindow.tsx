@@ -415,7 +415,9 @@ export default function ChatWindow({
       {/* Encabezado. Los textos de los botones dependen del ancho del chat
           (container query), no de la pantalla: con la bandeja y la ficha
           abiertas el chat es angosto aunque la pantalla sea grande. */}
-      <header className="@container" style={{ display: "flex", alignItems: "center", gap: 12, padding: "16px 20px", borderBottom: "1px solid var(--border)" }}>
+      {/* Angosto (celular): las acciones bajan a una segunda fila para que el
+          nombre no quede aplastado ni la fila se salga de la pantalla. */}
+      <header className="@container px-5 py-4 max-[820px]:px-3 max-[820px]:py-3" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 12, rowGap: 10, borderBottom: "1px solid var(--border)" }}>
         {/* Celular: volver a la bandeja (la bandeja y el chat no entran juntos) */}
         <Link href="/conversations" aria-label={t("backToList")} className={buttonClassName({ variant: "ghost", size: "sm", iconOnly: true, className: "tf-mobile-only" })}>
           <Icon icon={ChevronLeft} />
@@ -435,11 +437,11 @@ export default function ChatWindow({
           </span>
           <span className="mono" style={{ color: "var(--text-3)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{subtitle || contactPhone}</span>
         </div>
-        <div className="tf-row" style={{ flexWrap: "nowrap", flex: "none" }}>
+        <div className="tf-row tf-chat-actions @max-3xl:w-full" style={{ flexWrap: "nowrap", flex: "none", minWidth: 0 }}>
           {status === "resolved" ? (
             <>
               <Chip tone="neutral" className="hidden @lg:inline-flex">{t("resolvedChip")}</Chip>
-              <Button variant="secondary" icon={RefreshCw} onClick={() => setStatusRemote("open")} disabled={toggling}>
+              <Button variant="secondary" icon={RefreshCw} onClick={() => setStatusRemote("open")} disabled={toggling} className="tf-chat-take">
                 {t("reopen")}
               </Button>
             </>
@@ -447,16 +449,16 @@ export default function ChatWindow({
             <>
               {/* Negocio: el bot no le responde, no hay "Devolver al bot". */}
               {!(business && !botActive && !heldByOther && assignee) && (
-                <TakeControlButton botActive={botActive} heldByOther={heldByOther} unassigned={!assignee} onToggle={handleToggleBot} />
+                <TakeControlButton botActive={botActive} heldByOther={heldByOther} unassigned={!assignee} onToggle={handleToggleBot} className="tf-chat-take" />
               )}
               <AssignMenu conversationId={conversationId} assignee={assignee} onAssigned={() => void refreshControl()} />
-              <Button variant="secondary" icon={Check} onClick={() => setStatusRemote("resolved")} disabled={toggling} title={t("resolve")} aria-label={t("resolve")}>
-                <span className="hidden @2xl:inline">{t("resolve")}</span>
+              <Button variant="secondary" icon={Check} onClick={() => setStatusRemote("resolved")} disabled={toggling} title={t("resolve")} aria-label={t("resolve")} className="tf-btn-collapse">
+                <span className="tf-btn-label">{t("resolve")}</span>
               </Button>
             </>
           )}
           {leadButton}
-          <div style={{ position: "relative" }} ref={menuRef}>
+          <div style={{ position: "relative", marginLeft: "auto" }} ref={menuRef}>
             <Button variant="ghost" iconOnly icon={Ellipsis} onClick={() => setMenuOpen((v) => !v)} title={t("moreOptions")} aria-label={t("moreOptions")} aria-expanded={menuOpen} />
             {menuOpen && (
               <div className="tf-menu" role="menu" style={{ right: 0, top: 40 }}>

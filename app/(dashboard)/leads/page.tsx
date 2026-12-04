@@ -233,7 +233,7 @@ function FilterMenu({ temps, stages, onTemps, onStages, count }: { temps: Set<Le
         {count > 0 && <Badge>{count}</Badge>}
       </Button>
       {isOpen && (
-        <div role="menu" className="tf-menu" style={{ left: 0, top: "calc(100% + 4px)", minWidth: 220 }}>
+        <div role="menu" className="tf-menu tf-menu--sheet" style={{ left: 0, top: "calc(100% + 4px)", minWidth: 220 }}>
           <p className="tf-panel-sec-title" style={{ margin: 0, padding: "4px 8px" }}>{t("filter.temperature")}</p>
           {TEMPS.map((v) => (
             <button key={v} type="button" role="menuitemcheckbox" aria-checked={temps.has(v)} className="tf-menu-item" onClick={() => onTemps(toggle(temps, v))}>
@@ -290,7 +290,7 @@ function SortMenu({ value, onChange }: { value: SortKey; onChange: (v: SortKey) 
         {t("sort.button")}
       </Button>
       {isOpen && (
-        <div role="menu" className="tf-menu" style={{ left: 0, top: "calc(100% + 4px)", minWidth: 200 }}>
+        <div role="menu" className="tf-menu tf-menu--sheet" style={{ left: 0, top: "calc(100% + 4px)", minWidth: 200 }}>
           {SORTS.map((v) => (
             <button
               key={v}

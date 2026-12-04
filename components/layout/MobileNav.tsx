@@ -77,7 +77,10 @@ export default function MobileNav({ theme }: { theme: AppTheme }) {
               )}
             </span>
             <span style={{ display: "inline-flex", alignItems: "center", gap: 2, maxWidth: "100%", overflow: "hidden" }}>
-              {t(item.key)}
+              {/* Nombre corto donde el largo no entra en la barra (Chats, Tours) */}
+              <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                {t.has(`short.${item.key}`) ? t(`short.${item.key}`) : t(item.key)}
+              </span>
               {isNavLocked(item, featureFlags) && <Icon icon={Lock} small />}
             </span>
           </Link>

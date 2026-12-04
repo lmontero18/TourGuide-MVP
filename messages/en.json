@@ -312,6 +312,10 @@
       "collapse": "Collapse menu",
       "leads": "Leads",
       "more": "More",
+      "short": {
+        "conversations": "Chats",
+        "tours": "Tours"
+      },
       "menu": "Menu",
       "bookings": "Bookings",
       "poweredBy": "Powered by Tourfy",
