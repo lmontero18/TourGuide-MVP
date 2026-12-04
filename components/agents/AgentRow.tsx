@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Ellipsis, MailPlus, Trash2, UserCog } from "lucide-react";
 import type { Role, TeamMember } from "@/types";
 import { timeAgo } from "@/components/leads/leadMeta";
-import { useDismiss, useRowMenuStyle } from "@/hooks/useDismiss";
+import { useDismiss, useFixedMenu } from "@/hooks/useDismiss";
 import { Avatar, Button, Chip, Icon, Modal, Tag } from "@/components/ui/tourfy";
 
 interface AgentRowProps {
@@ -39,7 +39,7 @@ export default function AgentRow({ agent, chats, response, lastUsed, onChangeRol
   const ref = useRef<HTMLDivElement>(null);
   const close = useCallback(() => setMenuOpen(false), []);
   useDismiss(ref, menuOpen, close);
-  const menuStyle = useRowMenuStyle(ref, menuOpen, close);
+  const menu = useFixedMenu(ref, menuOpen, close, "below-right");
   const pending = agent.status === "pending";
   const name = agent.full_name || agent.email;
   const last = lastUsed ?? agent.last_sign_in_at;
@@ -61,8 +61,8 @@ export default function AgentRow({ agent, chats, response, lastUsed, onChangeRol
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <Avatar size={32}>{initials(agent)}</Avatar>
           <div style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
-            <span className="tf-row" style={{ gap: 6, color: "var(--text)", fontWeight: 500 }}>
-              {name}
+            <span className="tf-row" style={{ gap: 6, flexWrap: "nowrap", color: "var(--text)", fontWeight: 500 }}>
+              <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{name}</span>
               {agent.is_self && <Tag>{t("youTag")}</Tag>}
               {pending && <Tag>{t("pendingTag")}</Tag>}
             </span>
@@ -84,14 +84,17 @@ export default function AgentRow({ agent, chats, response, lastUsed, onChangeRol
               size="sm"
               iconOnly
               icon={Ellipsis}
-              onClick={() => setMenuOpen((o) => !o)}
+              onClick={() => {
+                if (!menuOpen) menu.place();
+                setMenuOpen((o) => !o);
+              }}
               disabled={busy}
               aria-expanded={menuOpen}
               aria-haspopup="menu"
               aria-label={t("optionsFor", { name })}
             />
             {menuOpen && (
-              <div role="menu" className="tf-menu" style={menuStyle ?? { visibility: "hidden" }}>
+              <div role="menu" className="tf-menu" style={menu.style}>
                 <button type="button" role="menuitem" className="tf-menu-item" onClick={() => run(() => onChangeRole(agent.role === "admin" ? "agent" : "admin"))}>
                   <Icon icon={UserCog} />
                   {agent.role === "admin" ? t("makeAgent") : t("makeAdmin")}

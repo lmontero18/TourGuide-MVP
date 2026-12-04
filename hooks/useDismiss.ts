@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useState, type CSSProperties, type RefObject } from "react";
+import { useCallback, useEffect, useState, type CSSProperties, type RefObject } from "react";
 
 // Cierra un menu o popover al hacer clic afuera o con Esc.
 export function useDismiss(ref: RefObject<HTMLElement | null>, open: boolean, close: () => void) {
@@ -19,20 +19,35 @@ export function useDismiss(ref: RefObject<HTMLElement | null>, open: boolean, cl
   }, [ref, open, close]);
 }
 
-// Menu de una fila de tabla: la tabla recorta lo que sale de ella
-// (overflow), asi que el menu va con position fixed debajo del boton,
-// alineado a su borde derecho. Se cierra al hacer scroll o cambiar el tamaño.
-export function useRowMenuStyle(
-  ref: RefObject<HTMLElement | null>,
+// Posicion fija de un menu o popover, medida al abrirlo (place() en el
+// onClick). La tabla y el menu lateral recortan lo que sale de ellos
+// (overflow), asi que estos menus van con position fixed.
+//  - "below-right": debajo del boton, alineado a su borde derecho (filas de tabla).
+//  - "above": arriba del boton (pie del menu lateral). En la barra de arriba
+//    del celular el CSS (.tf-topbar .tf-menu) lo vuelve a poner absoluto.
+// Se cierra al hacer scroll o cambiar el tamaño, porque quedaria desfasado.
+export function useFixedMenu(
+  anchor: RefObject<HTMLElement | null>,
   open: boolean,
-  close: () => void
-): CSSProperties | undefined {
+  close: () => void,
+  placement: "below-right" | "above",
+  width = 320
+) {
   const [style, setStyle] = useState<CSSProperties>();
-  useLayoutEffect(() => {
-    if (!open || !ref.current) return;
-    const r = ref.current.getBoundingClientRect();
-    setStyle({ position: "fixed", top: r.bottom + 4, right: window.innerWidth - r.right, left: "auto", textAlign: "left" });
-  }, [ref, open]);
+  const place = useCallback(() => {
+    if (!anchor.current) return;
+    const r = anchor.current.getBoundingClientRect();
+    setStyle(
+      placement === "below-right"
+        ? { position: "fixed", top: r.bottom + 4, right: window.innerWidth - r.right, left: "auto", textAlign: "left" }
+        : {
+            position: "fixed",
+            left: Math.max(8, Math.min(r.left, window.innerWidth - width - 8)),
+            bottom: window.innerHeight - r.top + 8,
+            zIndex: 60,
+          }
+    );
+  }, [anchor, placement, width]);
   useEffect(() => {
     if (!open) return;
     window.addEventListener("scroll", close, true);
@@ -42,5 +57,5 @@ export function useRowMenuStyle(
       window.removeEventListener("resize", close);
     };
   }, [open, close]);
-  return open ? style : undefined;
+  return { style: style ?? { visibility: "hidden" as const }, place };
 }

@@ -125,7 +125,7 @@ export default function AgentsPage() {
           )}
         </section>
 
-        <aside className="tf-card tf-hide-sm" style={{ padding: 16, display: "flex", flexDirection: "column", gap: 16, borderRadius: "var(--radius-xl)" }}>
+        <aside className="tf-card tf-hide-sm" style={{ alignSelf: "stretch", padding: 16, display: "flex", flexDirection: "column", gap: 16, borderRadius: "var(--radius-xl)" }}>
           <h2 className="tf-panel-sec-title" style={{ margin: 0 }}>{t("rolesTitle")}</h2>
           <div style={{ display: "flex", flexDirection: "column", gap: 6, alignItems: "flex-start" }}>
             <Chip tone="negocio">{t("roleName.admin")}</Chip>

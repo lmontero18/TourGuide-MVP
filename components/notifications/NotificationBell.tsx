@@ -4,7 +4,7 @@ import { useCallback, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Bell, BellOff } from "lucide-react";
 import { useNotificationPrefs } from "@/hooks/useNotificationPrefs";
-import { useDismiss } from "@/hooks/useDismiss";
+import { useDismiss, useFixedMenu } from "@/hooks/useDismiss";
 import { playChime } from "@/lib/notifications/alert";
 import { Button, Switch } from "@/components/ui/tourfy";
 
@@ -18,19 +18,24 @@ export default function NotificationBell() {
 
   const close = useCallback(() => setOpen(false), []);
   useDismiss(ref, open, close);
+  const anchorRef = useRef<HTMLSpanElement>(null);
+  const pop = useFixedMenu(anchorRef, open, close, "above");
 
   const muted = !sound && !desktop;
   const nudge = !desktop && permission === "default";
 
   return (
     <div ref={ref} style={{ display: "contents" }}>
-      <span style={{ position: "relative", display: "inline-flex" }}>
+      <span ref={anchorRef} style={{ position: "relative", display: "inline-flex" }}>
         <Button
           variant="ghost"
           size="sm"
           iconOnly
           icon={muted ? BellOff : Bell}
-          onClick={() => setOpen((v) => !v)}
+          onClick={() => {
+            if (!open) pop.place();
+            setOpen((v) => !v);
+          }}
           aria-label={t("bell")}
           title={t("bell")}
           aria-expanded={open}
@@ -38,7 +43,7 @@ export default function NotificationBell() {
         {nudge && <span className="tf-badge tf-badge--dot" style={{ position: "absolute", top: 4, right: 4, background: "var(--info)" }} aria-hidden="true" />}
       </span>
       {open && (
-        <div role="dialog" aria-label={t("bell")} className="tf-menu" style={{ left: 0, bottom: "calc(100% + 8px)", width: 320, padding: 16, gap: 12 }}>
+        <div role="dialog" aria-label={t("bell")} className="tf-menu" style={{ ...pop.style, width: 320, padding: 16, gap: 12 }}>
           <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
             <span className="section-title">{t("bell")}</span>
             <span className="body" style={{ color: "var(--text-2)" }}>{t("events")}</span>

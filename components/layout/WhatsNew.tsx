@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useChangelog } from "@/hooks/useChangelog";
+import { useFixedMenu } from "@/hooks/useDismiss";
 import { track } from "@/lib/usage/client";
 import { Gift } from "lucide-react";
 import { Button, Chip } from "@/components/ui/tourfy";
@@ -17,6 +19,9 @@ export default function WhatsNew() {
   const [open, setOpen] = useState(false);
   const [freshIds, setFreshIds] = useState<Set<string>>(new Set());
   const ref = useRef<HTMLDivElement>(null);
+  const anchorRef = useRef<HTMLSpanElement>(null);
+  const closePop = useCallback(() => setOpen(false), []);
+  const pop = useFixedMenu(anchorRef, open, closePop, "above");
 
   useEffect(() => {
     if (!open) return;
@@ -37,6 +42,7 @@ export default function WhatsNew() {
       setFreshIds(new Set(unseen.map((e) => e.id)));
       void markSeen();
       track("changelog_open", { unseen: unseen.length });
+      pop.place();
     }
     setOpen((v) => !v);
   };
@@ -46,7 +52,7 @@ export default function WhatsNew() {
 
   return (
     <div ref={ref} style={{ display: "contents" }}>
-      <span style={{ position: "relative", display: "inline-flex" }}>
+      <span ref={anchorRef} style={{ position: "relative", display: "inline-flex" }}>
         <Button
           variant="ghost"
           size="sm"
@@ -62,7 +68,7 @@ export default function WhatsNew() {
         )}
       </span>
       {open && (
-        <div role="dialog" aria-label={t("title")} className="tf-menu" style={{ left: 0, bottom: "calc(100% + 8px)", width: 320, padding: 0, overflow: "hidden" }}>
+        <div role="dialog" aria-label={t("title")} className="tf-menu" style={{ ...pop.style, width: 320, padding: 0, overflow: "hidden" }}>
           <div style={{ padding: "12px 16px", borderBottom: "1px solid var(--border)" }}>
             <p className="section-title" style={{ margin: 0 }}>{t("title")}</p>
             <p className="caption" style={{ margin: 0, color: "var(--text-3)" }}>{t("sub")}</p>
