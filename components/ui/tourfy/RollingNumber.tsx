@@ -32,15 +32,26 @@ function Digit({ digit, column }: { digit: number; column: number }) {
   // Monta en 0 y al cuadro siguiente pasa al digito real: asi la transicion
   // de CSS hace el giro tambien la primera vez.
   const [shown, setShown] = useState(0);
+  // Mientras gira, los digitos se ven difuminados (desenfoque de movimiento).
+  const [rolling, setRolling] = useState(false);
   useEffect(() => {
-    const id = requestAnimationFrame(() => setShown(digit));
-    return () => cancelAnimationFrame(id);
-  }, [digit]);
+    let done: ReturnType<typeof setTimeout> | undefined;
+    const id = requestAnimationFrame(() => {
+      setShown(digit);
+      setRolling(true);
+      done = setTimeout(() => setRolling(false), 1100 + Math.min(column - 1, 6) * 45);
+    });
+    return () => {
+      cancelAnimationFrame(id);
+      if (done) clearTimeout(done);
+    };
+  }, [digit, column]);
+  const delay = `${Math.min(column - 1, 6) * 45}ms`;
   return (
     <span className="tf-roll-digit" aria-hidden="true">
       <span
-        className="tf-roll-strip"
-        style={{ transform: `translateY(-${shown * 10}%)`, transitionDelay: `${Math.min(column - 1, 6) * 45}ms` }}
+        className={rolling ? "tf-roll-strip is-rolling" : "tf-roll-strip"}
+        style={{ transform: `translateY(-${shown * 10}%)`, transitionDelay: delay, animationDelay: delay }}
       >
         {"0123456789".split("").map((n) => (
           <span key={n}>{n}</span>
