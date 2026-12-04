@@ -10,7 +10,7 @@ import { toast } from "sonner";
 import SettingsSkeleton from "@/components/settings/SettingsSkeleton";
 import SettingsShell, { SaveBar } from "@/components/settings/SettingsShell";
 import { Check, Clock } from "lucide-react";
-import { Alert, Button, Field, SelectField } from "@/components/ui/tourfy";
+import { Alert, Button, Field, SelectField, Switch } from "@/components/ui/tourfy";
 import OrgLogoField from "@/components/settings/OrgLogoField";
 import ProGate from "@/components/plans/ProGate";
 import { useAuth } from "@/hooks/useAuth";
@@ -182,13 +182,13 @@ function SettingsForm({ initialOrg }: { initialOrg: Organization }) {
           <span className="body">{t("hours.closedWeekends")}</span>
         </label>
         {canAfterHours && (
-          <label className="tf-row" style={{ paddingTop: 12, borderTop: "1px solid var(--border)", cursor: "pointer", alignItems: "flex-start", gap: 10 }}>
-            <input type="checkbox" checked={afterHoursOnly} onChange={(e) => setAfterHoursOnly(e.target.checked)} style={{ accentColor: "var(--accent)", width: 16, height: 16, marginTop: 3, flex: "none" }} />
+          <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 16, paddingTop: 12, marginTop: 4, borderTop: "1px solid var(--border)" }}>
             <span style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-              <span className="body" style={{ color: "var(--text)" }}>{t("hours.afterHoursOnly")}</span>
-              <span className="caption" style={{ color: "var(--text-2)" }}>{t("hours.afterHoursOnlyHint")}</span>
+              <span className="label">{t("hours.afterHoursOnly")}</span>
+              <span className="body" style={{ color: "var(--text-2)" }}>{t("hours.afterHoursOnlyHint")}</span>
             </span>
-          </label>
+            <Switch checked={afterHoursOnly} onChange={setAfterHoursOnly} label={t("hours.afterHoursOnly")} />
+          </div>
         )}
       </section>
     </SettingsShell>
