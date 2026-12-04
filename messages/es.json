@@ -921,13 +921,15 @@
             "qualified": "Listas para cerrar",
             "converted": "Reservadas"
           },
-          "lost": "{count, plural, one {# consulta perdida} other {# consultas perdidas}}"
+          "lost": "{count, plural, one {# consulta perdida} other {# consultas perdidas}}",
+          "pctNote": "El porcentaje compara cada paso con el anterior."
         },
         "tours": {
           "title": "Tours más pedidos",
           "empty": "Todavía no hay consultas con un tour en este período.",
           "leads": "{count, plural, one {# consulta} other {# consultas}}",
-          "sales": "{count, plural, one {# reserva} other {# reservas}}"
+          "sales": "{count, plural, one {# reserva} other {# reservas}}",
+          "leadsWord": "{count, plural, one {consulta} other {consultas}}"
         },
         "waiting": {
           "title": "Clientes esperando ahora",
@@ -947,7 +949,8 @@
           "handoffsValue": "{unanswered} de {total}",
           "hoursNote": "Los tiempos cuentan solo dentro del horario de atención de la agencia."
         }
-      }
+      },
+      "subtitle": "Cómo le va a tu agencia en WhatsApp: consultas, cotizaciones y reservas."
     },
     "settings": {
       "title": "Configuración",

@@ -921,13 +921,15 @@
             "qualified": "Ready to close",
             "converted": "Booked"
           },
-          "lost": "{count, plural, one {# inquiry lost} other {# inquiries lost}}"
+          "lost": "{count, plural, one {# inquiry lost} other {# inquiries lost}}",
+          "pctNote": "The percentage compares each step with the previous one."
         },
         "tours": {
           "title": "Most requested tours",
           "empty": "No inquiries with a tour in this period yet.",
           "leads": "{count, plural, one {# inquiry} other {# inquiries}}",
-          "sales": "{count, plural, one {# booking} other {# bookings}}"
+          "sales": "{count, plural, one {# booking} other {# bookings}}",
+          "leadsWord": "{count, plural, one {inquiry} other {inquiries}}"
         },
         "waiting": {
           "title": "Clients waiting now",
@@ -947,7 +949,8 @@
           "handoffsValue": "{unanswered} of {total}",
           "hoursNote": "Times count only within the agency's business hours."
         }
-      }
+      },
+      "subtitle": "How your agency is doing on WhatsApp: inquiries, quotes and bookings."
     },
     "settings": {
       "title": "Settings",

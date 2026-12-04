@@ -135,3 +135,7 @@
 .tf-title-edit { all: unset; box-sizing: border-box; width: 100%; resize: none; field-sizing: content; color: var(--text); border-radius: var(--radius-sm); }
 .tf-title-edit:hover:not([readonly]) { background: var(--surface-3); }
 .tf-title-edit:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.tf-page-body { display: flex; flex-direction: column; gap: 24px; transition: opacity .15s; }
+.tf-g4.tf-g4--lead { grid-template-columns: 1.4fr 1fr 1fr 1fr; }
+@media (max-width: 1100px) { .tf-g4.tf-g4--lead { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 820px) { .tf-g4.tf-g4--lead { grid-template-columns: minmax(0, 1fr); } }

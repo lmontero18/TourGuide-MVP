@@ -21,12 +21,12 @@ export default function UsageCard({ usage, history }: UsageCardProps) {
   const ratio = usage.sent / FREE_TIER;
   const over = usage.sent - FREE_TIER;
   const state = ratio >= 1 ? "over" : ratio >= WARN_AT ? "warn" : "ok";
-  const bar = { ok: "bg-navy-900", warn: "bg-amber-500", over: "bg-red-500" }[state];
+  const bar = { ok: "bg-[var(--chart-1)]", warn: "bg-amber-500", over: "bg-red-500" }[state];
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5">
+    <div className="tf-card tf-card-pad">
       <div className="mb-4">
-        <h3 className="text-sm font-bold text-navy-900">{t("title")}</h3>
+        <h3 className="tf-card-title">{t("title")}</h3>
         <p className="text-xs text-slate-400 mt-0.5">{t("sub")}</p>
       </div>
 
@@ -66,7 +66,7 @@ export default function UsageCard({ usage, history }: UsageCardProps) {
                   <span className="text-[10px] font-bold text-navy-900 tabular-nums">{h.sent.toLocaleString(locale)}</span>
                   <div className="w-full flex-1 rounded-t bg-slate-100 relative overflow-hidden">
                     <div
-                      className={`absolute bottom-0 inset-x-0 rounded-t ${over ? "bg-red-500" : "bg-navy-900/80"}`}
+                      className={`absolute bottom-0 inset-x-0 rounded-t ${over ? "bg-red-500" : "bg-[var(--chart-1)]"}`}
                       style={{ height: `${(h.sent / max) * 100}%` }}
                     />
                   </div>

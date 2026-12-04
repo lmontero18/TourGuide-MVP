@@ -17,9 +17,9 @@ export default function AfterHoursCard({ afterHours }: AfterHoursCardProps) {
   const total = Math.max(1, afterHours.conversations);
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5">
+    <div className="tf-card tf-card-pad">
       <div className="mb-4">
-        <h3 className="text-sm font-bold text-navy-900">{t("title")}</h3>
+        <h3 className="tf-card-title">{t("title")}</h3>
         <p className="text-xs text-slate-400 mt-0.5">{t("sub")}</p>
       </div>
 
@@ -46,7 +46,7 @@ export default function AfterHoursCard({ afterHours }: AfterHoursCardProps) {
           <div key={slot.key} className="flex items-center gap-3">
             <span className="text-xs text-slate-500 w-28 shrink-0">{t(slot.key)}</span>
             <div className="flex-1 h-2 rounded-full bg-slate-100 overflow-hidden">
-              <div className="h-full rounded-full bg-navy-900/70" style={{ width: `${(slot.count / total) * 100}%` }} />
+              <div className="h-full rounded-full bg-[var(--chart-1)]" style={{ width: `${(slot.count / total) * 100}%` }} />
             </div>
             <span className="text-xs font-medium text-navy-900 w-6 text-right">{slot.count}</span>
           </div>

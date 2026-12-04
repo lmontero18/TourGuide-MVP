@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import MetricCard from "./MetricCard";
+import { Avatar, Table } from "@/components/ui/tourfy";
 import { formatMoney, timeAgo } from "@/components/leads/leadMeta";
 import type { TeamMetrics as TeamMetricsData } from "@/types";
 import { ProLockFor } from "@/components/plans/ProGate";
@@ -41,88 +42,82 @@ export default function TeamMetrics({ data, showSales }: { data: TeamMetricsData
   const sorted = [...members].sort((a, b) => b.chats - a.chats || (b.sales ?? 0) - (a.sales ?? 0) || a.name.localeCompare(b.name));
 
   return (
-    <div className="space-y-5">
-      <div className={`grid grid-cols-1 gap-4 sm:grid-cols-2 ${showSales ? "lg:grid-cols-4" : ""}`}>
+    <>
+      <div className={showSales ? "tf-g4" : "tf-g2"}>
         <MetricCard label={t("cards.response")} hint={t("cards.responseHint")} value={formatMinutes(team.response_minutes, t)} />
         <MetricCard label={t("cards.unanswered")} hint={t("cards.unansweredHint")} value={unanswered} />
         {showSales && <MetricCard label={t("cards.sales")} hint={t("cards.salesHint")} value={team.sales ?? 0} />}
         {showSales && <MetricCard label={t("cards.sold")} hint={t("cards.soldHint")} value={formatAmounts(team.sales_amount ?? {}, locale)} />}
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-        <div className="overflow-x-auto">
-          <table className={`w-full text-sm ${showSales ? "min-w-[720px]" : "min-w-[480px]"}`}>
-            <thead>
-              <tr className="border-b border-slate-100 text-left text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                <th className="px-5 py-3 font-bold">{t("columns.member")}</th>
-                <th className="px-3 py-3 text-right font-bold" title={t("columns.chatsHint")}>{t("columns.chats")}</th>
-                <th className="px-3 py-3 text-right font-bold" title={t("columns.responseHint")}>{t("columns.response")}</th>
-                <th className="px-3 py-3 text-right font-bold" title={t("columns.unansweredHint")}>{t("columns.unanswered")}</th>
+      <Table style={{ minWidth: showSales ? 720 : 480 }}>
+        <thead>
+          <tr>
+            <th>{t("columns.member")}</th>
+            <th className="tf-r" title={t("columns.chatsHint")}>{t("columns.chats")}</th>
+            <th className="tf-r" title={t("columns.responseHint")}>{t("columns.response")}</th>
+            <th className="tf-r" title={t("columns.unansweredHint")}>{t("columns.unanswered")}</th>
+            {showSales && (
+              <>
+                <th className="tf-r" title={t("columns.salesHint")}>{t("columns.sales")}</th>
+                <th className="tf-r">{t("columns.sold")}</th>
+                <th className="tf-r" title={t("columns.closeRateHint")}>{t("columns.closeRate")}</th>
+              </>
+            )}
+            <th className="tf-r" title={t("columns.lastUsedHint")}>{t("columns.lastUsed")}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {sorted.map((m) => {
+            const sales = m.sales ?? 0;
+            const idle = m.chats === 0 && sales === 0 && m.unanswered === 0;
+            return (
+              <tr key={m.id} style={idle ? { color: "var(--text-3)" } : undefined}>
+                <td>
+                  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                    <Avatar size={32}>{initials(m.name)}</Avatar>
+                    <div style={{ minWidth: 0 }}>
+                      <p className="tf-strong" style={{ margin: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{m.name}</p>
+                      <p className="caption" style={{ margin: 0, color: "var(--text-3)" }}>{t(`roles.${m.role}`)}</p>
+                    </div>
+                  </div>
+                </td>
+                <td className="tf-r tf-num">{m.chats}</td>
+                <td className="tf-r tf-num" title={m.response_samples ? t("samples", { count: m.response_samples }) : undefined}>
+                  {formatMinutes(m.response_minutes, t)}
+                </td>
+                <td className="tf-r tf-num">
+                  {m.unanswered > 0 ? (
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontWeight: 500, color: "var(--danger-text)" }}>
+                      <span className="tf-chip-dot" style={{ background: "var(--danger)" }} aria-hidden="true" />
+                      {m.unanswered}
+                    </span>
+                  ) : (
+                    0
+                  )}
+                </td>
                 {showSales && (
                   <>
-                    <th className="px-3 py-3 text-right font-bold" title={t("columns.salesHint")}>{t("columns.sales")}</th>
-                    <th className="px-3 py-3 text-right font-bold">{t("columns.sold")}</th>
-                    <th className="px-3 py-3 text-right font-bold" title={t("columns.closeRateHint")}>{t("columns.closeRate")}</th>
+                    <td className="tf-r tf-num">{sales}</td>
+                    <td className="tf-r tf-num">{formatAmounts(m.sales_amount ?? {}, locale)}</td>
+                    <td className="tf-r tf-num">{m.leads ? `${Math.round((sales / m.leads) * 100)}%` : "—"}</td>
                   </>
                 )}
-                <th className="px-5 py-3 text-right font-bold" title={t("columns.lastUsedHint")}>{t("columns.lastUsed")}</th>
+                <td className="tf-r caption" title={m.last_used ? new Date(m.last_used).toLocaleString(locale) : undefined}>
+                  {m.last_used ? timeAgo(m.last_used, locale) : <span style={{ fontWeight: 500, color: "var(--warning-text)" }}>{t("never")}</span>}
+                </td>
               </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {sorted.map((m) => {
-                const sales = m.sales ?? 0;
-                const idle = m.chats === 0 && sales === 0 && m.unanswered === 0;
-                return (
-                  <tr key={m.id} className={idle ? "text-slate-400" : "text-navy-900"}>
-                    <td className="px-5 py-3">
-                      <div className="flex items-center gap-2.5">
-                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-[11px] font-bold text-slate-600">
-                          {initials(m.name)}
-                        </span>
-                        <div className="min-w-0">
-                          <p className="truncate font-semibold">{m.name}</p>
-                          <p className="text-xs text-slate-400">{t(`roles.${m.role}`)}</p>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-3 py-3 text-right tabular-nums">{m.chats}</td>
-                    <td className="px-3 py-3 text-right tabular-nums" title={m.response_samples ? t("samples", { count: m.response_samples }) : undefined}>
-                      {formatMinutes(m.response_minutes, t)}
-                    </td>
-                    <td className="px-3 py-3 text-right tabular-nums">
-                      {m.unanswered > 0 ? (
-                        <span className="inline-flex items-center gap-1.5 font-semibold text-red-600">
-                          <span className="h-1.5 w-1.5 rounded-full bg-red-500" />
-                          {m.unanswered}
-                        </span>
-                      ) : (
-                        0
-                      )}
-                    </td>
-                    {showSales && (
-                      <>
-                        <td className="px-3 py-3 text-right tabular-nums">{sales}</td>
-                        <td className="px-3 py-3 text-right tabular-nums">{formatAmounts(m.sales_amount ?? {}, locale)}</td>
-                        <td className="px-3 py-3 text-right tabular-nums">{m.leads ? `${Math.round((sales / m.leads) * 100)}%` : "—"}</td>
-                      </>
-                    )}
-                    <td className="px-5 py-3 text-right text-xs" title={m.last_used ? new Date(m.last_used).toLocaleString(locale) : undefined}>
-                      {m.last_used ? timeAgo(m.last_used, locale) : <span className="font-semibold text-amber-700">{t("never")}</span>}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </div>
+            );
+          })}
+        </tbody>
+      </Table>
 
       {!showSales && <ProLockFor feature="businessMetrics" variant="inline" copyKey="teamSales" />}
 
-      <div className="space-y-1 text-xs text-slate-400">
-        <p>{t("notes.hours")}</p>
-        {showSales && (team.unassigned_sales ?? 0) > 0 && <p>{t("notes.unassigned", { count: team.unassigned_sales ?? 0 })}</p>}
+      <div className="caption" style={{ display: "flex", flexDirection: "column", gap: 4, color: "var(--text-3)" }}>
+        <p style={{ margin: 0 }}>{t("notes.hours")}</p>
+        {showSales && (team.unassigned_sales ?? 0) > 0 && <p style={{ margin: 0 }}>{t("notes.unassigned", { count: team.unassigned_sales ?? 0 })}</p>}
       </div>
-    </div>
+    </>
   );
 }

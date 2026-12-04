@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import TopBar from "@/components/layout/TopBar";
+import { Activity, Clock, Download, Lock, MessageSquare, Timer, UserCheck, UserPlus } from "lucide-react";
+import { Alert, Button, Icon, PageHeader, SelectField, Tabs } from "@/components/ui/tourfy";
 import MetricCard from "@/components/metrics/MetricCard";
 import ActivityChart from "@/components/metrics/ActivityChart";
 import AfterHoursCard from "@/components/metrics/AfterHoursCard";
@@ -21,7 +22,6 @@ import { useTeamMetrics } from "@/hooks/useTeamMetrics";
 import { useAuth } from "@/hooks/useAuth";
 import { hasFeature, hasProFeature } from "@/lib/features";
 import { ProLockFor } from "@/components/plans/ProGate";
-import { LockIcon } from "@/components/ui/ProLock";
 import { track } from "@/lib/usage/client";
 
 const ROLLING: MetricsPeriod[] = ["7d", "30d", "90d"];
@@ -106,70 +106,54 @@ export default function MetricsPage() {
   }
 
   return (
-    <div className="flex h-full flex-col">
-      <TopBar title={t("title")}>
-        <select
-          value={period}
-          onChange={(e) => setPeriod(e.target.value as MetricsPeriod)}
-          aria-label={t("periodLabel")}
-          className="h-8 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-navy-900 outline-none"
-        >
-          <optgroup label={t("periodGroups.months")}>
-            {months.map((m, i) => (
-              <option key={m} value={`month:${m}`}>
-                {i === 0 ? t("period.thisMonth") : i === 1 ? t("period.lastMonth") : monthLabel(m)}
-              </option>
-            ))}
-          </optgroup>
-          <optgroup label={t("periodGroups.rolling")}>
-            {ROLLING.map((p) => (
-              <option key={p} value={p}>{t(`period.${p}`)}</option>
-            ))}
-          </optgroup>
-        </select>
-        <button
-          onClick={exportCsv}
-          disabled={!pro || !data || activeTab !== "bot"}
-          title={pro ? undefined : tLock("exportLocked")}
-          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-navy-900 hover:bg-slate-50 disabled:opacity-40"
-        >
-          {!pro && <LockIcon size={11} />}
-          {t("export")}
-        </button>
-      </TopBar>
+    <div className="tf-page">
+      <PageHeader
+        title={t("title")}
+        description={t("subtitle")}
+        actions={
+          <>
+            <SelectField label={t("periodLabel")} hideLabel value={period} onChange={(e) => setPeriod(e.target.value as MetricsPeriod)} style={{ width: 200 }}>
+              <optgroup label={t("periodGroups.months")}>
+                {months.map((m, i) => (
+                  <option key={m} value={`month:${m}`}>
+                    {i === 0 ? t("period.thisMonth") : i === 1 ? t("period.lastMonth") : monthLabel(m)}
+                  </option>
+                ))}
+              </optgroup>
+              <optgroup label={t("periodGroups.rolling")}>
+                {ROLLING.map((p) => (
+                  <option key={p} value={p}>{t(`period.${p}`)}</option>
+                ))}
+              </optgroup>
+            </SelectField>
+            <Button icon={pro ? Download : Lock} onClick={exportCsv} disabled={!pro || !data || activeTab !== "bot"} title={pro ? undefined : tLock("exportLocked")}>
+              {t("export")}
+            </Button>
+          </>
+        }
+      />
 
       {showTeam && (
-        <div role="tablist" className="flex gap-6 border-b border-slate-200 bg-white px-5">
-          {(["business", "team", "bot"] as const).map((k) => (
-            <button
-              key={k}
-              role="tab"
-              aria-selected={activeTab === k}
-              onClick={() => {
-                setTab(k);
-                track("metrics_tab", { tab: k });
-              }}
-              className={`-mb-px border-b-2 py-3 text-sm font-bold transition-colors ${
-                activeTab === k ? "border-navy-900 text-navy-900" : "border-transparent text-slate-400 hover:text-navy-900"
-              }`}
-            >
-              <span className="inline-flex items-center gap-1">
-                {t(`tabs.${k}`)}
-                {k === "business" && !pro && <LockIcon size={11} />}
-              </span>
-            </button>
-          ))}
-        </div>
+        <Tabs
+          label={t("title")}
+          value={activeTab}
+          onChange={(k) => {
+            setTab(k);
+            track("metrics_tab", { tab: k });
+          }}
+          items={(["business", "team", "bot"] as const).map((k) => ({
+            key: k,
+            label: k === "business" && !pro ? <>{t(`tabs.${k}`)} <Icon icon={Lock} small /></> : t(`tabs.${k}`),
+          }))}
+        />
       )}
 
       {activeTab === "business" && !pro ? (
-        <div className="flex-1 overflow-y-auto p-5">
-          <ProLockFor feature="businessMetrics" />
-        </div>
+        <ProLockFor feature="businessMetrics" />
       ) : activeTab === "business" ? (
-        <div className={`flex-1 overflow-y-auto p-5 transition-opacity ${business.loading && business.data ? "opacity-60" : ""}`}>
+        <div className="tf-page-body" style={{ opacity: business.loading && business.data ? 0.6 : undefined }}>
           {business.error ? (
-            <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-xs font-medium text-red-700">{t("loadError")}</div>
+            <Alert tone="error" title={t("loadError")} />
           ) : business.data ? (
             <BusinessMetrics data={business.data} team={team.data} linkConversations={role !== "owner"} />
           ) : (
@@ -177,9 +161,9 @@ export default function MetricsPage() {
           )}
         </div>
       ) : activeTab === "team" ? (
-        <div className={`flex-1 overflow-y-auto p-5 transition-opacity ${team.loading && team.data ? "opacity-60" : ""}`}>
+        <div className="tf-page-body" style={{ opacity: team.loading && team.data ? 0.6 : undefined }}>
           {team.error ? (
-            <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-xs font-medium text-red-700">{t("loadError")}</div>
+            <Alert tone="error" title={t("loadError")} />
           ) : team.data ? (
             <TeamMetrics data={team.data} showSales={pro} />
           ) : (
@@ -187,28 +171,24 @@ export default function MetricsPage() {
           )}
         </div>
       ) : (
-      <div className={`flex-1 overflow-y-auto p-5 space-y-5 transition-opacity ${loading && !placeholder ? "opacity-60" : ""}`}>
+      <div className="tf-page-body" style={{ opacity: loading && !placeholder ? 0.6 : undefined }}>
         {placeholder ? <MetricsSkeleton /> : (<>
         {error && (
-          <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-xs font-medium text-red-700">
-            {t("loadError")}
-          </div>
+          <Alert tone="error" title={t("loadError")} />
         )}
         {isEmpty && (
-          <div className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-medium text-slate-500">
-            {t("empty")}
-          </div>
+          <Alert tone="info" title={t("empty")} />
         )}
 
         {/* Top metric cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="tf-g3">
           <MetricCard
             label={t("cards.activeConversations")}
             hint={t("cards.activeConversationsHint")}
             value={placeholder ? "—" : active}
             {...(data ? delta(active, data.active_conversations_prev) : {})}
             note={data && data.active_conversations_prev === 0 && active > 0 ? t("noChange") : undefined}
-            icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>}
+            icon={MessageSquare}
           />
           <MetricCard
             label={t("cards.newContacts")}
@@ -216,47 +196,47 @@ export default function MetricsPage() {
             value={placeholder ? "—" : data?.new_contacts ?? 0}
             {...(data ? delta(data.new_contacts, data.new_contacts_prev) : {})}
             note={data && data.new_contacts_prev === 0 && data.new_contacts > 0 ? t("noChange") : undefined}
-            icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="8.5" cy="7" r="4" /><path d="M20 8v6" /><path d="M23 11h-6" /></svg>}
+            icon={UserPlus}
           />
           <MetricCard
             label={t("cards.responseTime")}
             hint={t("cards.responseTimeHint")}
             value={formatSeconds(data?.response_time.median_seconds ?? null)}
-            icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></svg>}
+            icon={Clock}
           />
           <MetricCard
             label={t("cards.botReplies")}
             hint={t("cards.botRepliesHint")}
             value={placeholder ? "—" : botShare}
             note={data && allReplies > 0 ? t("cards.botRepliesNote", { bot: botReplies, total: allReplies }) : undefined}
-            icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2" /></svg>}
+            icon={Activity}
           />
           <MetricCard
             label={t("cards.readyToClose")}
             hint={t("cards.readyToCloseHint")}
             value={placeholder ? "—" : data?.handoff_events ?? 0}
             note={data && data.handoff_events === 0 ? t("cards.eventsSince") : undefined}
-            icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="8.5" cy="7" r="4" /><path d="M17 11l2 2 4-4" /></svg>}
+            icon={UserCheck}
           />
           <MetricCard
             label={t("cards.teamPickup")}
             hint={t("cards.teamPickupHint")}
             value={formatSeconds(data?.pickup.median_seconds ?? null)}
             note={data && data.pickup.samples === 0 ? t("cards.eventsSince") : undefined}
-            icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></svg>}
+            icon={Timer}
           />
         </div>
 
         {/* Charts row */}
         {data && (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div className="tf-g2">
             <ActivityChart daily={data.daily} />
             <AfterHoursCard afterHours={data.after_hours} />
           </div>
         )}
 
         {(data || usage) && (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div className="tf-g2">
             {usage && <UsageCard usage={usage} history={history} />}
             {data && <MessagesCard messages={data.messages} />}
           </div>
