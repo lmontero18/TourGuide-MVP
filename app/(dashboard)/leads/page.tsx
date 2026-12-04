@@ -7,8 +7,8 @@ import { toast } from "sonner";
 import { ArrowUpDown, Banknote, ChartNoAxesColumn, Check, Columns3, List, ListFilter, MessageSquare, Search, X } from "lucide-react";
 import LeadBoard, { LeadList } from "@/components/leads/LeadBoard";
 import LeadDrawer from "@/components/leads/LeadDrawer";
-import { STAGES, TEMPERATURE, formatMoney } from "@/components/leads/leadMeta";
-import { Alert, Badge, Button, EmptyState, Icon, Kpi, PageHeader, Segmented, SearchInput } from "@/components/ui/tourfy";
+import { STAGES, STAGE_KEY, TEMPERATURE, TEMP_KEY, formatMoney } from "@/components/leads/leadMeta";
+import { Alert, Badge, Button, EmptyState, Icon, Kpi, PageHeader, Segmented, SearchInput, TEMP_ICON } from "@/components/ui/tourfy";
 import { useDismiss } from "@/hooks/useDismiss";
 import { useAuth } from "@/hooks/useAuth";
 import { useLeads, type LeadWithContact } from "@/hooks/useLeads";
@@ -238,6 +238,9 @@ function FilterMenu({ temps, stages, onTemps, onStages, count }: { temps: Set<Le
           {TEMPS.map((v) => (
             <button key={v} type="button" role="menuitemcheckbox" aria-checked={temps.has(v)} className="tf-menu-item" onClick={() => onTemps(toggle(temps, v))}>
               <MenuCheck on={temps.has(v)} />
+              <span style={{ display: "inline-flex", color: `var(--temp-${TEMP_KEY[v]}-text)` }}>
+                <Icon icon={TEMP_ICON[TEMP_KEY[v]]} small />
+              </span>
               {t(`temperature.${TEMPERATURE[v].key}`)}
             </button>
           ))}
@@ -246,6 +249,7 @@ function FilterMenu({ temps, stages, onTemps, onStages, count }: { temps: Set<Le
           {STAGES.map((v) => (
             <button key={v} type="button" role="menuitemcheckbox" aria-checked={stages.has(v)} className="tf-menu-item" onClick={() => onStages(toggle(stages, v))}>
               <MenuCheck on={stages.has(v)} />
+              <span className="tf-chip-dot" style={{ background: `var(--stage-${STAGE_KEY[v]})` }} aria-hidden="true" />
               {t(`stages.${v}`)}
             </button>
           ))}

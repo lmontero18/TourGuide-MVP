@@ -5,7 +5,7 @@ export { TourfyTheme } from "./TourfyTheme";
 export { Icon } from "./Icon";
 export { Button, ButtonLink, ButtonPreview, buttonClassName } from "./Button";
 export type { ButtonVariant, ButtonSize } from "./Button";
-export { StageChip, TempChip, Chip } from "./Chip";
+export { StageChip, TempChip, Chip, TEMP_ICON } from "./Chip";
 export type { StageKey, TempKey } from "./Chip";
 export { Badge, Delta, Tag } from "./Badge";
 export { Avatar } from "./Avatar";
