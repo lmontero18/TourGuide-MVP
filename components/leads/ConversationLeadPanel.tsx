@@ -396,7 +396,7 @@ export function LeadSidePanel({ lead, update, refresh, contactName, contactPhone
       <div className="tf-panel-head">
         <div style={{ display: "flex", flexDirection: "column", gap: 8, minWidth: 0 }}>
           <h2 className="section-title" style={{ margin: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{name}</h2>
-          {onClose && contactName && contactPhone && <span className="mono" style={{ color: "var(--text-3)" }}>{contactPhone}</span>}
+          {contactName && contactPhone && <span className="mono" style={{ color: "var(--text-3)", marginTop: -4 }}>{contactPhone}</span>}
           {lead && (
             <div className="tf-row">
               <PanelStage lead={lead} update={update} />
@@ -481,12 +481,6 @@ function PanelBody({ lead, update, refresh, stale, focusAmount }: Pick<Conversat
   const quoteTotal = quote.perPerson && quote.amount != null && people ? Math.round(quote.amount * people * 100) / 100 : null;
   const summary = fieldValue(lead, "summary");
   const nextStep = fieldValue(lead, "next_step");
-  const sourceMark = (f: LeadField) =>
-    lead.locked_fields?.includes(f) ? null : (
-      <span title={tp("byAi")} aria-label={tp("byAi")} style={{ color: "var(--text-3)", display: "inline-flex" }}>
-        <Icon icon={Sparkles} small />
-      </span>
-    );
 
   const refreshNow = async () => {
     setRefreshing(true);
@@ -525,6 +519,7 @@ function PanelBody({ lead, update, refresh, stale, focusAmount }: Pick<Conversat
               onClick={refreshNow}
               disabled={refreshing}
               title={closed ? t("refreshClosedHint") : t("fichaHint")}
+              style={{ letterSpacing: "normal", textTransform: "none" }}
             >
               {refreshing ? t("refreshing") : closed ? t("refreshClosed") : t("refresh")}
             </Button>
@@ -548,7 +543,6 @@ function PanelBody({ lead, update, refresh, stale, focusAmount }: Pick<Conversat
               <dt>
                 {FIELD_ICON[f] && <Icon icon={FIELD_ICON[f]!} small />}
                 {tp(`labels.${f}`)}
-                {fieldValue(lead, f) && sourceMark(f)}
               </dt>
               <dd className={fieldValue(lead, f) ? undefined : "tf-missing"} style={{ minWidth: 0 }}>
                 {f === "quote" ? (
