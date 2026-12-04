@@ -22,7 +22,11 @@ interface DashboardShellProps {
 export default function DashboardShell({ theme, children }: DashboardShellProps) {
   // En el celular el chat abierto ocupa toda la pantalla (como WhatsApp): sin
   // barra de abajo, que taparia el campo para escribir.
-  const inChat = /^\/conversations\/[^/]+/.test(usePathname());
+  const pathname = usePathname();
+  const inChat = /^\/conversations\/[^/]+/.test(pathname);
+  // Conversaciones ocupa toda la altura (bandeja y chat con su propio scroll);
+  // el resto de las pantallas scrollea en main.
+  const fullHeight = pathname.startsWith("/conversations");
 
   return (
     <QueryProvider>
@@ -33,7 +37,7 @@ export default function DashboardShell({ theme, children }: DashboardShellProps)
         <div className="flex h-dvh overflow-hidden bg-bg">
           <Sidebar theme={theme} />
           <main
-            className={`flex min-w-0 flex-1 flex-col overflow-hidden ${inChat ? "" : "tf-main-pad"}`}
+            className={`flex min-w-0 flex-1 flex-col ${fullHeight ? "overflow-hidden" : "overflow-y-auto"} ${inChat ? "" : "tf-main-pad"}`}
           >
             {!inChat && <MobileTopBar />}
             {children}

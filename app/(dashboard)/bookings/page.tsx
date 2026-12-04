@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import TopBar from "@/components/layout/TopBar";
+import { PageHeader } from "@/components/ui/tourfy";
 import BookingForm from "@/components/bookings/BookingForm";
 import { formatBookingDate } from "@/components/bookings/bookingFormat";
 import BookingsSkeleton from "@/components/skeletons/BookingsSkeleton";
@@ -29,9 +29,9 @@ export default function BookingsPage() {
   const { featureFlags } = useAuth();
   if (hasFeature(featureFlags, "bookings") && !hasProFeature(featureFlags, "bookings")) {
     return (
-      <div className="flex h-full flex-col">
-        <TopBar title={t("title")} />
-        <div className="flex-1 overflow-y-auto p-5">
+      <div className="tf-page">
+        <PageHeader title={t("title")} />
+        <div>
           <ProLockFor feature="bookings" />
         </div>
       </div>
@@ -75,9 +75,9 @@ function BookingsDay() {
   // Sin flags todavia (cargando la sesion) va el skeleton, no "no disponible".
   if (!enabled) {
     return (
-      <div className="flex h-full flex-col">
-        <TopBar title={t("title")} />
-        <div className="flex-1 p-5">
+      <div className="tf-page">
+        <PageHeader title={t("title")} />
+        <div>
           {featureFlags ? <p className="text-sm text-slate-500">{t("notEnabled")}</p> : <BookingsSkeleton />}
         </div>
       </div>
@@ -85,9 +85,9 @@ function BookingsDay() {
   }
 
   return (
-    <div className="flex h-full flex-col">
-      <TopBar title={t("title")} />
-      <div className="flex-1 overflow-y-auto p-5">
+    <div className="tf-page">
+        <PageHeader title={t("title")} />
+        <div>
         {!data && !isError ? (
           <BookingsSkeleton />
         ) : (

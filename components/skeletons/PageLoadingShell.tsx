@@ -1,26 +1,21 @@
-import TopBar from "@/components/layout/TopBar";
+import { PageHeader } from "@/components/ui/tourfy";
 
 interface PageLoadingShellProps {
   title: string;
-  /** Placeholders de las acciones que la pagina real pone en el TopBar. */
+  /** Placeholders de las acciones que la pagina real pone en el encabezado. */
   actions?: React.ReactNode;
-  /** Clases del area con scroll; deben coincidir con las de la pagina real. */
+  /** Ya no se usa: el contenido va en .tf-page como en las paginas reales. */
   bodyClassName?: string;
   children: React.ReactNode;
 }
 
-// Estructura comun de las paginas del dashboard (TopBar + area con scroll) para
-// los loading.tsx: el skeleton queda exactamente donde va el contenido real.
-export default function PageLoadingShell({
-  title,
-  actions,
-  bodyClassName = "flex-1 overflow-y-auto p-5",
-  children,
-}: PageLoadingShellProps) {
+// Estructura comun de las paginas del dashboard (encabezado + contenido) para
+// los loading.tsx: el skeleton queda donde va el contenido real.
+export default function PageLoadingShell({ title, actions, children }: PageLoadingShellProps) {
   return (
-    <div className="flex h-full flex-col">
-      <TopBar title={title}>{actions}</TopBar>
-      <div className={bodyClassName}>{children}</div>
+    <div className="tf-page">
+      <PageHeader title={title} actions={actions} />
+      {children}
     </div>
   );
 }
