@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import type { ConversationLead } from "@/hooks/useLeads";
 import LeadDrawer from "./LeadDrawer";
 import { STAGE_COLOR } from "./leadMeta";
+import { IdCard } from "lucide-react";
 import { Button } from "@/components/ui/tourfy";
 import { track } from "@/lib/usage/client";
 
@@ -28,12 +29,16 @@ export default function ConversationLeadButton({
           setOpen(true);
           track("lead_panel_toggle");
         }}
+        icon={IdCard}
         disabled={lead === undefined}
         title={t("fichaTitle")}
-        className={className}
+        aria-label={t("fichaButton")}
+        className={`tf-btn-collapse ${className ?? ""}`}
       >
-        {lead && <span className="tf-chip-dot" style={{ background: STAGE_COLOR[lead.status] }} aria-hidden="true" />}
-        {t("fichaButton")}
+        <span className="tf-btn-label">
+          {lead && <span className="tf-chip-dot" style={{ background: STAGE_COLOR[lead.status] }} aria-hidden="true" />}
+          {t("fichaButton")}
+        </span>
       </Button>
       <LeadDrawer lead={lead ?? null} open={open} onClose={close} onUpdate={update} onRefresh={refresh} showConversationLink={false} />
     </>

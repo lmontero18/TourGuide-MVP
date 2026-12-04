@@ -60,7 +60,7 @@ export default function OrgLogoField({ orgName }: { orgName: string }) {
           // eslint-disable-next-line @next/next/no-img-element -- logo subido por la agencia, URL publica de Supabase
           <img src={logoUrl} alt="" style={{ width: 48, height: 48, flex: "none", borderRadius: "var(--radius-lg)", objectFit: "contain", background: "var(--surface-2)", border: "1px solid var(--border)" }} />
         ) : (
-          <div className="tf-brand-logo" style={{ width: 48, height: 48, borderRadius: "var(--radius-lg)", fontSize: 14 }}>
+          <div className="tf-brand-logo" style={{ width: 48, height: 48, flex: "none", borderRadius: "var(--radius-lg)", fontSize: 14 }}>
             {orgInitials(orgName)}
           </div>
         )}

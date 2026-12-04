@@ -19,10 +19,10 @@ function AgentTableSkeleton() {
         <thead>
           <tr>
             <th>{t("col.person")}</th>
-            <th>{t("col.role")}</th>
-            <th className="tf-r">{t("col.chats")}</th>
-            <th className="tf-r">{t("col.response")}</th>
-            <th>{t("col.lastUsed")}</th>
+            <th className="tf-col-sm">{t("col.role")}</th>
+            <th className="tf-r tf-col-opt tf-col-md">{t("col.chats")}</th>
+            <th className="tf-r tf-col-opt tf-col-md">{t("col.response")}</th>
+            <th className="tf-col-opt">{t("col.lastUsed")}</th>
             <th className="tf-r" />
           </tr>
         </thead>
@@ -38,10 +38,10 @@ function AgentTableSkeleton() {
                   </div>
                 </div>
               </td>
-              <td><Skeleton className={`h-[22px] ${row.role} rounded-full`} /></td>
-              <td className="tf-r"><Skeleton className="ml-auto h-3 w-5" /></td>
-              <td className="tf-r"><Skeleton className="ml-auto h-3 w-12" /></td>
-              <td><Skeleton className="h-3 w-16" /></td>
+              <td className="tf-col-sm"><Skeleton className={`h-[22px] ${row.role} rounded-full`} /></td>
+              <td className="tf-r tf-col-opt tf-col-md"><Skeleton className="ml-auto h-3 w-5" /></td>
+              <td className="tf-r tf-col-opt tf-col-md"><Skeleton className="ml-auto h-3 w-12" /></td>
+              <td className="tf-col-opt"><Skeleton className="h-3 w-16" /></td>
               <td className="tf-r">
                 {i > 0 && <Skeleton className="ml-auto size-7" style={{ borderRadius: "var(--radius-md)" }} />}
               </td>

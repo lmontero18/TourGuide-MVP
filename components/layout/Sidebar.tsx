@@ -243,7 +243,7 @@ export function UserMenu() {
         onClick={() => setOpen((v) => !v)}
       >
         <Avatar>{initialsOf(profile?.full_name, profile?.email)}</Avatar>
-        <span className="label" style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", color: "var(--text-2)" }}>
+        <span className="label tf-user-name" style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", color: "var(--text-2)" }}>
           {name}
         </span>
       </button>

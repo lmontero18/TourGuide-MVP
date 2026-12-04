@@ -65,7 +65,7 @@ export default function SettingsShell({ children, footer }: SettingsShellProps) 
 export function SaveBar({ note, children }: { note?: React.ReactNode; children: React.ReactNode }) {
   return (
     <div className="tf-savebar">
-      <span className="caption" style={{ color: "var(--text-3)", marginRight: "auto" }}>{note}</span>
+      <span className="caption tf-savebar-note" style={{ color: "var(--text-3)", marginRight: "auto" }}>{note}</span>
       {children}
     </div>
   );

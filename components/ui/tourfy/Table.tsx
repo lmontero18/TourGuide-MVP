@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 // numeros a la derecha.
 export function Table({ className, children, ...rest }: TableHTMLAttributes<HTMLTableElement>) {
   return (
-    <div style={{ overflowX: "auto", borderRadius: "var(--radius-xl)" }}>
+    <div className="tf-table-scroll" style={{ overflowX: "auto", borderRadius: "var(--radius-xl)" }}>
       <table className={cn("tf-table", className)} {...rest}>
         {children}
       </table>

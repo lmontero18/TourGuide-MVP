@@ -102,7 +102,7 @@ export default function BusinessMetrics({ data, team, linkConversations }: Busin
           ) : (
             <div className="tf-funnel">
               {data.top_tours.map((tour, i) => (
-                <div key={tour.name} className="tf-funnel-row" style={{ gridTemplateColumns: "minmax(0, 1fr) 120px 96px" }}>
+                <div key={tour.name} className="tf-funnel-row tf-funnel-row--tours">
                   <span className="tf-funnel-name" title={tour.name} style={{ fontWeight: 400, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", display: "block" }}>
                     {tour.name}
                   </span>

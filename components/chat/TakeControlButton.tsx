@@ -13,26 +13,27 @@ interface TakeControlButtonProps {
   // "devolver al bot" algo que ningun agente atendio.
   unassigned?: boolean;
   onToggle: () => void;
+  className?: string;
 }
 
 // Tomar control (primaria: es lo que hay que hacer) o devolver al bot.
-export default function TakeControlButton({ botActive, heldByOther, unassigned, onToggle }: TakeControlButtonProps) {
+export default function TakeControlButton({ botActive, heldByOther, unassigned, onToggle, className }: TakeControlButtonProps) {
   const offerTake = botActive || (unassigned && !heldByOther);
   const t = useTranslations("dashboard.chat");
   if (heldByOther && !botActive)
     return (
-      <Button variant="secondary" icon={UserCheck} onClick={onToggle}>
+      <Button variant="secondary" icon={UserCheck} onClick={onToggle} className={className}>
         {t("takeOver")}
       </Button>
     );
   if (offerTake)
     return (
-      <Button variant="primary" icon={Hand} onClick={onToggle}>
+      <Button variant="primary" icon={Hand} onClick={onToggle} className={className}>
         {t("takeControl")}
       </Button>
     );
   return (
-    <Button variant="secondary" icon={Bot} onClick={onToggle}>
+    <Button variant="secondary" icon={Bot} onClick={onToggle} className={className}>
       {t("returnToBot")}
     </Button>
   );

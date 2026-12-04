@@ -86,10 +86,10 @@ export default function AgentsPage() {
               <thead>
                 <tr>
                   <th>{t("col.person")}</th>
-                  <th>{t("col.role")}</th>
-                  <th className="tf-r">{t("col.chats")}</th>
-                  <th className="tf-r">{t("col.response")}</th>
-                  <th>{t("col.lastUsed")}</th>
+                  <th className="tf-col-sm">{t("col.role")}</th>
+                  <th className="tf-r tf-col-opt tf-col-md">{t("col.chats")}</th>
+                  <th className="tf-r tf-col-opt tf-col-md">{t("col.response")}</th>
+                  <th className="tf-col-opt">{t("col.lastUsed")}</th>
                   <th className="tf-r"><span className="tf-sr">{t("actions")}</span></th>
                 </tr>
               </thead>

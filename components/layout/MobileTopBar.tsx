@@ -20,7 +20,7 @@ export default function MobileTopBar() {
       </span>
       {role !== "owner" && <WhatsNew />}
       {role !== "owner" && <NotificationBell />}
-      <div style={{ width: 160 }} aria-label={t("menu")}>
+      <div style={{ flex: "none", display: "flex" }} aria-label={t("menu")}>
         <UserMenu />
       </div>
     </div>
