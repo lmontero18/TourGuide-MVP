@@ -9,8 +9,8 @@ import { TIMEZONES, utcOffsetLabel } from "@/lib/timezones";
 import { toast } from "sonner";
 import SettingsSkeleton from "@/components/settings/SettingsSkeleton";
 import SettingsShell, { SaveBar } from "@/components/settings/SettingsShell";
-import { Check, Clock } from "lucide-react";
-import { Alert, Button, Field, SelectField, Switch } from "@/components/ui/tourfy";
+import { Check } from "lucide-react";
+import { Alert, Button, Field, SelectField, Switch, TimePicker } from "@/components/ui/tourfy";
 import OrgLogoField from "@/components/settings/OrgLogoField";
 import ProGate from "@/components/plans/ProGate";
 import { useAuth } from "@/hooks/useAuth";
@@ -140,8 +140,8 @@ function SettingsForm({ initialOrg }: { initialOrg: Organization }) {
   const HoursRow = ({ label, start, end, onStart, onEnd }: { label: string; start: string; end: string; onStart: (v: string) => void; onEnd: (v: string) => void }) => (
     <div className="tf-hours-row">
       <span className="label" style={{ paddingBottom: 10 }}>{label}</span>
-      <Field label={t("hours.opens")} icon={Clock} type="time" value={start} onChange={(e) => onStart(e.target.value)} aria-label={`${t("hours.opens")} ${label}`} />
-      <Field label={t("hours.closes")} icon={Clock} type="time" value={end} onChange={(e) => onEnd(e.target.value)} aria-label={`${t("hours.closes")} ${label}`} />
+      <div className="tf-field"><span className="tf-field-label">{t("hours.opens")}</span><TimePicker value={start} onChange={onStart} label={`${t("hours.opens")} ${label}`} /></div>
+      <div className="tf-field"><span className="tf-field-label">{t("hours.closes")}</span><TimePicker value={end} onChange={onEnd} label={`${t("hours.closes")} ${label}`} /></div>
     </div>
   );
 
@@ -188,9 +188,9 @@ function SettingsForm({ initialOrg }: { initialOrg: Organization }) {
                   <Switch checked={!!range} onChange={(open) => setOpen([d], open)} label={t("hours.openOn", { day: name })} />
                   {range ? (
                     <span className="tf-day-times">
-                      <span className="tf-input"><input type="time" value={range.start} onChange={(e) => setRange([d], { start: e.target.value })} aria-label={`${t("hours.opens")} ${name}`} /></span>
+                      <TimePicker value={range.start} onChange={(v) => setRange([d], { start: v })} label={`${t("hours.opens")} ${name}`} />
                       <span className="caption" style={{ color: "var(--text-3)" }}>–</span>
-                      <span className="tf-input"><input type="time" value={range.end} onChange={(e) => setRange([d], { end: e.target.value })} aria-label={`${t("hours.closes")} ${name}`} /></span>
+                      <TimePicker value={range.end} onChange={(v) => setRange([d], { end: v })} label={`${t("hours.closes")} ${name}`} />
                     </span>
                   ) : (
                     <span className="body" style={{ color: "var(--text-3)" }}>{t("hours.closed")}</span>

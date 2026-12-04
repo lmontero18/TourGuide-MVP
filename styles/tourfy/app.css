@@ -166,7 +166,7 @@
 .tf-days { display: flex; flex-direction: column; }
 .tf-day-row { display: grid; grid-template-columns: 110px auto 1fr; gap: 16px; align-items: center; min-height: 56px; padding: 8px 0; border-top: 1px solid var(--border); }
 .tf-day-times { display: flex; align-items: center; gap: 8px; }
-.tf-day-times .tf-input { flex: 0 1 150px; }
+.tf-day-times .tf-time { flex: 0 1 150px; }
 @media (max-width: 520px) { .tf-day-row { grid-template-columns: 1fr auto; } .tf-day-row > :last-child { grid-column: 1 / -1; } }
 /* Metricas v2 (flag metricsV2) */
 .tf-funnel2 { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
@@ -207,6 +207,14 @@
   .tf-demand-bar { grid-column: 1 / -1; grid-row: 2; }
 }
 @media (prefers-reduced-motion: reduce) { .tf-funnel2 > li, .tf-days-bar > i { transition: none; } }
+/* Selector de hora (TimePicker): boton con look de Input + lista del menu */
+.tf-time { position: relative; min-width: 0; }
+.tf-time-btn { cursor: pointer; text-align: left; box-sizing: border-box; }
+.tf-time-btn:focus-visible { border-color: var(--focus); outline: 1px solid var(--focus); }
+.tf-time-menu { top: calc(100% + 4px); left: 0; min-width: 100%; max-height: 240px; overflow-y: auto; margin: 0; list-style: none; box-sizing: border-box; }
+.tf-time-menu .tf-menu-item { box-sizing: border-box; }
+.tf-time-menu .tf-menu-item.is-active { background: var(--surface-3); color: var(--text); }
+.tf-time-menu .tf-menu-item.is-selected { color: var(--text); font-weight: 600; }
 .tf-self-start { align-self: flex-start; }
 .tf-tag { flex: none; white-space: nowrap; }
 
