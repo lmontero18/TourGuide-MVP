@@ -556,9 +556,38 @@
         "allFilled": "all filled in",
         "noTourSelected": "Choose which tours include hotel pickup",
         "tourSettings": "Departures and operator",
-        "cellHint": "Click a time to change it."
+        "cellHint": "Click a time to change it.",
+        "steps": {
+          "1": {
+            "title": "Upload your Excel",
+            "text": "The one your team already uses: hotels in the first column and tours on top, with the pickup time in each cell."
+          },
+          "2": {
+            "title": "We group it by zones",
+            "text": "We read the file and group nearby hotels into zones."
+          },
+          "3": {
+            "title": "You review before saving",
+            "text": "You confirm the times. From then on the bot tells each customer when they'll be picked up."
+          }
+        }
       },
-      "lastEdit": "Last edited by {by} · {when}"
+      "lastEdit": "Last edited by {by} · {when}",
+      "addPrice": "Add price",
+      "addPrices": "Add prices",
+      "searchLabel": "Search tour",
+      "typeFilter": "Tour type",
+      "open": "Open",
+      "openTour": "Open {name}",
+      "noPriceTitle": "{count, plural, one {1 tour without a price} other {# tours without a price}}",
+      "noPriceText": "The bot can't quote {names}{count, plural, one {} =2 {} =3 {} other { and others}}, so it hands those questions to your team.",
+      "newBadge": "New",
+      "detailTitle": "{name} details",
+      "autosaves": "Changes save automatically",
+      "faqSearch": "Search question",
+      "edit": "Edit",
+      "view": "View",
+      "done": "Done"
     },
     "topbar": {
       "search": "Search...",

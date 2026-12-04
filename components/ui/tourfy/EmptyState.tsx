@@ -21,7 +21,7 @@ export function EmptyState({ icon, title, children, action }: EmptyStateProps) {
         {title}
       </h2>
       {children && <p className="tf-empty-text" style={{ margin: 0 }}>{children}</p>}
-      {action}
+      {action && <div className="tf-row" style={{ justifyContent: "center" }}>{action}</div>}
     </div>
   );
 }

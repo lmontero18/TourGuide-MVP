@@ -491,9 +491,9 @@
         "pickToursCta": "+ Elige los tours que recogen en hotel",
         "addZoneCta": "+ Agrega la primera zona",
         "addZoneHint": "Una zona es un grupo de hoteles donde se recoge a la misma hora.",
-        "heroTitle": "Sube tu Excel de recogidas",
-        "heroText": "El mismo que ya usa tu equipo: hoteles en la primera columna y tours arriba, con la hora de recogida en cada celda. Lo leemos, agrupamos los hoteles en zonas y revisas antes de guardar.",
-        "heroManual": "o arma la tabla a mano",
+        "heroTitle": "Todavía no hay horarios de recogida",
+        "heroText": "Sin esta tabla, el bot no puede decirle al cliente a qué hora lo pasan a buscar a su hotel.",
+        "heroManual": "Armar la tabla a mano",
         "emptyReadOnly": "Todavía no hay recogidas cargadas.",
         "uploadCta": "Subir Excel (.xlsx)",
         "importExcel": "Importar Excel",
@@ -556,9 +556,38 @@
         "allFilled": "todo cargado",
         "noTourSelected": "Elige qué tours llevan recogida en hotel",
         "tourSettings": "Salidas y operador",
-        "cellHint": "Click en una hora para cambiarla."
+        "cellHint": "Click en una hora para cambiarla.",
+        "steps": {
+          "1": {
+            "title": "Sube tu Excel",
+            "text": "El mismo que ya usa tu equipo: hoteles en la primera columna y tours arriba, con la hora de recogida en cada celda."
+          },
+          "2": {
+            "title": "Lo agrupamos por zonas",
+            "text": "Leemos el archivo y agrupamos los hoteles cercanos en zonas."
+          },
+          "3": {
+            "title": "Revisas antes de guardar",
+            "text": "Confirmas las horas. Desde ahí el bot le dice a cada cliente a qué hora lo recogen."
+          }
+        }
       },
-      "lastEdit": "Última modificación: {by} · {when}"
+      "lastEdit": "Última modificación: {by} · {when}",
+      "addPrice": "Agregar precio",
+      "addPrices": "Agregar precios",
+      "searchLabel": "Buscar tour",
+      "typeFilter": "Tipo de tour",
+      "open": "Abrir",
+      "openTour": "Abrir {name}",
+      "noPriceTitle": "{count, plural, one {1 tour sin precio} other {# tours sin precio}}",
+      "noPriceText": "El bot no puede cotizar {names}{count, plural, one {} =2 {} =3 {} other { y otros}}, y pasa esas consultas a tu equipo.",
+      "newBadge": "Nuevo",
+      "detailTitle": "Detalle de {name}",
+      "autosaves": "Los cambios se guardan solos",
+      "faqSearch": "Buscar pregunta",
+      "edit": "Editar",
+      "view": "Ver",
+      "done": "Listo"
     },
     "topbar": {
       "search": "Buscar…",

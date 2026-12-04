@@ -132,3 +132,6 @@
 .tf-board-col > .tf-col { width: auto; }
 .tf-toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .tf-toolbar .tf-input--search { max-width: 360px; flex: 1 1 240px; }
+.tf-title-edit { all: unset; box-sizing: border-box; width: 100%; resize: none; field-sizing: content; color: var(--text); border-radius: var(--radius-sm); }
+.tf-title-edit:hover:not([readonly]) { background: var(--surface-3); }
+.tf-title-edit:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
