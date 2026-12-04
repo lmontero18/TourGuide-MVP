@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import ConversationListSkeleton from "./ConversationListSkeleton";
@@ -38,9 +39,10 @@ function tabFilters(me: string | undefined, splitBusiness: boolean): Record<Tab,
   const isBusiness = (c: ConversationListItem) => splitBusiness && c.contactKind === "business";
   return {
     toAnswer: (c) => isWaiting(c) && !isBusiness(c),
-    mine: (c) => c.status !== "resolved" && !!me && c.assignee?.id === me,
+    mine: (c) => c.status !== "resolved" && !!me && c.assignee?.id === me && !isBusiness(c),
     business: isBusiness,
-    all: () => true,
+    // Con negocios aparte (menu "Conversaciones de negocios"), Todas es solo clientes.
+    all: (c) => !isBusiness(c),
   };
 }
 
@@ -87,7 +89,7 @@ function stamp(iso: string | null, locale: string, yesterday: string, now: numbe
 export default function InboxList({ activeId }: { activeId?: string }) {
   const { user, orgId, loading: authLoading, featureFlags } = useAuth();
   const splitBusiness = hasFeature(featureFlags, "businessContacts");
-  const tabs = splitBusiness ? BUSINESS_TABS : BASE_TABS;
+  const tabs = BASE_TABS;
   const inTab = useMemo(() => tabFilters(user?.id, splitBusiness), [user?.id, splitBusiness]);
   const { conversations, loading } = useConversationsContext();
   const { leads } = useLeads(orgId);
@@ -95,7 +97,12 @@ export default function InboxList({ activeId }: { activeId?: string }) {
   const tStage = useTranslations("dashboard.leads.stages");
   const tChat = useTranslations("dashboard.chat");
   const locale = useLocale();
-  const [tab, setTab] = useState<Tab>("toAnswer");
+  const [clientTab, setTab] = useState<Tab>("toAnswer");
+  // /conversations/business: la bandeja de negocios (entrada propia en el menu).
+  const pathname = usePathname();
+  const businessView = splitBusiness && pathname.startsWith("/conversations/business");
+  const tab: Tab = businessView ? "business" : clientTab;
+  const base = businessView ? "/conversations/business" : "/conversations";
   const [search, setSearch] = useState("");
   // "Ahora" se mueve cada minuto para que los "Esperando X" avancen solos.
   const [now, setNow] = useState(() => Date.now());
@@ -152,11 +159,14 @@ export default function InboxList({ activeId }: { activeId?: string }) {
     <section aria-label={t("title")} style={{ height: "100%", display: "flex", flexDirection: "column", minHeight: 0, background: "var(--surface-1)" }}>
       <div style={{ padding: "24px 16px 12px", display: "flex", flexDirection: "column", gap: 12 }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-          <h1 className="page-title" style={{ margin: 0 }}>{t("title")}</h1>
+          <h1 className="page-title" style={{ margin: 0 }}>{businessView ? t("businessTitle") : t("title")}</h1>
           <span className="caption" style={{ color: "var(--text-3)", whiteSpace: "nowrap" }}>
-            {counts.toAnswer > 0 ? t("toAnswerCount", { count: counts.toAnswer }) : t("nobodyWaiting")}
+            {businessView
+              ? businessWaiting > 0 ? t("toAnswerCount", { count: businessWaiting }) : t("nobodyWaiting")
+              : counts.toAnswer > 0 ? t("toAnswerCount", { count: counts.toAnswer }) : t("nobodyWaiting")}
           </span>
         </div>
+        {!businessView && (
         <div role="group" aria-label={t("filterLabel")} style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
           {tabs.map((k) => {
             const selected = tab === k;
@@ -179,6 +189,7 @@ export default function InboxList({ activeId }: { activeId?: string }) {
             );
           })}
         </div>
+        )}
         <SearchInput
           label={t("searchLabel")}
           value={search}
@@ -211,7 +222,7 @@ export default function InboxList({ activeId }: { activeId?: string }) {
             return (
               <Link
                 key={c.id}
-                href={`/conversations/${c.id}`}
+                href={`${base}/${c.id}`}
                 prefetch={false}
                 aria-current={active ? "true" : undefined}
                 className="tf-inbox-item"
