@@ -310,3 +310,9 @@ button.tf-chip.tf-chip--negocio { color: var(--negocio-text); background: var(--
 @media (max-width: 520px) {
   .tf-menu.tf-menu--sheet { position: fixed; left: 12px !important; right: 12px; top: auto !important; bottom: calc(56px + env(safe-area-inset-bottom) + 8px); min-width: 0 !important; max-height: 60dvh; overflow-y: auto; z-index: 50; }
 }
+
+/* Avisos dentro de la ficha (angosta): el boton va debajo del texto, no al
+   lado (al lado aplastaba el texto a una palabra por linea). */
+.tf-panel .tf-alert { flex-wrap: wrap; }
+.tf-panel .tf-alert-body { flex: 1 1 0; }
+.tf-panel .tf-alert-actions { flex-basis: 100%; align-self: flex-start; padding-left: calc(16px + var(--space-3)); }

@@ -515,7 +515,7 @@ function PanelBody({ lead, update, refresh, stale, focusAmount }: Pick<Conversat
               date: new Date(lead.closed_at ?? lead.updated_at).toLocaleDateString(locale, { day: "numeric", month: "short" }),
             })}
             actions={
-              <Button variant="ghost" size="sm" onClick={refreshNow} disabled={refreshing}>
+              <Button variant="secondary" size="sm" onClick={refreshNow} disabled={refreshing}>
                 {refreshing ? t("refreshing") : t("refreshClosed")}
               </Button>
             }
