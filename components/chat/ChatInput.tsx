@@ -155,7 +155,7 @@ export default function ChatInput({ onSend, onSendFiles, disabled, placeholder }
         </div>
       )}
 
-      <div className="tf-input" style={{ height: "auto", alignItems: "flex-end", padding: 6, gap: 6 }}>
+      <div className="tf-input tf-composer">
         {onSendFiles && (
           <>
             <input
@@ -197,9 +197,9 @@ export default function ChatInput({ onSend, onSendFiles, disabled, placeholder }
           }}
           placeholder={files.length ? t("captionPlaceholder") : placeholder || t("typePlaceholder")}
           disabled={disabled}
-          rows={2}
+          rows={1}
           aria-label={t("messageLabel")}
-          style={{ flex: 1, resize: "none", overflowY: "auto", padding: "6px 4px", alignSelf: "center" }}
+          className="tf-composer-text"
         />
         <Button
           variant="primary"
