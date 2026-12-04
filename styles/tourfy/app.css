@@ -118,7 +118,6 @@
 .tf-link-missing:focus-visible, .tf-inline-edit:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-sm); }
 .tf-inline-edit { all: unset; box-sizing: border-box; display: block; width: 100%; cursor: text; white-space: pre-line; overflow-wrap: anywhere; border-radius: var(--radius-sm); }
 .tf-inline-edit:hover { background: var(--surface-3); }
-.tf-inline-edit.is-clamped { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .tf-panel-num, .tf-panel-select { height: 32px; padding: 0 8px; border: 1px solid var(--border-control); border-radius: var(--radius-md); background: var(--surface-1); color: var(--text); font: 500 13px/20px var(--font-sans); font-variant-numeric: tabular-nums; }
 .tf-panel-num { width: 96px; text-align: right; }
 .tf-panel-num:focus-visible, .tf-panel-select:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
