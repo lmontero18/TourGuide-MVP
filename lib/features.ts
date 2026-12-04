@@ -47,6 +47,9 @@ export const FEATURES = {
   // Configuracion > Horario: "El bot contesta solo fuera de horario". En
   // horario el chat queda esperando al equipo (pedido de Efrain's Nature Tours).
   afterHoursOnly: 'beta',
+  // Configuracion > Bot: saludo inicial que escribe la agencia y bienvenida a
+  // clientes que vuelven despues de 30+ dias (lib/bot/greeting.ts).
+  botGreeting: 'beta',
   // "¿Sigue disponible?" con el tour en la lista: el bot da precio y pide fecha
   // y personas en vez de pasar al equipo (BOT_HANDOFF_AVAILABILITY en lib/bot/limits.ts).
   availabilityReply: 'beta',

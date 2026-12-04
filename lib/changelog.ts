@@ -17,6 +17,21 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: 'bot-greeting',
+    date: '2026-12-04T22:00:00Z',
+    href: '/settings/bot',
+    adminOnly: true,
+    feature: 'botGreeting',
+    es: {
+      title: 'Tu saludo, con tus palabras',
+      body: 'En Configuración → Bot escribe cómo saluda el bot la primera vez que alguien te escribe. Y si un cliente vuelve después de un mes, el bot le da la bienvenida de vuelta.',
+    },
+    en: {
+      title: 'Your greeting, in your words',
+      body: 'In Settings → Bot, write how the bot greets someone the first time they message you. And when a customer comes back after a month, the bot welcomes them back.',
+    },
+  },
+  {
     id: 'after-hours-only',
     date: '2026-12-04T21:00:00Z',
     href: '/settings',

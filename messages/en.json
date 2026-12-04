@@ -1086,8 +1086,24 @@
         "open": "Open billing portal",
         "hint": "Sign in with the email you used to pay; you'll get a code to confirm."
       },
+      "greeting": {
+        "title": "Bot greeting",
+        "sub": "How the bot greets first-time contacts and customers who come back.",
+        "greeting": "First greeting",
+        "greetingHint": "The bot opens with this message the first time someone writes, then answers their question. If the customer writes in another language, it translates it",
+        "greetingPlaceholder": "Hi! Welcome to Ecoterra 🌿 I'm part of the team and happy to help you plan your trip.",
+        "welcomeBack": "Welcome back returning customers",
+        "welcomeBackHint": "If someone writes again after {days} days or more, the bot greets them: “So good to have you back, Ana! How have you been?”. It only uses the name if it looks like a real name.",
+        "save": "Save",
+        "saving": "Saving…",
+        "discard": "Discard",
+        "saved": "Greeting saved",
+        "errorSave": "We couldn't save the greeting.",
+        "errorLoad": "We couldn't load the bot settings."
+      },
       "tabs": {
         "general": "General",
+        "bot": "Bot",
         "whatsapp": "WhatsApp",
         "emails": "Emails",
         "notifications": "Team alerts",

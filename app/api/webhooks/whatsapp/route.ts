@@ -22,6 +22,7 @@ import {
 import { checkRateLimit } from '@/lib/ratelimit'
 import { createLogger, type Logger } from '@/lib/logger'
 import { DEFAULT_TIMEZONE, handoffTimeNote, isOpenNow } from '@/lib/bot/businessHours'
+import { greetingMoment, greetingNote, type ChatMessage } from '@/lib/bot/greeting'
 import type { BotConfig } from '@/types'
 import { hasFeature, hasProFeature, orgHasFeature, type OrgFeatureFlags } from '@/lib/features'
 import { isPlaceholder, reactionContent } from '@/lib/whatsapp/placeholders'
@@ -749,7 +750,7 @@ async function processWebhook(body: WebhookPayload) {
         }
 
         if (conversation.bot_active && content && !placeholder && !brake && !teamHours) {
-          const [{ data: org }, { data: lead }] = await Promise.all([
+          const [{ data: org }, { data: lead }, { data: recent }] = await Promise.all([
             supabase
               .from('organizations')
               .select('prompt, bot_config, is_beta, features, plan')
@@ -765,8 +766,25 @@ async function processWebhook(body: WebhookPayload) {
               .order('created_at', { ascending: false })
               .limit(1)
               .maybeSingle(),
+            // Saludo inicial / bienvenida de vuelta (flag botGreeting): la
+            // charla de ahora y lo que hubo antes. Ver lib/bot/greeting.ts.
+            supabase
+              .from('messages')
+              .select('role, created_at')
+              .eq('conversation_id', conversation.id)
+              .order('created_at', { ascending: false })
+              .limit(30),
           ])
           const leadNote = leadContext(lead as LeadCard | null)
+          const greetCfg = org?.bot_config as BotConfig | null
+          const greetNote = hasFeature(org as OrgFeatureFlags | null, 'botGreeting')
+            ? greetingNote({
+                moment: greetingMoment((recent ?? []) as ChatMessage[]),
+                greeting: greetCfg?.greeting,
+                welcomeBack: greetCfg?.welcome_back === true,
+                contactName: existing?.name ?? profileName ?? null,
+              })
+            : ''
 
           const { getMessagingToken } = await import('@/lib/whatsapp/token')
           const tok = getMessagingToken()
@@ -835,6 +853,7 @@ async function processWebhook(body: WebhookPayload) {
               ? `${hasProFeature(org as OrgFeatureFlags | null, 'pickups') ? BOT_PICKUPS : BOT_PICKUPS_STARTER}\n\n`
               : '') +
             (leadNote ? `${leadNote}\n\n` : '') +
+            (greetNote ? `${greetNote}\n\n` : '') +
             // Al final a proposito: el modelo copiaba el formato de ficha de los datos.
             `${BOT_STYLE}\n\n` +
             `Fecha y hora actual (zona horaria de la agencia): ${nowFormatted}.\n` +
