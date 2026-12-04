@@ -1642,7 +1642,7 @@
       "overADay": "{count, plural, one {# hace más de un día} other {# hace más de un día}}",
       "tabs": {
         "toAnswer": "Por responder",
-        "mine": "Míos",
+        "mine": "Asignadas a mí",
         "all": "Todas",
         "business": "Negocios"
       },

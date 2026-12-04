@@ -173,7 +173,7 @@ export default function InboxList({ activeId }: { activeId?: string }) {
                   track("inbox_filter", { filter: k });
                 }}
               >
-                <span className="label" style={{ color: selected ? "var(--text)" : "var(--text-2)", whiteSpace: "nowrap" }}>{t(`tabs.${k}`)}</span>
+                <span className="label" style={{ color: selected ? "var(--text)" : "var(--text-2)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", minWidth: 0 }}>{t(`tabs.${k}`)}</span>
                 {(k !== "business" || businessWaiting > 0) && <Badge attention={attention}>{count}</Badge>}
               </button>
             );

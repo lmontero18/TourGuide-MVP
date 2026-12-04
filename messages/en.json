@@ -1642,7 +1642,7 @@
       "overADay": "{count} over a day",
       "tabs": {
         "toAnswer": "To answer",
-        "mine": "Mine",
+        "mine": "Assigned to me",
         "all": "All",
         "business": "Business"
       },
