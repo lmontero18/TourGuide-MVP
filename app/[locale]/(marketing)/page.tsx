@@ -41,13 +41,8 @@ export async function generateMetadata(): Promise<Metadata> {
     path: "/",
     lang: locale,
   });
-  return {
-    ...meta,
-    openGraph: {
-      ...meta.openGraph,
-      images: [{ url: "/landing/hero-noche.jpg", width: 2752, height: 1536, alt: c.hero.title }],
-    },
-  };
+  // La imagen al compartir (public/og) la pone pageMetadata para todas las paginas.
+  return meta;
 }
 
 // Datos para buscadores y herramientas que leen la web: quien es Tourfy, de

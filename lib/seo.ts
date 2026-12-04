@@ -63,6 +63,18 @@ interface PageMetadataInput {
   modifiedTime?: string;
 }
 
+// Imagen al compartir el link (WhatsApp, redes, Slack): 1200x630, una por idioma.
+// La misma para todas las paginas publicas.
+export function ogImage(lang: string) {
+  const en = lang === "en";
+  return {
+    url: en ? "/og/tourfy-en.jpg" : "/og/tourfy-es.jpg",
+    width: 1200,
+    height: 630,
+    alt: en ? "Tourfy: turn every WhatsApp into a booking." : "Tourfy: convierte cada WhatsApp en una reserva.",
+  };
+}
+
 // Canonical absoluto (en el idioma de la pagina) + hreflang + Open Graph. Next no mezcla `openGraph` entre
 // layout y pagina (el de la pagina reemplaza al del padre), por eso cada
 // pagina publica arma el suyo completo con esto.
@@ -90,7 +102,9 @@ export function pageMetadata({
       type,
       ...(publishedTime ? { publishedTime } : {}),
       ...(modifiedTime ? { modifiedTime } : {}),
+      images: [ogImage(lang)],
     },
+    twitter: { card: "summary_large_image", title, description, images: [ogImage(lang).url] },
   };
 }
 
