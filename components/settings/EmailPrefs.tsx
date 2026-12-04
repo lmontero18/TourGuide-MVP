@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { Switch } from "@/components/ui/tourfy";
 import { toast } from "sonner";
 import { useEmailPrefs } from "@/hooks/useEmailPrefs";
 import { useAuth } from "@/hooks/useAuth";
@@ -17,28 +18,29 @@ export default function EmailPrefs() {
   const pro = hasProFeature(featureFlags, "emailSummaries");
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-5">
-      <h2 className="text-sm font-bold text-navy-900">{t("title")}</h2>
-      <p className="mt-0.5 mb-4 text-xs text-slate-400">{t("sub")}</p>
+    <section className="tf-card tf-section">
+      <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+        <h2 className="section-title" style={{ margin: 0 }}>{t("title")}</h2>
+        <p className="body" style={{ margin: 0, color: "var(--text-2)" }}>{t("sub")}</p>
+      </div>
       {!pro ? <ProLockFor feature="emailSummaries" variant="inline" /> : (
-      <label className="flex items-start justify-between gap-4">
-        <span>
-          <span className="block text-sm font-medium text-navy-900">{t("dailySummary")}</span>
-          <span className="block text-xs text-slate-500">{t("dailySummaryHint")}</span>
+      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 16, paddingTop: 12, borderTop: "1px solid var(--border)" }}>
+        <span style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+          <span className="label">{t("dailySummary")}</span>
+          <span className="body" style={{ color: "var(--text-2)" }}>{t("dailySummaryHint")}</span>
         </span>
-        <input
-          type="checkbox"
+        <Switch
           checked={dailySummary ?? true}
           disabled={dailySummary === null}
-          onChange={async (e) => {
-            const ok = await setDailySummary(e.target.checked);
+          label={t("dailySummary")}
+          onChange={async (next) => {
+            const ok = await setDailySummary(next);
             if (!ok) toast.error(t("error"));
           }}
-          className="mt-1 h-5 w-5 shrink-0 accent-navy-900"
         />
-      </label>
+      </div>
       )}
-      <p className="mt-4 border-t border-slate-100 pt-3 text-xs text-slate-500">{t("always")}</p>
+      <p className="caption" style={{ margin: 0, paddingTop: 12, borderTop: "1px solid var(--border)", color: "var(--text-3)" }}>{t("always")}</p>
     </section>
   );
 }

@@ -1084,7 +1084,12 @@
         "emails": "Emails",
         "notifications": "Team alerts",
         "billing": "Billing"
-      }
+      },
+      "subtitle": "Your agency details, business hours and connections.",
+      "sectionsLabel": "Settings sections",
+      "unsaved": "You have unsaved changes in {section}.",
+      "bothSections": "Organization and Business hours",
+      "discard": "Discard"
     },
     "agents": {
       "title": "Agents",

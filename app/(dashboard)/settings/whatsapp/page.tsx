@@ -80,26 +80,26 @@ export default function WhatsAppSettingsPage() {
   return (
     <SettingsShell>
         {loading ? <WhatsAppSettingsSkeleton /> : (
-        <div className="space-y-6">
+        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           {account ? (
-            <section className="rounded-2xl border border-slate-200 bg-white p-5">
-              <h2 className="text-sm font-bold text-navy-900 mb-4">{t("connectedNumber")}</h2>
-              <div className="flex items-center justify-between rounded-xl bg-green-50 border border-green-200 p-4">
+            <section className="tf-card tf-section">
+              <h2 className="section-title" style={{ margin: 0 }}>{t("connectedNumber")}</h2>
+              <div className="tf-alert tf-alert--success" style={{ alignItems: "center", justifyContent: "space-between" }}>
                 <div className="flex items-center gap-3">
-                  <div className="h-10 w-10 rounded-full bg-green-500/10 flex items-center justify-center">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" className="text-green-500">
+                  <div style={{ width: 40, height: 40, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--success)" }}>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" >
                       <path d="M20 6L9 17l-5-5" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
                   </div>
                   <div>
-                    <p className="text-sm font-semibold text-green-900">{t("connected")}</p>
-                    <p className="text-xs text-green-700/70">{account.phone_number || "—"}</p>
+                    <p className="tf-alert-title" style={{ margin: 0 }}>{t("connected")}</p>
+                    <p className="tf-alert-text mono" style={{ margin: 0 }}>{account.phone_number || "—"}</p>
                   </div>
                 </div>
                 <button
                   onClick={handleDisconnect}
                   disabled={disconnecting}
-                  className="text-xs font-medium text-green-600 hover:text-green-700 underline underline-offset-2 transition-colors disabled:opacity-50"
+                  className="tf-btn tf-btn--ghost tf-btn--sm"
                 >
                   {disconnecting ? t("disconnecting") : t("disconnect")}
                 </button>
@@ -114,9 +114,9 @@ export default function WhatsAppSettingsPage() {
           {!loading && !account && (
             <>
             {/* Acción primaria: conectar con un clic vía Embedded Signup */}
-            <section className="rounded-2xl border border-slate-200 bg-white p-5">
-              <h2 className="text-sm font-bold text-navy-900 mb-1">{t("connectTitle")}</h2>
-              <p className="text-xs text-slate-400 mb-4">
+            <section className="tf-card tf-section">
+              <h2 className="section-title" style={{ margin: 0 }}>{t("connectTitle")}</h2>
+              <p className="body" style={{ margin: 0, color: "var(--text-2)" }}>
                 {t("connectSub")}
               </p>
               <ConnectWhatsAppButton
@@ -126,84 +126,84 @@ export default function WhatsAppSettingsPage() {
             </section>
 
             {/* Fallback avanzado: conexión manual con credenciales de Meta */}
-            <section className="rounded-2xl border border-slate-200 bg-white p-5">
+            <section className="tf-card tf-section">
               <button
                 type="button"
                 onClick={() => setShowManual((s) => !s)}
                 className="flex w-full items-center justify-between text-left"
               >
-                <span className="text-sm font-bold text-navy-900">{t("manualTitle")}</span>
+                <span className="section-title">{t("manualTitle")}</span>
                 <svg
                   width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                   strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
-                  className={`text-slate-400 transition-transform ${showManual ? "rotate-180" : ""}`}
+                  style={{ color: "var(--text-3)", transition: "transform .15s", transform: showManual ? "rotate(180deg)" : undefined }}
                 >
                   <path d="M6 9l6 6 6-6" />
                 </svg>
               </button>
 
               {showManual && (
-              <div className="mt-4">
-              <p className="text-xs text-slate-400 mb-4">
+              <div style={{ marginTop: 12 }}>
+              <p className="body" style={{ margin: 0, color: "var(--text-2)" }}>
                 {t("manualSub")}
               </p>
 
-              <div className="space-y-4">
+              <div style={{ display: "flex", flexDirection: "column", gap: 16, marginTop: 12 }}>
                 <div>
-                  <label className="block text-xs font-medium text-navy-900 mb-1.5">{t("wabaId")}</label>
+                  <label className="tf-field-label tf-control-label">{t("wabaId")}</label>
                   <input
                     type="text"
                     value={wabaId}
                     onChange={(e) => setWabaId(e.target.value)}
                     placeholder="1234567890123456"
-                    className="w-full h-10 rounded-xl border border-slate-200 bg-white px-4 text-sm text-navy-900 placeholder:text-slate-400 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all font-mono"
+                    className="tf-control mono"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-navy-900 mb-1.5">{t("phoneNumberId")}</label>
+                  <label className="tf-field-label tf-control-label">{t("phoneNumberId")}</label>
                   <input
                     type="text"
                     value={phoneNumberId}
                     onChange={(e) => setPhoneNumberId(e.target.value)}
                     placeholder="9876543210987654"
-                    className="w-full h-10 rounded-xl border border-slate-200 bg-white px-4 text-sm text-navy-900 placeholder:text-slate-400 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all font-mono"
+                    className="tf-control mono"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-navy-900 mb-1.5">{t("accessToken")}</label>
+                  <label className="tf-field-label tf-control-label">{t("accessToken")}</label>
                   <textarea
                     value={accessToken}
                     onChange={(e) => setAccessToken(e.target.value)}
                     placeholder="EAAJZC..."
                     rows={3}
-                    className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs text-navy-900 placeholder:text-slate-400 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all font-mono resize-none"
+                    className="tf-control mono" style={{ resize: "none" }}
                   />
-                  <p className="mt-1 text-[11px] text-slate-400">
+                  <p className="tf-field-help" style={{ margin: "4px 0 0" }}>
                     {t("accessTokenHint")}
                   </p>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-navy-900 mb-1.5">
-                    {t("displayPhone")} <span className="text-slate-400 font-normal">({t("optional")})</span>
+                  <label className="tf-field-label tf-control-label">
+                    {t("displayPhone")} <span style={{ color: "var(--text-3)", fontWeight: 400 }}>({t("optional")})</span>
                   </label>
                   <input
                     type="text"
                     value={phoneNumber}
                     onChange={(e) => setPhoneNumber(e.target.value)}
                     placeholder="+1 555 123 4567"
-                    className="w-full h-10 rounded-xl border border-slate-200 bg-white px-4 text-sm text-navy-900 placeholder:text-slate-400 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all"
+                    className="tf-control"
                   />
                 </div>
               </div>
 
-              <div className="mt-5 flex justify-end">
+              <div style={{ marginTop: 20, display: "flex", justifyContent: "flex-end" }}>
                 <button
                   onClick={handleConnect}
                   disabled={submitting}
-                  className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-navy-900 px-5 text-sm font-bold text-white shadow-lg shadow-navy-900/20 transition-all hover:bg-navy-800 hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0"
+                  className="tf-btn tf-btn--primary"
                 >
                   {submitting ? t("connecting") : t("connectTitle")}
                 </button>

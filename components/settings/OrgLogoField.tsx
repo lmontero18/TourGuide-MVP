@@ -54,13 +54,13 @@ export default function OrgLogoField({ orgName }: { orgName: string }) {
 
   return (
     <div>
-      <label className="block text-xs font-medium text-navy-900 mb-1.5">{t("logo")}</label>
-      <div className="flex items-center gap-4">
+      <span className="tf-field-label">{t("logo")}</span>
+      <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 6 }}>
         {logoUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- logo subido por la agencia, URL publica de Supabase
-          <img src={logoUrl} alt="" className="h-14 w-14 shrink-0 rounded-xl bg-white object-contain ring-1 ring-slate-200" />
+          <img src={logoUrl} alt="" style={{ width: 48, height: 48, flex: "none", borderRadius: "var(--radius-lg)", objectFit: "contain", background: "var(--surface-2)", border: "1px solid var(--border)" }} />
         ) : (
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-navy-900 text-base font-bold text-white">
+          <div className="tf-brand-logo" style={{ width: 48, height: 48, borderRadius: "var(--radius-lg)", fontSize: 14 }}>
             {orgInitials(orgName)}
           </div>
         )}
@@ -70,7 +70,7 @@ export default function OrgLogoField({ orgName }: { orgName: string }) {
               type="button"
               onClick={() => input.current?.click()}
               disabled={busy}
-              className="inline-flex h-9 items-center rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-navy-900 transition-colors hover:bg-slate-50 disabled:opacity-50"
+              className="tf-btn tf-btn--secondary tf-btn--sm"
             >
               {logoUrl ? t("logoChange") : t("logoUpload")}
             </button>
@@ -79,13 +79,13 @@ export default function OrgLogoField({ orgName }: { orgName: string }) {
                 type="button"
                 onClick={remove}
                 disabled={busy}
-                className="inline-flex h-9 items-center rounded-xl px-3 text-xs font-semibold text-slate-500 transition-colors hover:text-red-600 disabled:opacity-50"
+                className="tf-btn tf-btn--ghost tf-btn--sm"
               >
                 {t("logoRemove")}
               </button>
             )}
           </div>
-          <p className="mt-1.5 text-xs text-slate-400">{t("logoHint")}</p>
+          <p className="tf-field-help" style={{ margin: "6px 0 0" }}>{t("logoHint")}</p>
         </div>
         <input
           ref={input}

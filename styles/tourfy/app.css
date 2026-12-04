@@ -72,8 +72,8 @@
 .tf-tab[aria-current="page"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--accent); border-radius: 2px; }
 
 /* Celular (hasta 820 px): sin menu lateral, barra de abajo */
-.tf-mobile-only { display: none; }
-@media (max-width: 820px) { .tf-mobile-only { display: flex; } }
+.tf-mobile-only.tf-mobile-only { display: none; }
+@media (max-width: 820px) { .tf-mobile-only.tf-mobile-only { display: flex; } }
 .tf-mobile-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; height: calc(56px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); background: var(--surface-1); border-top: 1px solid var(--border); }
 .tf-mobile-tab { all: unset; flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font: 500 11px/14px var(--font-sans); color: var(--text-3); cursor: pointer; }
 .tf-mobile-tab[aria-current="page"] { color: var(--text); }
@@ -150,3 +150,13 @@
 /* Contenido + columna lateral de 300 px (Agentes) */
 .tf-side-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; }
 @media (max-width: 1100px) { .tf-side-layout { grid-template-columns: minmax(0, 1fr); } }
+
+/* Configuracion: menu lateral de 200 px + contenido de hasta 680 px */
+.tf-settings { display: grid; grid-template-columns: 200px minmax(0, 680px); gap: 32px; align-items: start; }
+@media (max-width: 820px) { .tf-settings { grid-template-columns: minmax(0, 1fr); } }
+.tf-savebar { position: sticky; bottom: 0; display: flex; justify-content: flex-end; align-items: center; gap: 8px; padding: 12px 32px; border-top: 1px solid var(--border); background: var(--surface-1); }
+@media (max-width: 820px) { .tf-savebar { padding: 12px 16px; } }
+.tf-section { padding: 20px; display: flex; flex-direction: column; gap: 16px; border-radius: var(--radius-xl); }
+.tf-hours-row { display: grid; grid-template-columns: 160px 1fr 1fr; gap: 12px; align-items: end; padding: 12px 0; border-top: 1px solid var(--border); }
+@media (max-width: 820px) { .tf-hours-row { grid-template-columns: 1fr 1fr; } .tf-hours-row > .label { grid-column: 1 / -1; padding-bottom: 0 !important; } }
+.tf-self-start { align-self: flex-start; }

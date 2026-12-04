@@ -1084,7 +1084,12 @@
         "emails": "Correos",
         "notifications": "Avisos del equipo",
         "billing": "Facturación"
-      }
+      },
+      "subtitle": "Los datos de tu agencia, el horario de atención y las conexiones.",
+      "sectionsLabel": "Secciones de configuración",
+      "unsaved": "Tienes cambios sin guardar en {section}.",
+      "bothSections": "Organización y Horario de atención",
+      "discard": "Descartar"
     },
     "agents": {
       "title": "Agentes",

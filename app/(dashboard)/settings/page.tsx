@@ -8,7 +8,9 @@ import { useTranslations } from "next-intl";
 import { TIMEZONES, utcOffsetLabel } from "@/lib/timezones";
 import { toast } from "sonner";
 import SettingsSkeleton from "@/components/settings/SettingsSkeleton";
-import SettingsShell from "@/components/settings/SettingsShell";
+import SettingsShell, { SaveBar } from "@/components/settings/SettingsShell";
+import { Check, Clock } from "lucide-react";
+import { Alert, Button, Field, SelectField } from "@/components/ui/tourfy";
 import OrgLogoField from "@/components/settings/OrgLogoField";
 import ProGate from "@/components/plans/ProGate";
 import { useAuth } from "@/hooks/useAuth";
@@ -24,15 +26,13 @@ export default function SettingsPage() {
   const { data: org, isError } = useOrganization();
 
   return (
-    <SettingsShell>
+    <>
       {org ? (
         <SettingsForm initialOrg={org} />
-      ) : isError ? (
-        <p className="text-sm text-red-600">{t("errors.load")}</p>
       ) : (
-        <SettingsSkeleton />
+        <SettingsShell>{isError ? <Alert tone="error" title={t("errors.load")} /> : <SettingsSkeleton />}</SettingsShell>
       )}
-    </SettingsShell>
+    </>
   );
 }
 
@@ -60,7 +60,7 @@ function SettingsForm({ initialOrg }: { initialOrg: Organization }) {
   const handleSave = async () => {
     if (!orgName.trim()) {
       toast.error(t("errors.nameRequired"));
-      return;
+      return false;
     }
     setSaving(true);
     try {
@@ -99,134 +99,83 @@ function SettingsForm({ initialOrg }: { initialOrg: Organization }) {
       );
       setOrgBranding({ name: orgName.trim() });
       toast.success(t("saved"));
+      return true;
     } catch (err) {
       toast.error(err instanceof Error ? err.message : t("errors.save"));
+      return false;
     } finally {
       setSaving(false);
     }
   };
 
+  const savedHours = JSON.stringify(initialHours);
+  const hours = { weekdays: { start: weekdaysStart, end: weekdaysEnd }, weekend: weekendClosed ? null : { start: weekendStart, end: weekendEnd } };
+  const [baseline, setBaseline] = useState({ name: initialOrg.name, timezone: initialOrg.bot_config?.timezone ?? "America/Lima", hours: savedHours });
+  const dirtyOrg = orgName !== baseline.name || timezone !== baseline.timezone;
+  const dirtyHours = JSON.stringify(hours) !== baseline.hours;
+  const dirty = dirtyOrg || dirtyHours;
+  const discard = () => {
+    const h = JSON.parse(baseline.hours) as typeof initialHours;
+    setOrgName(baseline.name);
+    setTimezone(baseline.timezone);
+    setWeekdaysStart(h.weekdays.start);
+    setWeekdaysEnd(h.weekdays.end);
+    setWeekendClosed(h.weekend === null);
+    setWeekendStart(h.weekend?.start ?? DEFAULT_RANGE.start);
+    setWeekendEnd(h.weekend?.end ?? DEFAULT_RANGE.end);
+  };
+  const save = async () => {
+    const ok = await handleSave();
+    if (ok) setBaseline({ name: orgName.trim(), timezone, hours: JSON.stringify(hours) });
+  };
+
+  const HoursRow = ({ label, start, end, onStart, onEnd }: { label: string; start: string; end: string; onStart: (v: string) => void; onEnd: (v: string) => void }) => (
+    <div className="tf-hours-row">
+      <span className="label" style={{ paddingBottom: 10 }}>{label}</span>
+      <Field label={t("hours.opens")} icon={Clock} type="time" value={start} onChange={(e) => onStart(e.target.value)} aria-label={`${t("hours.opens")} ${label}`} />
+      <Field label={t("hours.closes")} icon={Clock} type="time" value={end} onChange={(e) => onEnd(e.target.value)} aria-label={`${t("hours.closes")} ${label}`} />
+    </div>
+  );
+
   return (
-          <div className="space-y-6">
-            {/* Organization */}
-            <section className="rounded-2xl border border-slate-200 bg-white p-5">
-              <h2 className="text-sm font-bold text-navy-900 mb-4">{t("org.title")}</h2>
-              <div className="space-y-4">
-                <div>
-                  <label className="block text-xs font-medium text-navy-900 mb-1.5">{t("org.name")}</label>
-                  <input
-                    type="text"
-                    value={orgName}
-                    onChange={(e) => setOrgName(e.target.value)}
-                    className="w-full h-10 rounded-xl border border-slate-200 bg-white px-4 text-sm text-navy-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all"
-                  />
-                </div>
+    <SettingsShell
+      footer={
+        dirty && (
+          <SaveBar note={t("unsaved", { section: dirtyHours && !dirtyOrg ? t("hours.title") : dirtyOrg && !dirtyHours ? t("org.title") : t("bothSections") })}>
+            <Button variant="ghost" onClick={discard} disabled={saving}>{t("discard")}</Button>
+            <Button variant="primary" icon={Check} onClick={save} disabled={saving}>{saving ? t("saving") : t("save")}</Button>
+          </SaveBar>
+        )
+      }
+    >
+      <section className="tf-card tf-section">
+        <h2 className="section-title" style={{ margin: 0 }}>{t("org.title")}</h2>
+        <Field label={t("org.name")} value={orgName} onChange={(e) => setOrgName(e.target.value)} />
+        {hasFeature(featureFlags, "orgBranding") && (
+          <ProGate feature="branding" variant="inline">
+            <OrgLogoField orgName={orgName} />
+          </ProGate>
+        )}
+        <SelectField label={t("org.timezone")} value={timezone} onChange={(e) => setTimezone(e.target.value)}>
+          {/* Si la org tiene una zona fuera de la lista, se muestra igual */}
+          {(TIMEZONES.some((tz) => tz.id === timezone) ? TIMEZONES : [{ id: timezone, label: timezone }, ...TIMEZONES]).map((tz) => (
+            <option key={tz.id} value={tz.id}>
+              {tzLabel(tz)} ({utcOffsetLabel(tz.id)})
+            </option>
+          ))}
+        </SelectField>
+      </section>
 
-                {hasFeature(featureFlags, "orgBranding") && (
-                  <ProGate feature="branding" variant="inline">
-                    <OrgLogoField orgName={orgName} />
-                  </ProGate>
-                )}
-
-                <div>
-                  <div>
-                    <label className="block text-xs font-medium text-navy-900 mb-1.5">{t("org.timezone")}</label>
-                    <select
-                      value={timezone}
-                      onChange={(e) => setTimezone(e.target.value)}
-                      className="w-full h-10 rounded-xl border border-slate-200 bg-white px-4 text-sm text-navy-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all appearance-none"
-                    >
-                      {/* Si la org tiene una zona fuera de la lista, se muestra igual */}
-                      {(TIMEZONES.some((tz) => tz.id === timezone) ? TIMEZONES : [{ id: timezone, label: timezone }, ...TIMEZONES]).map((tz) => (
-                        <option key={tz.id} value={tz.id}>
-                          {tzLabel(tz)} ({utcOffsetLabel(tz.id)})
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            {/* Business hours */}
-            <section className="rounded-2xl border border-slate-200 bg-white p-5">
-              <h2 className="text-sm font-bold text-navy-900 mb-1">{t("hours.title")}</h2>
-              <p className="text-xs text-slate-400 mb-4">{t("hours.sub")}</p>
-
-              <div className="space-y-5">
-                <div>
-                  <p className="text-xs font-semibold text-navy-900 mb-2">{t("hours.weekdays")}</p>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-xs font-medium text-navy-900 mb-1.5">{t("hours.opens")}</label>
-                      <input
-                        type="time"
-                        value={weekdaysStart}
-                        onChange={(e) => setWeekdaysStart(e.target.value)}
-                        className="w-full h-10 rounded-xl border border-slate-200 bg-white px-4 text-sm text-navy-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-medium text-navy-900 mb-1.5">{t("hours.closes")}</label>
-                      <input
-                        type="time"
-                        value={weekdaysEnd}
-                        onChange={(e) => setWeekdaysEnd(e.target.value)}
-                        className="w-full h-10 rounded-xl border border-slate-200 bg-white px-4 text-sm text-navy-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all"
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <p className="text-xs font-semibold text-navy-900">{t("hours.weekend")}</p>
-                    <label className="flex items-center gap-1.5 text-xs text-slate-500 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={weekendClosed}
-                        onChange={(e) => setWeekendClosed(e.target.checked)}
-                        className="h-3.5 w-3.5 rounded border-slate-300"
-                      />
-                      {t("hours.closedWeekends")}
-                    </label>
-                  </div>
-                  {!weekendClosed && (
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <label className="block text-xs font-medium text-navy-900 mb-1.5">{t("hours.opens")}</label>
-                        <input
-                          type="time"
-                          value={weekendStart}
-                          onChange={(e) => setWeekendStart(e.target.value)}
-                          className="w-full h-10 rounded-xl border border-slate-200 bg-white px-4 text-sm text-navy-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-xs font-medium text-navy-900 mb-1.5">{t("hours.closes")}</label>
-                        <input
-                          type="time"
-                          value={weekendEnd}
-                          onChange={(e) => setWeekendEnd(e.target.value)}
-                          className="w-full h-10 rounded-xl border border-slate-200 bg-white px-4 text-sm text-navy-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all"
-                        />
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </section>
-
-            {/* Save */}
-            <div className="flex justify-end pb-8">
-              <button
-                onClick={handleSave}
-                disabled={saving}
-                className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-navy-900 px-5 text-sm font-bold text-white shadow-lg shadow-navy-900/20 transition-all hover:bg-navy-800 hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0"
-              >
-                {saving ? t("saving") : t("save")}
-              </button>
-            </div>
-          </div>
+      <section className="tf-card tf-section" style={{ gap: 4 }}>
+        <h2 className="section-title" style={{ margin: 0 }}>{t("hours.title")}</h2>
+        <span className="body" style={{ color: "var(--text-2)", marginBottom: 8 }}>{t("hours.sub")}</span>
+        {HoursRow({ label: t("hours.weekdays"), start: weekdaysStart, end: weekdaysEnd, onStart: setWeekdaysStart, onEnd: setWeekdaysEnd })}
+        {!weekendClosed && HoursRow({ label: t("hours.weekend"), start: weekendStart, end: weekendEnd, onStart: setWeekendStart, onEnd: setWeekendEnd })}
+        <label className="tf-row" style={{ paddingTop: 12, borderTop: "1px solid var(--border)", color: "var(--text-2)", cursor: "pointer" }}>
+          <input type="checkbox" checked={weekendClosed} onChange={(e) => setWeekendClosed(e.target.checked)} style={{ accentColor: "var(--accent)", width: 16, height: 16 }} />
+          <span className="body">{t("hours.closedWeekends")}</span>
+        </label>
+      </section>
+    </SettingsShell>
   );
 }
