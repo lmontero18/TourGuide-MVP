@@ -690,12 +690,15 @@ async function processWebhook(body: WebhookPayload) {
         }
 
         // "Bot solo fuera de horario" (flag afterHoursOnly, Configuracion >
-        // Horario): dentro del horario el bot no contesta y el chat queda
-        // esperando al equipo (pending, sin asignar: aviso y banner rojo como un
-        // traspaso). bot_active no se toca: si nadie lo toma y el cliente vuelve
-        // a escribir fuera de horario, el bot contesta y el chat vuelve a open.
+        // Horario). Dentro del horario el chat pasa al equipo como un traspaso
+        // normal (bot_active false, pending, sin asignar): sale en "Por
+        // responder", sin la etiqueta Bot, y el trigger registra el 'handoff'
+        // que dispara el aviso. Fuera de horario, si ese chat sigue esperando y
+        // nadie lo tomo, vuelve al bot. Se distingue de un traspaso que pidio el
+        // bot porque el 'handoff' cayo dentro del horario (con la casilla
+        // prendida el bot no contesta en horario, asi que no pudo pedirlo).
         let teamHours = false
-        if (conversation.bot_active && content && !placeholder && !brake) {
+        if (content && !placeholder && !brake && !business && (conversation.bot_active || conversation.status === 'pending')) {
           const { data: hoursOrg } = await supabase
             .from('organizations')
             .select('bot_config, is_beta, features')
@@ -703,19 +706,44 @@ async function processWebhook(body: WebhookPayload) {
             .single()
           const cfg = hoursOrg?.bot_config as BotConfig | null
           if (cfg?.after_hours_only && hasFeature(hoursOrg as OrgFeatureFlags | null, 'afterHoursOnly')) {
-            let open: boolean
-            try {
-              open = isOpenNow(cfg.business_hours, cfg.timezone || DEFAULT_TIMEZONE)
-            } catch {
-              open = isOpenNow(cfg.business_hours, DEFAULT_TIMEZONE)
+            const tz = cfg.timezone || DEFAULT_TIMEZONE
+            const openAt = (at?: Date) => {
+              try {
+                return isOpenNow(cfg.business_hours, tz, at)
+              } catch {
+                return isOpenNow(cfg.business_hours, DEFAULT_TIMEZONE, at)
+              }
             }
-            const next = open ? 'pending' : 'open'
-            teamHours = open
-            if (conversation.status !== next && !(next === 'open' && conversation.status !== 'pending')) {
-              await supabase
-                .from('conversations')
-                .update(open ? { status: 'pending', assigned_agent_id: null } : { status: 'open' })
-                .eq('id', conversation.id)
+            if (openAt()) {
+              teamHours = true
+              if (conversation.bot_active) {
+                const { data: waiting } = await supabase
+                  .from('conversations')
+                  .update({ bot_active: false, status: 'pending', assigned_agent_id: null })
+                  .eq('id', conversation.id)
+                  .select('id, bot_active, status, deleted_at')
+                  .single()
+                conversation = waiting ?? conversation
+              }
+            } else if (!conversation.bot_active && conversation.status === 'pending') {
+              const { data: lastHandoff } = await supabase
+                .from('conversation_events')
+                .select('created_at')
+                .eq('conversation_id', conversation.id)
+                .eq('type', 'handoff')
+                .order('created_at', { ascending: false })
+                .limit(1)
+                .maybeSingle()
+              if (lastHandoff && openAt(new Date(lastHandoff.created_at))) {
+                const { data: back } = await supabase
+                  .from('conversations')
+                  .update({ bot_active: true, status: 'open' })
+                  .eq('id', conversation.id)
+                  .is('assigned_agent_id', null)
+                  .select('id, bot_active, status, deleted_at')
+                  .maybeSingle()
+                conversation = back ?? conversation
+              }
             }
           }
         }
