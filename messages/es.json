@@ -628,16 +628,16 @@
       "returnedToBot": "Conversación devuelta al bot",
       "resolve": "Resolver",
       "reopen": "Reabrir",
-      "resolvedBanner": "Conversación resuelta. Si el cliente vuelve a escribir, se reabre con el bot.",
+      "resolvedBanner": "Conversación resuelta. Si el cliente vuelve a escribir, la atiende el bot.",
       "pendingBanner": "Esperando agente: el bot pidió que una persona atienda esta conversación",
       "resolvedToast": "Conversación resuelta",
       "reopenedToast": "Conversación reabierta",
-      "windowClosedTitle": "Pasaron más de 24 h desde el último mensaje del cliente.",
+      "windowClosedTitle": "Pasaron 24 h desde su último mensaje",
       "windowClosedBody": "WhatsApp no permite responder con texto libre hasta que el cliente vuelva a escribir.",
       "windowClosedPlaceholder": "La ventana de 24 h se cerró: espera a que el cliente escriba",
       "windowClosing": "Quedan {left} para responder: después WhatsApp cierra la ventana de 24 h.",
       "windowClosedToast": "Pasaron más de 24 h desde el último mensaje del cliente: WhatsApp no permite responder hasta que vuelva a escribir.",
-      "windowClosedTemplateBody": "WhatsApp solo permite escribirle con una plantilla aprobada hasta que vuelva a escribir.",
+      "windowClosedTemplateBody": "Para volver a escribirle, envía una plantilla aprobada por Meta.",
       "sendTemplate": "Enviar plantilla",
       "templates": {
         "choose": "Elige una plantilla aprobada",
@@ -730,7 +730,9 @@
       "markBusiness": "Es un negocio (apagar bot)",
       "markCustomer": "Es un cliente",
       "markedBusiness": "Marcado como negocio. El bot no le va a responder.",
-      "markedCustomer": "Marcado como cliente. Puedes devolverlo al bot cuando quieras."
+      "markedCustomer": "Marcado como cliente. Puedes devolverlo al bot cuando quieras.",
+      "resolvedChip": "Resuelta",
+      "messageLabel": "Mensaje"
     },
     "metrics": {
       "title": "Métricas",
@@ -1398,7 +1400,32 @@
         "perPerson": "Por persona",
         "total": "Total del grupo",
         "quoteUnit": "Por persona o total",
-        "quoteTotal": "Total"
+        "quoteTotal": "Total",
+        "whatsHappening": "Qué está pasando",
+        "nextStep": "Próximo paso:",
+        "addSummary": "Agregar resumen",
+        "addNextStep": "Agregar próximo paso",
+        "changeStage": "Cambiar etapa",
+        "markBooked": "Marcar reservado",
+        "markBookedAmount": "Marcar reservado · {amount}",
+        "labels": {
+          "tour_interest": "Tour",
+          "travel_date": "Fecha",
+          "group_size": "Grupo",
+          "pickup": "Recogida",
+          "language": "Idioma",
+          "quote": "Cotizado",
+          "needs": "Necesidades"
+        },
+        "missing": {
+          "tour_interest": "Agregar tour",
+          "travel_date": "Falta fecha",
+          "group_size": "Falta grupo",
+          "pickup": "Agregar hotel",
+          "language": "Falta idioma",
+          "quote": "Sin cotizar",
+          "needs": "Agregar"
+        }
       }
     },
     "common": {
@@ -1505,7 +1532,7 @@
       "overADay": "{count, plural, one {# hace más de un día} other {# hace más de un día}}",
       "tabs": {
         "toAnswer": "Por responder",
-        "mine": "Mías",
+        "mine": "Míos",
         "all": "Todas",
         "business": "Negocios"
       },
@@ -1536,7 +1563,10 @@
       "channels": {
         "whatsapp": "WhatsApp"
       },
-      "resolved": "Resuelta"
+      "resolved": "Resuelta",
+      "nobodyWaiting": "Nadie espera respuesta",
+      "filterLabel": "Filtrar bandeja",
+      "searchLabel": "Buscar conversación"
     },
     "theme": {
       "dark": "Cambiar a tema oscuro",

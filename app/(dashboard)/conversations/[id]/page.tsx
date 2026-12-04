@@ -34,12 +34,12 @@ export default function ConversationDetailPage() {
   // Un negocio no lleva ficha de lead.
   const business = contactKind === "business";
 
-  // La lista y el TopBar viven en conversations/layout.tsx: aca solo el chat.
+  // La bandeja vive en conversations/layout.tsx: aca solo el chat.
   // Una conversacion ya abierta sale de la cache de TanStack Query al instante.
   if (isPending) return <ChatSkeleton />;
   if (isError || !conv) {
     return (
-      <div className="flex h-full items-center justify-center text-sm text-slate-400">
+      <div className="body" style={{ display: "flex", height: "100%", alignItems: "center", justifyContent: "center", color: "var(--text-3)" }}>
         {t("notFound")}
       </div>
     );
@@ -48,8 +48,8 @@ export default function ConversationDetailPage() {
   const lead = conversationLead.lead;
   const tour = lead && isCurrentLead(lead, item?.lastMessageIso ?? null) ? cleanText(lead.tour_interest) : null;
   return (
-    <div className="flex h-full">
-      <div className="min-w-0 flex-1">
+    <div style={{ display: "flex", height: "100%" }}>
+      <div style={{ flex: 1, minWidth: 0 }}>
         <ChatWindow
           key={conv.id}
           conversationId={conv.id}
@@ -64,7 +64,8 @@ export default function ConversationDetailPage() {
           contactKind={contactKind}
           insight={
             preview ? (
-              <ChatInsight key={conv.id} lead={conversationLead.lead} item={item} contactName={conv.contact?.name ?? null} />
+              <ChatInsight
+                className={showPanel && !business ? "tf-conv-wide-hide" : undefined} key={conv.id} lead={conversationLead.lead} item={item} contactName={conv.contact?.name ?? null} />
             ) : undefined
           }
         />

@@ -47,15 +47,17 @@ export function Message({ from, children, author, meta, error, className, style,
 
 interface SystemMessageProps {
   icon?: LucideIcon;
+  /** separator para los dias del chat */
+  role?: "separator" | "status";
   children: ReactNode;
   className?: string;
   style?: CSSProperties;
 }
 
 // Mensaje de sistema centrado: fechas, traspasos, cierre de la ventana de 24 h.
-export function SystemMessage({ icon, children, className, style }: SystemMessageProps) {
+export function SystemMessage({ icon, role, children, className, style }: SystemMessageProps) {
   return (
-    <div className={cn("tf-sys", className)} style={style}>
+    <div className={cn("tf-sys", className)} style={style} role={role}>
       {icon && <Icon icon={icon} small />}
       {children}
     </div>

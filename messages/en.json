@@ -632,12 +632,12 @@
       "pendingBanner": "Waiting for agent: the bot asked for a person to handle this conversation",
       "resolvedToast": "Conversation resolved",
       "reopenedToast": "Conversation reopened",
-      "windowClosedTitle": "More than 24 h have passed since the customer's last message.",
+      "windowClosedTitle": "24 h have passed since their last message",
       "windowClosedBody": "WhatsApp doesn't allow free-text replies until the customer writes again.",
       "windowClosedPlaceholder": "The 24-hour window closed: wait for the customer to write",
       "windowClosing": "{left} left to reply: after that WhatsApp closes the 24-hour window.",
       "windowClosedToast": "More than 24 h have passed since the customer's last message: WhatsApp won't allow a reply until they write again.",
-      "windowClosedTemplateBody": "WhatsApp only allows an approved template until the customer writes again.",
+      "windowClosedTemplateBody": "To write to them again, send a template approved by Meta.",
       "sendTemplate": "Send template",
       "templates": {
         "choose": "Choose an approved template",
@@ -730,7 +730,9 @@
       "markBusiness": "It is a business (turn bot off)",
       "markCustomer": "It is a customer",
       "markedBusiness": "Marked as business. The bot will not reply to them.",
-      "markedCustomer": "Marked as customer. You can hand it back to the bot anytime."
+      "markedCustomer": "Marked as customer. You can hand it back to the bot anytime.",
+      "resolvedChip": "Resolved",
+      "messageLabel": "Message"
     },
     "metrics": {
       "title": "Metrics",
@@ -1398,7 +1400,32 @@
         "perPerson": "Per person",
         "total": "Group total",
         "quoteUnit": "Per person or total",
-        "quoteTotal": "Total"
+        "quoteTotal": "Total",
+        "whatsHappening": "What's happening",
+        "nextStep": "Next step:",
+        "addSummary": "Add summary",
+        "addNextStep": "Add next step",
+        "changeStage": "Change stage",
+        "markBooked": "Mark as booked",
+        "markBookedAmount": "Mark as booked · {amount}",
+        "labels": {
+          "tour_interest": "Tour",
+          "travel_date": "Date",
+          "group_size": "Group",
+          "pickup": "Pickup",
+          "language": "Language",
+          "quote": "Quoted",
+          "needs": "Needs"
+        },
+        "missing": {
+          "tour_interest": "Add tour",
+          "travel_date": "Missing date",
+          "group_size": "Missing group",
+          "pickup": "Add hotel",
+          "language": "Missing language",
+          "quote": "Not quoted",
+          "needs": "Add"
+        }
       }
     },
     "common": {
@@ -1536,7 +1563,10 @@
       "channels": {
         "whatsapp": "WhatsApp"
       },
-      "resolved": "Resolved"
+      "resolved": "Resolved",
+      "nobodyWaiting": "Nobody is waiting",
+      "filterLabel": "Filter inbox",
+      "searchLabel": "Search conversations"
     },
     "theme": {
       "dark": "Switch to dark theme",
