@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useCallback, useRef, useState } from "react";
+import { Fragment, useCallback, useLayoutEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { useContactLeads, type ConversationLead, type LeadPatch, type LeadWithContact } from "@/hooks/useLeads";
@@ -78,6 +78,19 @@ function InlineText({
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(value);
   const [expanded, setExpanded] = useState(false);
+  // "Ver más" solo si el texto de verdad no cabe en 3 lineas (se mide, no se
+  // cuentan letras: depende del ancho del panel).
+  const textRef = useRef<HTMLButtonElement>(null);
+  const [overflows, setOverflows] = useState(false);
+  useLayoutEffect(() => {
+    const el = textRef.current;
+    if (!clamp || expanded || !el) return;
+    const check = () => setOverflows(el.scrollHeight > el.clientHeight + 1);
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [clamp, expanded, value, editing]);
   const save = () => {
     setEditing(false);
     if (draft.trim() !== value.trim()) onSave(draft.trim() || null);
@@ -114,7 +127,7 @@ function InlineText({
     );
   }
 
-  const long = clamp && value.length > 140;
+  const long = clamp && (overflows || expanded);
   if (!value) {
     return (
       <span className="tf-missing" style={{ display: "contents" }}>
@@ -127,10 +140,11 @@ function InlineText({
   return (
     <div className={className}>
       <button
+        ref={textRef}
         type="button"
         onClick={() => { setDraft(value); setEditing(true); }}
         title={t("clickToEdit")}
-        className={`tf-inline-edit ${long && !expanded ? "line-clamp-3" : ""}`}
+        className={`tf-inline-edit ${clamp && !expanded ? "is-clamped" : ""}`}
       >
         {value}
       </button>
