@@ -113,6 +113,7 @@ export type Database = {
           created_at: string
           custom_attributes: Json | null
           id: string
+          imported: boolean
           kind: string
           kind_locked: boolean
           last_seen_at: string | null
@@ -126,6 +127,7 @@ export type Database = {
           created_at?: string
           custom_attributes?: Json | null
           id?: string
+          imported?: boolean
           kind?: string
           kind_locked?: boolean
           last_seen_at?: string | null
@@ -139,6 +141,7 @@ export type Database = {
           created_at?: string
           custom_attributes?: Json | null
           id?: string
+          imported?: boolean
           kind?: string
           kind_locked?: boolean
           last_seen_at?: string | null
@@ -534,6 +537,7 @@ export type Database = {
           delivery_updated_at: string | null
           from_bot: boolean
           id: string
+          imported: boolean
           media_type: string | null
           media_url: string | null
           role: string
@@ -553,6 +557,7 @@ export type Database = {
           delivery_updated_at?: string | null
           from_bot?: boolean
           id?: string
+          imported?: boolean
           media_type?: string | null
           media_url?: string | null
           role: string
@@ -572,6 +577,7 @@ export type Database = {
           delivery_updated_at?: string | null
           from_bot?: boolean
           id?: string
+          imported?: boolean
           media_type?: string | null
           media_url?: string | null
           role?: string
