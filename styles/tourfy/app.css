@@ -93,6 +93,8 @@
 .tf-inbox-item { display: flex; gap: var(--space-3); padding: var(--space-3); border-radius: var(--radius-lg); text-decoration: none; color: inherit; }
 .tf-inbox-item:hover { background: var(--surface-2); }
 .tf-inbox-item[aria-current="true"] { background: var(--surface-3); box-shadow: inset 0 0 0 1px var(--border-strong); }
+/* La fila elegida tiene el mismo gris que el chip neutro ("Esperando 3 min"): sin esto el chip pierde el fondo y queda corrido. */
+.tf-inbox-item[aria-current="true"] .tf-chip--neutral { background: var(--surface-4); }
 .tf-chip.tf-chip--wait-mid { color: var(--warning-text); background: var(--warning-bg); }
 .tf-chip.tf-chip--wait-late { color: var(--danger-text); background: var(--danger-bg); }
 
