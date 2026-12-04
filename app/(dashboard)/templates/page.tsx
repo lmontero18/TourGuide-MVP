@@ -12,7 +12,7 @@ import TemplateForm, { EMPTY_DRAFT, type TemplateDraft } from "@/components/temp
 import TemplatePreview from "@/components/templates/TemplatePreview";
 import { useTemplates } from "@/hooks/useTemplates";
 import type { WhatsAppTemplate } from "@/types";
-import { TemplateCardSkeleton } from "@/components/skeletons/TemplatesSkeleton";
+import { TemplateTableSkeleton } from "@/components/skeletons/TemplatesSkeleton";
 import TemplateHistory from "@/components/templates/TemplateHistory";
 
 // Plantillas de arranque para agencias de turismo (se pueden editar antes de
@@ -166,12 +166,7 @@ export default function TemplatesPage() {
         </Alert>
       )}
 
-      {!templates && !error && connected && (
-        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          <TemplateCardSkeleton />
-          <TemplateCardSkeleton nameWidth="w-28" />
-        </div>
-      )}
+      {!templates && !error && connected && <TemplateTableSkeleton />}
 
       {templates && templates.length === 0 && connected && !draft && (
         <EmptyState

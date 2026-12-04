@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import ConversationListSkeleton from "./ConversationListSkeleton";
-import ChannelIcon from "./ChannelIcon";
 import { useAuth } from "@/hooks/useAuth";
 import { useLeads, type LeadWithContact } from "@/hooks/useLeads";
 import { useConversationsContext } from "@/components/providers/ConversationsProvider";
@@ -122,10 +121,6 @@ export default function InboxList({ activeId }: { activeId?: string }) {
     () => conversations.filter((c) => inTab.business(c) && isWaiting(c)).length,
     [conversations, inTab]
   );
-  const overADay = useMemo(
-    () => conversations.filter((c) => inTab.toAnswer(c) && waitedMs(c, now) >= DAY_MS).length,
-    [conversations, now, inTab]
-  );
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -156,11 +151,10 @@ export default function InboxList({ activeId }: { activeId?: string }) {
   return (
     <section aria-label={t("title")} style={{ height: "100%", display: "flex", flexDirection: "column", minHeight: 0, background: "var(--surface-1)" }}>
       <div style={{ padding: "24px 16px 12px", display: "flex", flexDirection: "column", gap: 12 }}>
-        <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8 }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
           <h1 className="page-title" style={{ margin: 0 }}>{t("title")}</h1>
-          <span className="caption" style={{ color: overADay > 0 ? "var(--danger-text)" : "var(--text-3)", textAlign: "right" }}>
+          <span className="caption" style={{ color: "var(--text-3)", whiteSpace: "nowrap" }}>
             {counts.toAnswer > 0 ? t("toAnswerCount", { count: counts.toAnswer }) : t("nobodyWaiting")}
-            {overADay > 0 && ` · ${t("overADay", { count: overADay })}`}
           </span>
         </div>
         <div role="group" aria-label={t("filterLabel")} style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
@@ -226,8 +220,6 @@ export default function InboxList({ activeId }: { activeId?: string }) {
                   <Avatar size={36} style={{ fontSize: 12, ...(unread ? { background: "var(--accent)", color: "var(--on-accent)" } : {}) }}>
                     {initials(c.contactName)}
                   </Avatar>
-                  {/* De donde escribe el cliente; la etapa va en su etiqueta */}
-                  <ChannelIcon channel={c.channel} className="absolute -bottom-0.5 -right-0.5" />
                 </span>
                 <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 4 }}>
                   <span style={{ display: "flex", gap: 8, alignItems: "center" }}>
@@ -241,7 +233,7 @@ export default function InboxList({ activeId }: { activeId?: string }) {
                   <span className="body" style={{ color: unread ? "var(--text)" : "var(--text-2)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                     {lead?.tour_interest || preview}
                   </span>
-                  <span className="tf-row" style={{ flexWrap: "nowrap", overflow: "hidden" }}>
+                  <span className="tf-row">
                     {waiting !== null && (
                       <Chip tone="neutral" icon={Clock} className={waitTone(waiting)}>
                         {t("waiting", { time: shortDuration(waiting, t) })}

@@ -25,8 +25,8 @@ export default function NotificationSettingsPage() {
       ) : error ? (
         <Alert tone="error" title={t("errors.load")} />
       ) : (
-        <section className="tf-card">
-          <AgentRowsSkeleton />
+        <section className="tf-card" style={{ borderRadius: "var(--radius-xl)", overflow: "hidden" }}>
+          <AgentRowsSkeleton variant="notifications" />
         </section>
       )}
     </SettingsShell>

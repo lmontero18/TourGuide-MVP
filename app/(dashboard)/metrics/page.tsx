@@ -157,7 +157,7 @@ export default function MetricsPage() {
           ) : business.data ? (
             <BusinessMetrics data={business.data} team={team.data} linkConversations={role !== "owner"} />
           ) : (
-            <MetricsSkeleton />
+            <MetricsSkeleton variant="business" />
           )}
         </div>
       ) : activeTab === "team" ? (
@@ -167,12 +167,12 @@ export default function MetricsPage() {
           ) : team.data ? (
             <TeamMetrics data={team.data} showSales={pro} />
           ) : (
-            <MetricsSkeleton />
+            <MetricsSkeleton variant="team" />
           )}
         </div>
       ) : (
       <div className="tf-page-body" style={{ opacity: loading && !placeholder ? 0.6 : undefined }}>
-        {placeholder ? <MetricsSkeleton /> : (<>
+        {placeholder ? <MetricsSkeleton variant="bot" /> : (<>
         {error && (
           <Alert tone="error" title={t("loadError")} />
         )}
