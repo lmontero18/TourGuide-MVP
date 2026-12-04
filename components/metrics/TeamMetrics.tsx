@@ -104,7 +104,7 @@ export default function TeamMetrics({ data, showSales, v2, business, linkConvers
                   <td>
                     <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                       <span className="tf-funnel-track" style={{ flex: 1, minWidth: 80 }} aria-hidden="true">
-                        <span className="tf-funnel-fill" style={{ display: "block", width: `${(sold / maxSold) * 100}%`, background: "var(--info)" }} />
+                        <span className="tf-funnel-fill" style={{ display: "block", width: `${(sold / maxSold) * 100}%`, background: "var(--stage-reservado)" }} />
                       </span>
                       <span className="tf-num tf-strong" style={{ minWidth: 72, textAlign: "right" }}>{formatAmounts(m.sales_amount ?? {}, locale)}</span>
                     </div>

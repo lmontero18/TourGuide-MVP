@@ -4,13 +4,13 @@ import { useTranslations } from "next-intl";
 import type { BusinessMetrics, LeadStatus } from "@/types";
 
 const STEPS: LeadStatus[] = ["new", "contacted", "qualified", "converted"];
-// Azul cada vez mas oscuro y verde al reservar (como las etapas del lead).
-const FILL: Record<string, string> = {
-  new: "var(--info)",
-  contacted: "color-mix(in srgb, var(--info) 80%, #000)",
-  qualified: "color-mix(in srgb, var(--info) 62%, #000)",
-  converted: "var(--stage-reservado)",
-};
+// Los mismos colores que las etapas del lead en el tablero (chips del DS):
+// fondo suave con el texto de la etapa, y Reservadas en verde lleno.
+const STAGE: Record<string, string> = { new: "nuevo", contacted: "cotizando", qualified: "listo", converted: "reservado" };
+const fill = (step: string) =>
+  step === "converted"
+    ? { background: "var(--stage-reservado)", color: "#fff" }
+    : { background: `var(--stage-${STAGE[step]}-bg)`, color: `var(--stage-${STAGE[step]}-text)`, boxShadow: `inset 0 0 0 1px color-mix(in srgb, var(--stage-${STAGE[step]}) 35%, transparent)` };
 
 // Embudo centrado (flag metricsV2): cada paso cuenta las consultas que
 // llegaron hasta ahi o mas lejos; el ancho baja con la cantidad.
@@ -28,7 +28,7 @@ export default function SalesFunnel({ data }: { data: BusinessMetrics }) {
         {STEPS.map((step, i) => {
           const width = Math.max(34, (counts[i] / max) * 100 - i * 7);
           return (
-            <li key={step} style={{ width: `${width}%`, background: FILL[step] }}>
+            <li key={step} style={{ width: `${width}%`, ...fill(step) }}>
               {t(`steps.${step}`)} · <span className="tf-num">{counts[i]}</span>
             </li>
           );

@@ -119,7 +119,7 @@ export default function BotOverview({ data, usage, history }: BotOverviewProps) 
             <div className="tf-split" aria-hidden="true">
               {replies > 0 ? (
                 <>
-                  {bot > 0 && <i style={{ flexGrow: bot, background: "var(--info)" }} />}
+                  {bot > 0 && <i style={{ flexGrow: bot, background: "var(--chart-1)" }} />}
                   {agent > 0 && <i style={{ flexGrow: agent, background: "var(--stage-reservado)" }} />}
                 </>
               ) : (
@@ -127,14 +127,14 @@ export default function BotOverview({ data, usage, history }: BotOverviewProps) 
               )}
             </div>
             <div className="caption" style={{ display: "flex", justifyContent: "space-between", gap: 8, color: "var(--text-2)" }}>
-              <span>{v("botShare", { count: bot, pct: botPct })}</span>
-              <span>{v("agentShare", { count: agent, pct: replies > 0 ? 100 - botPct : 0 })}</span>
+              <span className="tf-row" style={{ gap: 6 }}><span className="tf-chip-dot" style={{ background: "var(--chart-1)" }} aria-hidden="true" />{v("botShare", { count: bot, pct: botPct })}</span>
+              <span className="tf-row" style={{ gap: 6 }}><span className="tf-chip-dot" style={{ background: "var(--stage-reservado)" }} aria-hidden="true" />{v("agentShare", { count: agent, pct: replies > 0 ? 100 - botPct : 0 })}</span>
             </div>
             <p className="caption" style={{ margin: 0, color: "var(--text-3)" }}>{v("clientMessages", { count: client })}</p>
           </Card>
           <Card title={v("responseTime")} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
             {[
-              { key: "bot", label: v("bot"), value: botTime, hint: t("cards.responseTimeHint"), color: "var(--info)" },
+              { key: "bot", label: v("bot"), value: botTime, hint: t("cards.responseTimeHint"), color: "var(--chart-1)" },
               { key: "team", label: v("team"), value: teamTime, hint: t("cards.teamPickupHint"), color: "var(--stage-reservado)" },
             ].map((row) => (
               <div key={row.key} className="tf-time-row" title={row.hint}>
@@ -157,7 +157,7 @@ export default function BotOverview({ data, usage, history }: BotOverviewProps) 
                 {v("ofFree", { free: FREE_TIER.toLocaleString(locale) })}
               </p>
               <span className="tf-funnel-track" aria-hidden="true">
-                <span className="tf-funnel-fill" style={{ display: "block", width: `${Math.min(ratio, 1) * 100}%`, background: usageState === "ok" ? "var(--info)" : usageState === "warn" ? "var(--warning)" : "var(--danger)" }} />
+                <span className="tf-funnel-fill" style={{ display: "block", width: `${Math.min(ratio, 1) * 100}%`, background: usageState === "ok" ? "var(--stage-reservado)" : usageState === "warn" ? "var(--warning)" : "var(--danger)" }} />
               </span>
               {history && history.length > 0 && (
                 <p className="caption" style={{ margin: 0, display: "flex", flexWrap: "wrap", gap: "4px 14px", color: "var(--text-3)" }}>
