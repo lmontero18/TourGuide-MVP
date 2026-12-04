@@ -254,7 +254,7 @@ export default function InboxList({ activeId }: { activeId?: string }) {
                     {lead && (
                       <StageChip stage={STAGE_KEY[lead.status]}>
                         {lead.status === "converted" && lead.amount != null
-                          ? formatMoney(lead.amount, lead.currency, locale)
+                          ? `${tStage(lead.status)} - ${formatMoney(lead.amount, lead.currency, locale)}`
                           : tStage(lead.status)}
                       </StageChip>
                     )}
