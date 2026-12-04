@@ -13,7 +13,7 @@ const fill = (step: string) =>
     : { background: `var(--stage-${STAGE[step]}-bg)`, color: `var(--stage-${STAGE[step]}-text)`, boxShadow: `inset 0 0 0 1px color-mix(in srgb, var(--stage-${STAGE[step]}) 35%, transparent)` };
 
 // Embudo centrado (flag metricsV2): cada paso cuenta las consultas que
-// llegaron hasta ahi o mas lejos; el ancho baja con la cantidad.
+// llegaron hasta ahi o mas lejos; el ancho es proporcional a la cantidad.
 export default function SalesFunnel({ data }: { data: BusinessMetrics }) {
   const t = useTranslations("dashboard.metrics.business.funnel");
   const counts = STEPS.map((_, i) => (i === 0 ? data.leads : STEPS.slice(i).reduce((sum, k) => sum + (data.funnel[k] ?? 0), 0)));
@@ -26,7 +26,9 @@ export default function SalesFunnel({ data }: { data: BusinessMetrics }) {
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
       <ol className="tf-funnel2" aria-label={t("title")}>
         {STEPS.map((step, i) => {
-          const width = Math.max(34, (counts[i] / max) * 100 - i * 7);
+          // Ancho proporcional a la cantidad: mismo numero, mismo ancho. Con un
+          // minimo para que el texto entre.
+          const width = Math.max(28, (counts[i] / max) * 100);
           return (
             <li key={step} style={{ width: `${width}%`, ...fill(step) }}>
               {t(`steps.${step}`)} · <span className="tf-num">{counts[i]}</span>
