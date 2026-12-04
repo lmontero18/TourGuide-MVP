@@ -66,6 +66,9 @@ export interface BotConfig {
   // Flag `afterHoursOnly`: dentro del horario de atencion el bot no contesta y
   // el chat queda esperando al equipo; fuera de horario contesta normal.
   after_hours_only?: boolean
+  // Flag `botGreeting`: si un cliente vuelve despues de 30+ dias, el bot lo
+  // saluda "¡que bueno tenerte de vuelta!" (lib/bot/greeting.ts).
+  welcome_back?: boolean
 }
 
 export interface FAQ {

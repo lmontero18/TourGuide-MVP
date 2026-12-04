@@ -4,13 +4,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import type { LucideIcon } from "lucide-react";
-import { Bell, CreditCard, Mail, MessageCircle, Settings } from "lucide-react";
+import { Bell, Bot, CreditCard, Mail, MessageCircle, Settings } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { hasFeature, type FeatureKey } from "@/lib/features";
 import { Icon, PageHeader, Tabs } from "@/components/ui/tourfy";
 
 const TABS = [
   { key: "general", href: "/settings", icon: Settings },
+  { key: "bot", href: "/settings/bot", feature: "botGreeting", icon: Bot },
   { key: "whatsapp", href: "/settings/whatsapp", icon: MessageCircle },
   { key: "emails", href: "/settings/emails", icon: Mail },
   { key: "notifications", href: "/settings/notifications", feature: "notifications", icon: Bell },
