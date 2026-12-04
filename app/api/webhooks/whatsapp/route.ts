@@ -25,7 +25,7 @@ import { DEFAULT_TIMEZONE, handoffTimeNote } from '@/lib/bot/businessHours'
 import type { BotConfig } from '@/types'
 import { hasFeature, hasProFeature, orgHasFeature, type OrgFeatureFlags } from '@/lib/features'
 import { isPlaceholder, reactionContent } from '@/lib/whatsapp/placeholders'
-import { BOT_HANDOFF, BOT_LIMITS, BOT_PICKUPS, BOT_PICKUPS_STARTER } from '@/lib/bot/limits'
+import { BOT_HANDOFF, BOT_HANDOFF_AVAILABILITY, BOT_LIMITS, BOT_LIMITS_AVAILABILITY, BOT_PICKUPS, BOT_PICKUPS_STARTER } from '@/lib/bot/limits'
 import { languageReminder } from '@/lib/bot/language'
 import { BOT_STYLE } from '@/lib/bot/style'
 import { leadContext, type LeadCard } from '@/lib/bot/leadContext'
@@ -768,8 +768,8 @@ async function processWebhook(body: WebhookPayload) {
           const systemPrompt =
             `${org?.prompt ?? ''}\n\n` +
             // Va siempre, para todas las agencias: ver lib/bot/limits.ts.
-            `${BOT_LIMITS}\n\n` +
-            `${BOT_HANDOFF}\n\n` +
+            `${hasFeature(org as OrgFeatureFlags | null, 'availabilityReply') ? BOT_LIMITS_AVAILABILITY : BOT_LIMITS}\n\n` +
+            `${hasFeature(org as OrgFeatureFlags | null, 'availabilityReply') ? BOT_HANDOFF_AVAILABILITY : BOT_HANDOFF}\n\n` +
             // Recogidas: Pro da la hora con la tool; Starter pasa con el equipo
             // (CODE-205). El bot responde igual en los dos planes.
             (hasFeature(org as OrgFeatureFlags | null, 'pickups')

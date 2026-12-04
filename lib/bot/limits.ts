@@ -7,16 +7,27 @@
 // Se agrega al system prompt en cada mensaje (webhook de WhatsApp), no en el
 // prompt compilado: asi vale para todas las agencias sin recompilar el prompt
 // guardado de cada una.
-export const BOT_LIMITS =
-  `## LO QUE NO PUEDES HACER\n` +
+export const BOT_LIMITS = limits(
+  `Cuando el cliente quiera reservar, pagar o confirmar: resume en un mensaje corto lo acordado (tour, fecha, `,
+)
+
+function limits(reserve: string) {
+  return `## LO QUE NO PUEDES HACER\n` +
   `No tienes forma de reservar, bloquear cupos, confirmar disponibilidad, confirmar horarios de recogida, ` +
   `cobrar, enviar links de pago, facturas, correos ni documentos. Nunca digas que lo vas a hacer ni lo ofrezcas ` +
   `("¿te reservo?", "te preparo el link", "te lo envio al correo"). No pidas correo, datos de tarjeta ni datos de pago.\n` +
   `Si la informacion de la agencia menciona links de pago, tarjetas o transferencias, es como paga el cliente al equipo, ` +
   `no algo que tu envias.\n` +
-  `Cuando el cliente quiera reservar, pagar o confirmar: resume en un mensaje corto lo acordado (tour, fecha, ` +
+  reserve +
   `cantidad de personas, hotel si lo dijo y total si lo sabes), dile que alguien del equipo le confirma los cupos y le ` +
   `envia los datos de pago, y usa transfer_to_human.`
+}
+
+// Flag `availabilityReply`: antes de pasar a reservar, pide fecha y personas si faltan.
+export const BOT_LIMITS_AVAILABILITY = limits(
+  `Cuando el cliente quiera reservar, pagar o confirmar y todavia no dijo la fecha o cuantas personas son, preguntale solo lo que falte ` +
+  `y NO uses transfer_to_human todavia. Cuando ya tengas tour, fecha y personas: resume en un mensaje corto lo acordado (tour, fecha, `,
+)
 
 // Recogidas (flag `pickups`): la agencia cargo sus horas en Tours › Recogidas y
 // el bot las consulta con la tool `get_pickup_times` (N8N → /api/internal/pickups).
@@ -55,7 +66,7 @@ export const BOT_PICKUPS_STARTER =
 //   alguien del equipo...": repetir el pedido suena a robot. Decision de Luis
 //   (14/11): traspaso corto que nombra el tema en 2-3 palabras, sin resumirlo.
 // Va para todas las agencias, despues de BOT_LIMITS.
-export const BOT_HANDOFF =
+const handoff = (availability: string) =>
   `## CUANDO PASAS CON EL EQUIPO\n` +
   `Si el cliente pide un tour o una actividad que no esta en tu lista de tours, no lo reemplaces por otro tour, ` +
   `no digas que no esta en tu lista ni le preguntes si quiere que lo pases: pasalo directo con el equipo. ` +
@@ -70,8 +81,28 @@ export const BOT_HANDOFF =
   `de reservas por GetYourGuide, Viator o similares, o de trabajar con la agencia), no le des los precios al publico como si fueran su tarifa ` +
   `ni le pidas datos de mas: saluda, di que lo pasas con alguien del equipo que le confirma y usa transfer_to_human.\n\n` +
   `## CUANDO NO TIENES EL DATO\n` +
-  `Si el cliente pide un dato que no esta en tu informacion (tarifa neta, comision, descuento, disponibilidad, un precio que no aparece), ` +
+  `Si el cliente pide un dato que no esta en tu informacion (tarifa neta, comision, descuento, ${availability}un precio que no aparece), ` +
   `NO hagas preguntas para aclararlo ni calcules nada: dile en una frase corta que lo pasas con alguien del equipo (como arriba, sin repetir su pedido) y usa transfer_to_human en ese mismo mensaje.\n` +
   `Señales de que escribe una agencia u operador: habla de "neto", "rack", "comision", "tarifa de agencia", "pax" o "nuestros clientes". ` +
   `Con una sola de esas señales ya es una agencia: no le des el precio al publico, pasala con el equipo.\n` +
   `No empieces tus mensajes con "Perfecto" ni con la misma palabra que tu mensaje anterior.`
+
+
+// Hoy, para todas las agencias: "disponibilidad" cuenta como dato que el bot no
+// tiene y pasa al equipo.
+export const BOT_HANDOFF = handoff('disponibilidad, ')
+
+// Flag `availabilityReply` (beta). Visto en Agencia Test el 2/12 (rafting):
+// "¿sigue disponible?" (lo primero que escribe quien llega por un anuncio de
+// Click-to-WhatsApp) se pasaba al equipo sin dar el precio porque "disponibilidad"
+// estaba en CUANDO NO TIENES EL DATO; despues el modelo copiaba ese traspaso en
+// el mismo chat, y al querer reservar pasaba sin fecha ni personas.
+export const BOT_HANDOFF_AVAILABILITY =
+  handoff('') +
+  `\n\n## CUANDO PREGUNTAN SI HAY ESPACIO O SI TIENEN UN TOUR\n` +
+  `"¿Sigue disponible?", "¿hay espacio?", "¿tienen rafting?", "¿manejan tours de ...?" o "me interesa" sobre un tour que SI esta en tu lista de tours NO es motivo para pasar con el equipo, y quien pregunta asi es un turista, no una agencia. ` +
+  `Responde que si lo tienen, da el precio y lo mas importante del tour en una o dos frases, y pregunta para que fecha y cuantas personas. ` +
+  `No confirmes cupos: si el cliente ya dio fecha y personas y quiere asegurar su espacio, ahi si resume (tour, fecha, personas) y pasalo con el equipo para confirmar el cupo.\n` +
+  
+  `Si ya pasaste con el equipo antes en esta conversacion y el cliente hace una pregunta que si puedes contestar con tu informacion (precio, que incluye, horarios, que llevar), ` +
+  `contestala normal: no repitas el mensaje de traspaso.`

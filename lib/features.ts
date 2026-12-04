@@ -44,6 +44,9 @@ export const FEATURES = {
   // (webhook `history`, ver lib/whatsapp/history.ts). Meta lo deja pedir una
   // sola vez y en las 24 h siguientes a conectar.
   historyImport: 'beta',
+  // "¿Sigue disponible?" con el tour en la lista: el bot da precio y pide fecha
+  // y personas en vez de pasar al equipo (BOT_HANDOFF_AVAILABILITY en lib/bot/limits.ts).
+  availabilityReply: 'beta',
 } as const satisfies Record<string, FeatureStage>
 
 export type FeatureKey = keyof typeof FEATURES
