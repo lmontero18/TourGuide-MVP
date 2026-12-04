@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Icon } from "./Icon";
+import { RollingNumber } from "./RollingNumber";
 
 interface KpiProps {
   label: ReactNode;
@@ -29,7 +30,8 @@ export function Kpi({ label, icon, value, delta, foot, empty, action, primary, c
       </div>
       {value != null ? (
         <div className="tf-kpi-value">
-          <span className="tf-kpi-num">{value}</span>
+          {/* Texto o numero: gira como contador al aparecer y al cambiar */}
+          <span className="tf-kpi-num">{typeof value === "string" || typeof value === "number" ? <RollingNumber value={String(value)} /> : value}</span>
           {delta}
         </div>
       ) : (

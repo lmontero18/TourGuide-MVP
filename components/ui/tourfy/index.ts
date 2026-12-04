@@ -19,6 +19,7 @@ export type { TabItem, SegmentedOption } from "./Tabs";
 export { Card } from "./Card";
 export { PageHeader } from "./PageHeader";
 export { Kpi } from "./Kpi";
+export { RollingNumber } from "./RollingNumber";
 export { Funnel } from "./Funnel";
 export type { FunnelStep } from "./Funnel";
 export { Alert } from "./Alert";

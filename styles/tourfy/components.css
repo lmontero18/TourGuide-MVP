@@ -64,6 +64,20 @@
 .tf-seg button { all: unset; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 var(--space-3); border-radius: var(--radius-sm); font: 500 13px/16px var(--font-sans); color: var(--text-2); cursor: pointer; }
 .tf-seg button:hover, .tf-seg button.is-hover { color: var(--text); background: var(--surface-3); }
 .tf-seg button[aria-pressed="true"] { background: var(--surface-4); color: var(--text); box-shadow: 0 0 0 1px var(--border-strong); }
+/* Pastilla que se desliza (Segmented la mide): la opcion elegida queda sin fondo propio. */
+.tf-seg { position: relative; }
+.tf-seg button { position: relative; z-index: 1; transition: color .2s ease; }
+.tf-seg.has-pill button[aria-pressed="true"] { background: transparent; box-shadow: none; }
+.tf-seg-pill { position: absolute; top: 2px; bottom: 2px; left: 0; border-radius: var(--radius-sm); background: var(--surface-4); box-shadow: 0 0 0 1px var(--border-strong); transition: transform .28s cubic-bezier(.2,.8,.2,1), width .28s cubic-bezier(.2,.8,.2,1); }
+/* Contador tipo odometro (RollingNumber): cada digito es una columna 0-9. */
+.tf-roll { display: inline-flex; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tf-roll > span { white-space: pre; } /* el espacio antes de "US$" no se pierde dentro del flex */
+.tf-roll-digit { display: inline-block; height: 1lh; overflow: hidden; }
+.tf-roll-strip { display: flex; flex-direction: column; transition: transform 1.1s cubic-bezier(.16,1,.3,1); }
+.tf-roll-strip > span { display: block; height: 1lh; }
+@media (prefers-reduced-motion: reduce) {
+  .tf-roll-strip, .tf-seg-pill { transition: none; }
+}
 
 /* Chips: stage + temperature */
 .tf-chip { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 var(--space-2); border-radius: var(--radius-full); font: 500 12px/16px var(--font-sans); white-space: nowrap; }

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Icon } from "./Icon";
@@ -85,8 +85,24 @@ interface SegmentedProps<V extends string> {
 
 // Selector de 2-4 opciones (Segmented): Tablero / Lista, periodos.
 export function Segmented<V extends string>({ options, value, onChange, label, className }: SegmentedProps<V>) {
+  // Pastilla que se desliza bajo la opcion elegida (en vez de saltar de golpe).
+  const ref = useRef<HTMLDivElement>(null);
+  const [pill, setPill] = useState<{ x: number; w: number } | null>(null);
+  useLayoutEffect(() => {
+    const root = ref.current;
+    if (!root) return;
+    const measure = () => {
+      const el = root.querySelector<HTMLButtonElement>('button[aria-pressed="true"]');
+      setPill(el ? { x: el.offsetLeft, w: el.offsetWidth } : null);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(root);
+    return () => ro.disconnect();
+  }, [value, options.length]);
   return (
-    <div className={cn("tf-seg", className)} role="group" aria-label={label}>
+    <div ref={ref} className={cn("tf-seg", pill && "has-pill", className)} role="group" aria-label={label}>
+      {pill && <span className="tf-seg-pill" aria-hidden="true" style={{ width: pill.w, transform: `translateX(${pill.x}px)` }} />}
       {options.map((opt) => (
         <button key={opt.value} type="button" aria-pressed={opt.value === value} onClick={() => onChange(opt.value)}>
           {opt.icon && <Icon icon={opt.icon} />}
