@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Ellipsis, MailPlus, Trash2, UserCog } from "lucide-react";
 import type { Role, TeamMember } from "@/types";
 import { timeAgo } from "@/components/leads/leadMeta";
-import { useDismiss } from "@/hooks/useDismiss";
+import { useDismiss, useRowMenuStyle } from "@/hooks/useDismiss";
 import { Avatar, Button, Chip, Icon, Modal, Tag } from "@/components/ui/tourfy";
 
 interface AgentRowProps {
@@ -39,6 +39,7 @@ export default function AgentRow({ agent, chats, response, lastUsed, onChangeRol
   const ref = useRef<HTMLDivElement>(null);
   const close = useCallback(() => setMenuOpen(false), []);
   useDismiss(ref, menuOpen, close);
+  const menuStyle = useRowMenuStyle(ref, menuOpen, close);
   const pending = agent.status === "pending";
   const name = agent.full_name || agent.email;
   const last = lastUsed ?? agent.last_sign_in_at;
@@ -90,7 +91,7 @@ export default function AgentRow({ agent, chats, response, lastUsed, onChangeRol
               aria-label={t("optionsFor", { name })}
             />
             {menuOpen && (
-              <div role="menu" className="tf-menu" style={{ right: 0, top: "calc(100% + 4px)", textAlign: "left" }}>
+              <div role="menu" className="tf-menu" style={menuStyle ?? { visibility: "hidden" }}>
                 <button type="button" role="menuitem" className="tf-menu-item" onClick={() => run(() => onChangeRole(agent.role === "admin" ? "agent" : "admin"))}>
                   <Icon icon={UserCog} />
                   {agent.role === "admin" ? t("makeAgent") : t("makeAdmin")}

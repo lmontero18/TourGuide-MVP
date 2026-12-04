@@ -4,7 +4,7 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import type { LucideIcon } from "lucide-react";
 import { CircleCheck, CirclePause, CircleX, Clock, Ellipsis, Eye, FileText, Plus, Trash2 } from "lucide-react";
 import { Alert, Button, ButtonLink, Card, EmptyState, Icon, Modal, PageHeader, Table, Tag, Tr } from "@/components/ui/tourfy";
-import { useDismiss } from "@/hooks/useDismiss";
+import { useDismiss, useRowMenuStyle } from "@/hooks/useDismiss";
 import { currentMonth, useTemplateHistory } from "@/hooks/useTemplateHistory";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -62,6 +62,7 @@ function TemplateRow({ tpl, sends, onView, onDelete }: { tpl: WhatsAppTemplate; 
   const ref = useRef<HTMLDivElement>(null);
   const close = useCallback(() => setOpen(false), []);
   useDismiss(ref, open, close);
+  const menuStyle = useRowMenuStyle(ref, open, close);
   return (
     <Tr onOpen={onView}>
       <td className="tf-strong" style={{ wordBreak: "break-all" }}>{tpl.name}</td>
@@ -75,7 +76,7 @@ function TemplateRow({ tpl, sends, onView, onDelete }: { tpl: WhatsAppTemplate; 
         <div ref={ref} style={{ position: "relative", display: "inline-block" }}>
           <Button variant="ghost" size="sm" iconOnly icon={Ellipsis} onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-haspopup="menu" aria-label={t("list.options", { name: tpl.name })} />
           {open && (
-            <div role="menu" className="tf-menu" style={{ right: 0, top: "calc(100% + 4px)", textAlign: "left" }}>
+            <div role="menu" className="tf-menu" style={menuStyle ?? { visibility: "hidden" }}>
               <button type="button" role="menuitem" className="tf-menu-item" onClick={() => { close(); onView(); }}>
                 <Icon icon={Eye} />
                 {t("list.view")}
