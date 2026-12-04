@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { useContactLeads, type ConversationLead, type LeadPatch, type LeadWithContact } from "@/hooks/useLeads";
 import type { LeadField, LeadStatus } from "@/types";
-import { FICHA_FIELDS, STAGES, STAGE_COLOR, STAGE_KEY, TEMPERATURE, TEMP_KEY, formatMoney, isCurrentLead, timeAgo } from "./leadMeta";
+import { FICHA_FIELDS, STAGES, STAGE_COLOR, STAGE_KEY, TEMPERATURE, TEMP_KEY, formatMoney, isCurrentLead, showsTemperature, timeAgo } from "./leadMeta";
 import type { LucideIcon } from "lucide-react";
 import { ArrowRight, Banknote, Calendar, Check, ChevronDown, Copy, HeartHandshake, Languages, MapPin, Map as MapIcon, MessageSquare, Sparkles, Users, X } from "lucide-react";
 import { Alert, Button, ButtonLink, Icon, StageChip, TempChip } from "@/components/ui/tourfy";
@@ -415,7 +415,7 @@ export function LeadSidePanel({ lead, update, refresh, contactName, contactPhone
           {lead && (
             <div className="tf-row">
               <PanelStage lead={lead} update={update} />
-              {lead.intent && <TempChip temp={TEMP_KEY[lead.intent]}>{tTemp(TEMPERATURE[lead.intent].key)}</TempChip>}
+              {lead.intent && showsTemperature(lead.status) && <TempChip temp={TEMP_KEY[lead.intent]}>{tTemp(TEMPERATURE[lead.intent].key)}</TempChip>}
             </div>
           )}
         </div>

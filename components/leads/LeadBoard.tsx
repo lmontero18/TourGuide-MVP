@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Calendar, Check, Languages, MapPin, RefreshCw, Users } from "lucide-react";
 import type { LeadWithContact } from "@/hooks/useLeads";
 import type { LeadStatus } from "@/types";
-import { STAGES, STAGE_COLOR, STAGE_KEY, TEMPERATURE, TEMP_KEY, formatMoney, timeAgo } from "./leadMeta";
+import { STAGES, STAGE_COLOR, STAGE_KEY, TEMPERATURE, TEMP_KEY, formatMoney, showsTemperature, timeAgo } from "./leadMeta";
 import { cleanText } from "@/lib/leads/emptyValue";
 import { suggestAmount } from "@/lib/leads/quoteAmount";
 import { Button, Chip, Icon, KanbanColumn, LeadCard, StageChip, Table, TempChip, Tr } from "@/components/ui/tourfy";
@@ -69,9 +69,9 @@ function BoardCard({ lead, selected, onSelect, onMove, history }: { lead: LeadWi
         selected={selected}
         onOpen={onSelect}
         chips={
-          (lead.intent || (history && history.previous > 0)) && (
+          ((lead.intent && showsTemperature(lead.status)) || (history && history.previous > 0)) && (
             <>
-              {lead.intent && <TempChip temp={TEMP_KEY[lead.intent]}>{t(`temperature.${TEMPERATURE[lead.intent].key}`)}</TempChip>}
+              {lead.intent && showsTemperature(lead.status) && <TempChip temp={TEMP_KEY[lead.intent]}>{t(`temperature.${TEMPERATURE[lead.intent].key}`)}</TempChip>}
               {history && history.previous > 0 && (
                 <span title={t("recurrentHint", { booked: history.booked, previous: history.previous })}>
                   <Chip tone="negocio" icon={RefreshCw}>{t("recurrent")}</Chip>
@@ -180,7 +180,7 @@ export function LeadList({ leads, selectedId, onSelect }: Omit<LeadBoardProps, "
             <td style={{ fontWeight: 500 }}>{lead.contact?.name || lead.contact?.phone || t("unknownContact")}</td>
             <td style={{ color: "var(--text-2)" }}>{cleanText(lead.tour_interest) || "—"}</td>
             <td><StageChip stage={STAGE_KEY[lead.status]}>{t(`stages.${lead.status}`)}</StageChip></td>
-            <td>{lead.intent ? <TempChip temp={TEMP_KEY[lead.intent]}>{t(`temperature.${TEMPERATURE[lead.intent].key}`)}</TempChip> : "—"}</td>
+            <td>{lead.intent && showsTemperature(lead.status) ? <TempChip temp={TEMP_KEY[lead.intent]}>{t(`temperature.${TEMPERATURE[lead.intent].key}`)}</TempChip> : "—"}</td>
             <td style={{ color: "var(--text-2)" }}>{cleanText(lead.metadata?.travel_date) || "—"}</td>
             <td className="tf-r tf-num">{lead.amount != null ? formatMoney(lead.amount, lead.currency, locale) : "—"}</td>
             <td className="tf-r tf-num" style={{ color: "var(--text-3)" }}>{timeAgo(lead.updated_at, locale)}</td>

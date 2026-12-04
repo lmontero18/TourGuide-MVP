@@ -79,3 +79,7 @@ export const TEMP_KEY: Record<LeadIntent, TempKey> = {
   quoting: "tibio",
   ready: "caliente",
 };
+
+// Frio/Tibio/Caliente es para leads abiertos: en Reservado o Perdido ya no dice
+// nada y confunde (pedido de Luis, 4/12).
+export const showsTemperature = (status: string) => status !== "converted" && status !== "lost";
