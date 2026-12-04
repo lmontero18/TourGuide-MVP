@@ -18,6 +18,29 @@ export function normalizeBusinessHours(
   return { weekdays: raw, weekend: raw }
 }
 
+/**
+ * Rango de cada dia de la semana (0 = domingo, como Date.getDay), null si
+ * cierra. Con `days` (flag hoursByDay) usa ese; si no, lunes a viernes y
+ * sabado-domingo. Mismo criterio que la funcion SQL business_hours_for_day.
+ */
+export function expandDays(
+  raw: BusinessHours | WeeklyBusinessHours | null | undefined,
+): (BusinessHours | null)[] {
+  const hours = normalizeBusinessHours(raw)
+  if (Array.isArray(hours.days) && hours.days.length === 7) return hours.days.map((d) => d ?? null)
+  return [0, 1, 2, 3, 4, 5, 6].map((d) => (d === 0 || d === 6 ? hours.weekend : hours.weekdays))
+}
+
+/**
+ * Lo que se guarda: `days` mas weekdays/weekend sacados de ahi (el primer dia
+ * habil abierto y el sabado o domingo), para lo que todavia lee el formato de
+ * antes.
+ */
+export function weeklyFromDays(days: (BusinessHours | null)[]): WeeklyBusinessHours {
+  const weekdays = [1, 2, 3, 4, 5].map((d) => days[d]).find((r) => r) ?? DEFAULT_RANGE
+  return { weekdays, weekend: days[6] ?? days[0] ?? null, days }
+}
+
 const DAYS_ES = ['domingo', 'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado']
 const DAY_INDEX: Record<string, number> = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 }
 
@@ -37,7 +60,7 @@ function clock(
   timezone: string,
   now: Date,
 ) {
-  const hours = normalizeBusinessHours(raw)
+  const days = expandDays(raw)
   const parts = new Intl.DateTimeFormat('en-US', {
     timeZone: timezone,
     weekday: 'short',
@@ -48,7 +71,7 @@ function clock(
   const get = (type: string) => parts.find((p) => p.type === type)?.value ?? ''
   const today = DAY_INDEX[get('weekday')] ?? 0
   const time = `${get('hour')}:${get('minute')}`
-  const rangeFor = (day: number) => (day === 0 || day === 6 ? hours.weekend : hours.weekdays)
+  const rangeFor = (day: number) => days[day]
   const todayRange = rangeFor(today)
   const open = !!todayRange && time >= todayRange.start && time < todayRange.end
   return { today, time, rangeFor, todayRange, open }
@@ -102,9 +125,30 @@ export function handoffTimeNote(
  * Texto legible del horario para el prompt del bot.
  */
 export function describeBusinessHours(hours: WeeklyBusinessHours): string {
+  if (Array.isArray(hours.days) && hours.days.length === 7) return describeDays(hours.days)
   const weekdays = `Lunes a viernes: ${hours.weekdays.start} a ${hours.weekdays.end}.`
   const weekend = hours.weekend
     ? `Sabado y domingo: ${hours.weekend.start} a ${hours.weekend.end}.`
     : `Sabado y domingo: cerrado.`
   return `${weekdays} ${weekend}`
+}
+
+const DAY_NAMES = ['Domingo', 'Lunes', 'Martes', 'Miercoles', 'Jueves', 'Viernes', 'Sabado']
+
+// "Lunes a viernes: 08:00 a 17:00. Sabado: 08:00 a 12:00. Domingo: cerrado."
+// Junta los dias seguidos (de lunes a domingo) con el mismo horario.
+function describeDays(days: (BusinessHours | null)[]): string {
+  const order = [1, 2, 3, 4, 5, 6, 0]
+  const key = (d: number) => (days[d] ? `${days[d]!.start}-${days[d]!.end}` : 'closed')
+  const out: string[] = []
+  for (let i = 0; i < order.length; ) {
+    let j = i
+    while (j + 1 < order.length && key(order[j + 1]) === key(order[i])) j++
+    const from = DAY_NAMES[order[i]]
+    const label = i === j ? from : j === i + 1 ? `${from} y ${DAY_NAMES[order[j]].toLowerCase()}` : `${from} a ${DAY_NAMES[order[j]].toLowerCase()}`
+    const range = days[order[i]]
+    out.push(`${label}: ${range ? `${range.start} a ${range.end}` : 'cerrado'}.`)
+    i = j + 1
+  }
+  return out.join(' ')
 }

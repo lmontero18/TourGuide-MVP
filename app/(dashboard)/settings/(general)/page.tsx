@@ -15,8 +15,12 @@ import OrgLogoField from "@/components/settings/OrgLogoField";
 import ProGate from "@/components/plans/ProGate";
 import { useAuth } from "@/hooks/useAuth";
 import { hasFeature } from "@/lib/features";
-import { DEFAULT_RANGE, normalizeBusinessHours } from "@/lib/bot/businessHours";
-import type { Organization } from "@/types";
+import { DEFAULT_RANGE, expandDays, weeklyFromDays } from "@/lib/bot/businessHours";
+import type { BusinessHours, Organization, WeeklyBusinessHours } from "@/types";
+
+// Orden en pantalla: lunes a domingo (indice 0 = domingo, como Date.getDay).
+const WEEK = [1, 2, 3, 4, 5, 6, 0] as const;
+type Days = (BusinessHours | null)[];
 
 // La org viene de TanStack Query (compartida con Tours): con cache abre al
 // instante. El formulario se monta una vez con esos datos y es dueño de su
@@ -40,16 +44,23 @@ function SettingsForm({ initialOrg }: { initialOrg: Organization }) {
   const t = useTranslations("dashboard.settings");
   const queryClient = useQueryClient();
   const { featureFlags, setOrgBranding } = useAuth();
-  const initialHours = normalizeBusinessHours(initialOrg.bot_config?.business_hours);
+  // Flag hoursByDay: un horario por cada dia. Sin el flag, la pantalla de
+  // antes (lunes a viernes + fin de semana) edita los mismos 7 dias.
+  const byDay = hasFeature(featureFlags, "hoursByDay");
+  const initialDays = expandDays(initialOrg.bot_config?.business_hours);
   const [saving, setSaving] = useState(false);
 
   const [orgName, setOrgName] = useState(initialOrg.name);
   const [timezone, setTimezone] = useState(initialOrg.bot_config?.timezone ?? "America/Lima");
-  const [weekdaysStart, setWeekdaysStart] = useState(initialHours.weekdays.start);
-  const [weekdaysEnd, setWeekdaysEnd] = useState(initialHours.weekdays.end);
-  const [weekendClosed, setWeekendClosed] = useState(initialHours.weekend === null);
-  const [weekendStart, setWeekendStart] = useState(initialHours.weekend?.start ?? DEFAULT_RANGE.start);
-  const [weekendEnd, setWeekendEnd] = useState(initialHours.weekend?.end ?? DEFAULT_RANGE.end);
+  const [days, setDays] = useState<Days>(initialDays);
+  // Ultimo horario de cada dia: al volver a abrir un dia cerrado, vuelve ese.
+  const [memo, setMemo] = useState<BusinessHours[]>(initialDays.map((r) => r ?? DEFAULT_RANGE));
+  const setRange = (which: readonly number[], patch: Partial<BusinessHours>) => {
+    setDays((prev) => prev.map((r, i) => (which.includes(i) ? { ...(r ?? memo[i]), ...patch } : r)));
+    setMemo((prev) => prev.map((r, i) => (which.includes(i) ? { ...(days[i] ?? r), ...patch } : r)));
+  };
+  const setOpen = (which: readonly number[], open: boolean) =>
+    setDays((prev) => prev.map((r, i) => (which.includes(i) ? (open ? (r ?? memo[i]) : null) : r)));
   // Flag afterHoursOnly: el bot contesta solo fuera del horario de atencion.
   const canAfterHours = hasFeature(featureFlags, "afterHoursOnly");
   const [afterHoursOnly, setAfterHoursOnly] = useState(initialOrg.bot_config?.after_hours_only === true);
@@ -74,10 +85,7 @@ function SettingsForm({ initialOrg }: { initialOrg: Organization }) {
           name: orgName.trim(),
           bot_config: {
             timezone,
-            business_hours: {
-              weekdays: { start: weekdaysStart, end: weekdaysEnd },
-              weekend: weekendClosed ? null : { start: weekendStart, end: weekendEnd },
-            },
+            business_hours: hours,
             ...(canAfterHours ? { after_hours_only: afterHoursOnly } : {}),
           },
         }),
@@ -93,10 +101,7 @@ function SettingsForm({ initialOrg }: { initialOrg: Organization }) {
               bot_config: {
                 ...prev.bot_config,
                 timezone,
-                business_hours: {
-                  weekdays: { start: weekdaysStart, end: weekdaysEnd },
-                  weekend: weekendClosed ? null : { start: weekendStart, end: weekendEnd },
-                },
+                business_hours: hours,
                 ...(canAfterHours ? { after_hours_only: afterHoursOnly } : {}),
               },
             }
@@ -113,26 +118,23 @@ function SettingsForm({ initialOrg }: { initialOrg: Organization }) {
     }
   };
 
-  const savedHours = JSON.stringify(initialHours);
-  const hours = { weekdays: { start: weekdaysStart, end: weekdaysEnd }, weekend: weekendClosed ? null : { start: weekendStart, end: weekendEnd } };
-  const [baseline, setBaseline] = useState({ name: initialOrg.name, timezone: initialOrg.bot_config?.timezone ?? "America/Lima", hours: savedHours, afterHoursOnly: initialOrg.bot_config?.after_hours_only === true });
+  // Lo que se guarda. Con el flag van los 7 dias (y weekdays/weekend sacados
+  // de ahi); sin el flag, el formato de antes.
+  const toHours = (d: Days): WeeklyBusinessHours => (byDay ? weeklyFromDays(d) : { weekdays: d[1] ?? DEFAULT_RANGE, weekend: d[6] });
+  const hours = toHours(days);
+  const [baseline, setBaseline] = useState({ name: initialOrg.name, timezone: initialOrg.bot_config?.timezone ?? "America/Lima", hours: JSON.stringify(toHours(initialDays)), days: initialDays, afterHoursOnly: initialOrg.bot_config?.after_hours_only === true });
   const dirtyOrg = orgName !== baseline.name || timezone !== baseline.timezone;
   const dirtyHours = JSON.stringify(hours) !== baseline.hours || afterHoursOnly !== baseline.afterHoursOnly;
   const dirty = dirtyOrg || dirtyHours;
   const discard = () => {
-    const h = JSON.parse(baseline.hours) as typeof initialHours;
     setOrgName(baseline.name);
     setTimezone(baseline.timezone);
-    setWeekdaysStart(h.weekdays.start);
-    setWeekdaysEnd(h.weekdays.end);
-    setWeekendClosed(h.weekend === null);
-    setWeekendStart(h.weekend?.start ?? DEFAULT_RANGE.start);
-    setWeekendEnd(h.weekend?.end ?? DEFAULT_RANGE.end);
+    setDays(baseline.days);
     setAfterHoursOnly(baseline.afterHoursOnly);
   };
   const save = async () => {
     const ok = await handleSave();
-    if (ok) setBaseline({ name: orgName.trim(), timezone, hours: JSON.stringify(hours), afterHoursOnly });
+    if (ok) setBaseline({ name: orgName.trim(), timezone, hours: JSON.stringify(hours), days, afterHoursOnly });
   };
 
   const HoursRow = ({ label, start, end, onStart, onEnd }: { label: string; start: string; end: string; onStart: (v: string) => void; onEnd: (v: string) => void }) => (
@@ -175,12 +177,38 @@ function SettingsForm({ initialOrg }: { initialOrg: Organization }) {
       <section className="tf-card tf-section" style={{ gap: 4 }}>
         <h2 className="section-title" style={{ margin: 0 }}>{t("hours.title")}</h2>
         <span className="body" style={{ color: "var(--text-2)", marginBottom: 8 }}>{t("hours.sub")}</span>
-        {HoursRow({ label: t("hours.weekdays"), start: weekdaysStart, end: weekdaysEnd, onStart: setWeekdaysStart, onEnd: setWeekdaysEnd })}
-        {!weekendClosed && HoursRow({ label: t("hours.weekend"), start: weekendStart, end: weekendEnd, onStart: setWeekendStart, onEnd: setWeekendEnd })}
-        <label className="tf-row" style={{ paddingTop: 12, borderTop: "1px solid var(--border)", color: "var(--text-2)", cursor: "pointer" }}>
-          <input type="checkbox" checked={weekendClosed} onChange={(e) => setWeekendClosed(e.target.checked)} style={{ accentColor: "var(--accent)", width: 16, height: 16 }} />
-          <span className="body">{t("hours.closedWeekends")}</span>
-        </label>
+        {byDay ? (
+          <div className="tf-days" role="group" aria-label={t("hours.title")}>
+            {WEEK.map((d) => {
+              const range = days[d];
+              const name = t(`hours.days.${d}`);
+              return (
+                <div key={d} className="tf-day-row">
+                  <span className="label">{name}</span>
+                  <Switch checked={!!range} onChange={(open) => setOpen([d], open)} label={t("hours.openOn", { day: name })} />
+                  {range ? (
+                    <span className="tf-day-times">
+                      <span className="tf-input"><input type="time" value={range.start} onChange={(e) => setRange([d], { start: e.target.value })} aria-label={`${t("hours.opens")} ${name}`} /></span>
+                      <span className="caption" style={{ color: "var(--text-3)" }}>–</span>
+                      <span className="tf-input"><input type="time" value={range.end} onChange={(e) => setRange([d], { end: e.target.value })} aria-label={`${t("hours.closes")} ${name}`} /></span>
+                    </span>
+                  ) : (
+                    <span className="body" style={{ color: "var(--text-3)" }}>{t("hours.closed")}</span>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <>
+            {HoursRow({ label: t("hours.weekdays"), start: (days[1] ?? DEFAULT_RANGE).start, end: (days[1] ?? DEFAULT_RANGE).end, onStart: (v) => setRange([1, 2, 3, 4, 5], { start: v }), onEnd: (v) => setRange([1, 2, 3, 4, 5], { end: v }) })}
+            {days[6] && HoursRow({ label: t("hours.weekend"), start: days[6].start, end: days[6].end, onStart: (v) => setRange([0, 6], { start: v }), onEnd: (v) => setRange([0, 6], { end: v }) })}
+            <label className="tf-row" style={{ paddingTop: 12, borderTop: "1px solid var(--border)", color: "var(--text-2)", cursor: "pointer" }}>
+              <input type="checkbox" checked={!days[6]} onChange={(e) => setOpen([0, 6], !e.target.checked)} style={{ accentColor: "var(--accent)", width: 16, height: 16 }} />
+              <span className="body">{t("hours.closedWeekends")}</span>
+            </label>
+          </>
+        )}
         {canAfterHours && (
           <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 16, paddingTop: 12, marginTop: 4, borderTop: "1px solid var(--border)" }}>
             <span style={{ display: "flex", flexDirection: "column", gap: 2 }}>

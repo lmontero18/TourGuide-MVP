@@ -980,6 +980,17 @@
         "weekdays": "Weekdays (Mon–Fri)",
         "weekend": "Weekend (Sat–Sun)",
         "closedWeekends": "Closed on weekends",
+        "closed": "Closed",
+        "openOn": "Open on {day}",
+        "days": {
+          "0": "Sunday",
+          "1": "Monday",
+          "2": "Tuesday",
+          "3": "Wednesday",
+          "4": "Thursday",
+          "5": "Friday",
+          "6": "Saturday"
+        },
         "afterHoursOnly": "The bot only replies after hours",
         "afterHoursOnlyHint": "During business hours the bot stays quiet and chats wait for your team. After hours the bot replies as usual."
       },
