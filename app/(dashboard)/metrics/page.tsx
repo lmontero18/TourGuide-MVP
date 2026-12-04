@@ -17,6 +17,7 @@ import TemplatesCard from "@/components/metrics/TemplatesCard";
 import { downloadCsv } from "@/lib/csv";
 import TeamMetrics from "@/components/metrics/TeamMetrics";
 import BusinessMetrics from "@/components/metrics/BusinessMetrics";
+import BotOverview from "@/components/metrics/BotOverview";
 import { useBusinessMetrics } from "@/hooks/useBusinessMetrics";
 import { useTeamMetrics } from "@/hooks/useTeamMetrics";
 import { useAuth } from "@/hooks/useAuth";
@@ -71,7 +72,10 @@ export default function MetricsPage() {
   const [tab, setTab] = useState<"business" | "team" | "bot" | null>(null);
   // Starter abre en Bot, no en el candado.
   const activeTab = showTeam ? tab ?? (pro ? "business" : "bot") : "bot";
-  const business = useBusinessMetrics(period, showTeam && pro && activeTab === "business");
+  // Flag metricsV2: las tres pestañas con el diseño nuevo. Equipo tambien
+  // muestra quien espera, que viene de Negocio.
+  const v2 = hasFeature(featureFlags, "metricsV2");
+  const business = useBusinessMetrics(period, showTeam && pro && (activeTab === "business" || (v2 && activeTab === "team")));
   const team = useTeamMetrics(period, showTeam && (activeTab === "team" || (pro && activeTab === "business")));
 
   const active = data?.active_conversations ?? 0;
@@ -155,7 +159,7 @@ export default function MetricsPage() {
           {business.error ? (
             <Alert tone="error" title={t("loadError")} />
           ) : business.data ? (
-            <BusinessMetrics data={business.data} team={team.data} linkConversations={role !== "owner"} />
+            <BusinessMetrics data={business.data} team={team.data} linkConversations={role !== "owner"} v2={v2} />
           ) : (
             <MetricsSkeleton variant="business" />
           )}
@@ -165,7 +169,7 @@ export default function MetricsPage() {
           {team.error ? (
             <Alert tone="error" title={t("loadError")} />
           ) : team.data ? (
-            <TeamMetrics data={team.data} showSales={pro} />
+            <TeamMetrics data={team.data} showSales={pro} v2={v2} business={business.data} linkConversations={role !== "owner"} />
           ) : (
             <MetricsSkeleton variant="team" />
           )}
@@ -179,6 +183,7 @@ export default function MetricsPage() {
         {isEmpty && (
           <Alert tone="info" title={t("empty")} />
         )}
+        {v2 ? (data && <BotOverview data={data} usage={usage ?? null} history={history} />) : (<>
 
         {/* Top metric cards */}
         <div className="tf-g3">
@@ -243,6 +248,7 @@ export default function MetricsPage() {
         )}
 
         <TemplatesCard />
+        </>)}
         </>)}
       </div>
       )}

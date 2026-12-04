@@ -15,10 +15,12 @@ interface MetricCardProps {
   hint?: string;
   icon?: LucideIcon;
   primary?: boolean;
+  // Texto fijo abajo (ej. "antes: 5"), en lugar de "frente al periodo anterior".
+  foot?: string;
 }
 
 // Numero grande de Metricas (Kpi del design system).
-export default function MetricCard({ label, value, change, positive, note, hint, icon, primary }: MetricCardProps) {
+export default function MetricCard({ label, value, change, positive, note, hint, icon, primary, foot }: MetricCardProps) {
   const t = useTranslations("dashboard.metrics");
   return (
     <Kpi
@@ -34,7 +36,7 @@ export default function MetricCard({ label, value, change, positive, note, hint,
           </Delta>
         ) : undefined
       }
-      foot={change ? t("change") : note}
+      foot={foot ?? (change ? t("change") : note)}
     />
   );
 }

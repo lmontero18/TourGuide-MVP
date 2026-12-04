@@ -904,7 +904,17 @@
           "hours": "Los tiempos cuentan solo dentro del horario de atención de la agencia.",
           "unassigned": "{count, plural, one {# venta no tiene a quién atribuirse} other {# ventas no tienen a quién atribuirse}}: se marcaron antes de que Tourfy guardara quién cierra cada venta."
         },
-        "never": "nunca"
+        "never": "nunca",
+        "v2": {
+          "amongPeople": "{count, plural, =0 {sin ventas todavía} one {de # persona} other {entre # personas}}",
+          "inChats": "{count, plural, one {en # chat} other {en # chats}}",
+          "response": "Respuesta típica",
+          "inHours": "dentro del horario",
+          "salesHint": "Ventas / chats atendidos",
+          "fast": "Menos de 15 min",
+          "medium": "15 a 60 min",
+          "slow": "Más de 1 h"
+        }
       },
       "business": {
         "kpi": {
@@ -916,7 +926,8 @@
           "leadsHint": "Clientes que escribieron por WhatsApp y se volvieron oportunidad en el período.",
           "conversion": "Conversión",
           "conversionHint": "De las consultas que llegaron en el período, cuántas ya están marcadas como Reservado.",
-          "conversionNote": "{sales} de {leads} consultas"
+          "conversionNote": "{sales} de {leads} consultas",
+          "before": "antes: {value}"
         },
         "salesNote": "Vendido y Reservas cuentan solo las ventas que el equipo marca como Reservado en la ficha del cliente, con su monto. Si una venta se cierra pero no se marca, no aparece acá.",
         "funnel": {
@@ -928,20 +939,26 @@
             "converted": "Reservadas"
           },
           "lost": "{count, plural, one {# consulta perdida} other {# consultas perdidas}}",
-          "pctNote": "El porcentaje compara cada paso con el anterior."
+          "pctNote": "El porcentaje compara cada paso con el anterior.",
+          "total": "Conversión total:"
         },
         "tours": {
           "title": "Tours más pedidos",
           "empty": "Todavía no hay consultas con un tour en este período.",
           "leads": "{count, plural, one {# consulta} other {# consultas}}",
           "sales": "{count, plural, one {# reserva} other {# reservas}}",
-          "leadsWord": "{count, plural, one {consulta} other {consultas}}"
+          "leadsWord": "{count, plural, one {consulta} other {consultas}}",
+          "others": "Otros ({count} tours)",
+          "legendSales": "Reservas",
+          "legendOpen": "Consultas sin reservar",
+          "valueLabel": "{sales} reservas de {leads} consultas"
         },
         "waiting": {
           "title": "Clientes esperando ahora",
           "empty": "Nadie está esperando respuesta del equipo.",
           "unassigned": "sin asignar",
-          "more": "y {count} más"
+          "more": "y {count} más",
+          "count": "{count, plural, one {# cliente espera respuesta} other {# clientes esperan respuesta}}"
         },
         "care": {
           "title": "Atención del equipo",
@@ -953,10 +970,35 @@
           "handoffs": "El bot pasó y nadie respondió",
           "handoffsHint": "Veces que el bot pasó la conversación al equipo y nadie del equipo escribió después.",
           "handoffsValue": "{unanswered} de {total}",
-          "hoursNote": "Los tiempos cuentan solo dentro del horario de atención de la agencia."
-        }
+          "hoursNote": "Los tiempos cuentan solo dentro del horario de atención de la agencia.",
+          "clients": "{count, plural, one {cliente} other {clientes}}",
+          "ofTotal": "de {total}"
+        },
+        "salesNoteShort": "Vendido y Reservas solo cuentan ventas marcadas como Reservado en la ficha del cliente."
       },
-      "subtitle": "Cómo le va a tu agencia en WhatsApp: consultas, cotizaciones y reservas."
+      "subtitle": "Cómo le va a tu agencia en WhatsApp: consultas, cotizaciones y reservas.",
+      "v2": {
+        "before": "antes: {value}",
+        "summary": "Resumen del período",
+        "conversations": "Conversaciones",
+        "readyToClose": "Listos para cerrar",
+        "readyToCloseFoot": "el bot se los pasó al equipo",
+        "afterHoursFoot": "{count, plural, one {# mensaje recibido} other {# mensajes recibidos}}",
+        "activity": "Actividad",
+        "botAndTeam": "Bot y equipo",
+        "whoReplied": "Quién respondió a los clientes",
+        "botShare": "Bot · {count} ({pct}%)",
+        "agentShare": "Equipo · {count} ({pct}%)",
+        "clientMessages": "{count, plural, one {Los clientes enviaron # mensaje} other {Los clientes enviaron # mensajes}}",
+        "responseTime": "Tiempo de respuesta",
+        "bot": "Bot",
+        "team": "Equipo",
+        "responseNote": "Bot: cuánto tarda en contestar. Equipo: cuánto tarda en tomar un cliente que le pasó el bot.",
+        "costs": "Costos de WhatsApp (este mes)",
+        "ofFree": "de {free} mensajes gratis",
+        "templates": "{count, plural, one {plantilla} other {plantillas}}",
+        "costsNote": "Meta cobra a partir del mensaje 1.001 y por cada plantilla. Se reinicia el 1 de cada mes."
+      }
     },
     "settings": {
       "title": "Configuración",
