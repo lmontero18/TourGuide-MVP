@@ -1,10 +1,13 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import Link from "next/link";
+import { useCallback, useMemo, useRef, useState } from "react";
+import type { LucideIcon } from "lucide-react";
+import { CircleCheck, CirclePause, CircleX, Clock, Ellipsis, Eye, FileText, Plus, Trash2 } from "lucide-react";
+import { Alert, Button, ButtonLink, Card, EmptyState, Icon, Modal, PageHeader, Table, Tag, Tr } from "@/components/ui/tourfy";
+import { useDismiss } from "@/hooks/useDismiss";
+import { currentMonth, useTemplateHistory } from "@/hooks/useTemplateHistory";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import TopBar from "@/components/layout/TopBar";
 import TemplateForm, { EMPTY_DRAFT, type TemplateDraft } from "@/components/templates/TemplateForm";
 import TemplatePreview from "@/components/templates/TemplatePreview";
 import { useTemplates } from "@/hooks/useTemplates";
@@ -29,62 +32,63 @@ interface StarterContent {
   examples: Record<string, string>;
 }
 
-const STATUS_STYLE: Record<string, string> = {
-  APPROVED: "border-green-200 bg-green-50 text-green-700",
-  PENDING: "border-amber-200 bg-amber-50 text-amber-700",
-  REJECTED: "border-red-200 bg-red-50 text-red-700",
-  PAUSED: "border-slate-200 bg-slate-50 text-slate-600",
-  DISABLED: "border-slate-200 bg-slate-50 text-slate-600",
+// Estado de Meta -> color del chip (tokens semanticos).
+const STATUS_TONE: Record<string, { icon: LucideIcon; color: string; bg: string }> = {
+  APPROVED: { icon: CircleCheck, color: "var(--success-text)", bg: "var(--success-bg)" },
+  PENDING: { icon: Clock, color: "var(--warning-text)", bg: "var(--warning-bg)" },
+  REJECTED: { icon: CircleX, color: "var(--danger-text)", bg: "var(--danger-bg)" },
+  PAUSED: { icon: CirclePause, color: "var(--text-2)", bg: "var(--surface-3)" },
+  DISABLED: { icon: CirclePause, color: "var(--text-2)", bg: "var(--surface-3)" },
 };
 
-function TemplateCard({ tpl, onDelete }: { tpl: WhatsAppTemplate; onDelete: () => Promise<void> }) {
+const LANGUAGE_NAME: Record<string, string> = { es: "Español", es_ES: "Español", es_MX: "Español", en: "English", en_US: "English", en_GB: "English", pt_BR: "Português" };
+
+function StatusChip({ status }: { status: string }) {
   const t = useTranslations("dashboard.templates");
-  const [confirm, setConfirm] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const status = STATUS_STYLE[tpl.status] ? tpl.status : "PAUSED";
+  const key = STATUS_TONE[status] ? status : "PAUSED";
+  const tone = STATUS_TONE[key];
   return (
-    <article className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 md:grid-cols-[minmax(0,1fr)_280px]">
-      <div className="min-w-0 space-y-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <h3 className="text-sm font-bold text-navy-900 break-all">{tpl.name}</h3>
-          <span className={`rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${STATUS_STYLE[status]}`}>
-            {t(`status.${status}`)}
-          </span>
-          <span className="rounded-full border border-slate-200 px-2 py-0.5 text-[10px] font-semibold text-slate-500">{t(`category.${tpl.category}`)}</span>
-          <span className="text-[11px] text-slate-400">{tpl.language}</span>
-        </div>
-        {tpl.status === "REJECTED" && (
-          <p className="text-xs text-red-700">{t("rejectedReason", { reason: tpl.rejected_reason ?? "—" })}</p>
-        )}
-        {tpl.status === "PENDING" && <p className="text-xs text-amber-700">{t("pendingNote")}</p>}
-        {tpl.variables.length > 0 && (
-          <p className="text-[11px] text-slate-500">{t("variables")}: {tpl.variables.map((v) => `{{${v}}}`).join(", ")}</p>
-        )}
-        <div className="pt-1">
-          {confirm ? (
-            <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className="text-red-700">{t("deleteConfirm")}</span>
-              <button onClick={() => setConfirm(false)} className="font-medium text-slate-500 hover:text-navy-900">{t("form.cancel")}</button>
-              <button
-                disabled={busy}
-                onClick={async () => {
-                  setBusy(true);
-                  await onDelete();
-                  setBusy(false);
-                  setConfirm(false);
-                }}
-                className="rounded-lg bg-red-600 px-2.5 py-1 font-bold text-white hover:bg-red-700 disabled:opacity-50"
-              >
-                {t("deleteYes")}
+    <span className="tf-chip" style={{ color: tone.color, background: tone.bg }}>
+      <Icon icon={tone.icon} small />
+      {t(`status.${key}`)}
+    </span>
+  );
+}
+
+// Fila de la tabla de plantillas (14-PlantillasLista) con su menu.
+function TemplateRow({ tpl, sends, onView, onDelete }: { tpl: WhatsAppTemplate; sends: number; onView: () => void; onDelete: () => void }) {
+  const t = useTranslations("dashboard.templates");
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const close = useCallback(() => setOpen(false), []);
+  useDismiss(ref, open, close);
+  return (
+    <Tr onOpen={onView}>
+      <td className="tf-strong" style={{ wordBreak: "break-all" }}>{tpl.name}</td>
+      <td><Tag>{t(`category.${tpl.category}`)}</Tag></td>
+      <td>{LANGUAGE_NAME[tpl.language] ?? tpl.language}</td>
+      <td><StatusChip status={tpl.status} /></td>
+      <td className="tf-num">
+        {tpl.status === "APPROVED" ? sends : tpl.status === "PENDING" ? t("list.availableWhenApproved") : tpl.status === "REJECTED" ? t("list.fixAndResend") : "—"}
+      </td>
+      <td className="tf-r" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+        <div ref={ref} style={{ position: "relative", display: "inline-block" }}>
+          <Button variant="ghost" size="sm" iconOnly icon={Ellipsis} onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-haspopup="menu" aria-label={t("list.options", { name: tpl.name })} />
+          {open && (
+            <div role="menu" className="tf-menu" style={{ right: 0, top: "calc(100% + 4px)", textAlign: "left" }}>
+              <button type="button" role="menuitem" className="tf-menu-item" onClick={() => { close(); onView(); }}>
+                <Icon icon={Eye} />
+                {t("list.view")}
+              </button>
+              <button type="button" role="menuitem" className="tf-menu-item tf-menu-item--danger" onClick={() => { close(); onDelete(); }}>
+                <Icon icon={Trash2} />
+                {t("delete")}
               </button>
             </div>
-          ) : (
-            <button onClick={() => setConfirm(true)} className="text-xs font-medium text-slate-400 hover:text-red-600">{t("delete")}</button>
           )}
         </div>
-      </div>
-      <TemplatePreview header={tpl.header} body={tpl.body} footer={tpl.footer} buttons={tpl.buttons} />
-    </article>
+      </td>
+    </Tr>
   );
 }
 
@@ -93,6 +97,16 @@ export default function TemplatesPage() {
   const locale = useLocale();
   const { templates, connected, error, create, remove } = useTemplates();
   const [draft, setDraft] = useState<TemplateDraft | null>(null);
+  const [viewing, setViewing] = useState<WhatsAppTemplate | null>(null);
+  const [deleting, setDeleting] = useState<WhatsAppTemplate | null>(null);
+  const [busy, setBusy] = useState(false);
+  // Envios del mes por plantilla (mismo dato que el historial de abajo).
+  const { data: sendsThisMonth } = useTemplateHistory(currentMonth());
+  const sendsByName = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const r of sendsThisMonth ?? []) map.set(r.template_name, (map.get(r.template_name) ?? 0) + 1);
+    return map;
+  }, [sendsThisMonth]);
   // Idioma de la plantilla por defecto = idioma del panel.
   const language = locale === "en" ? "en_US" : "es";
   const emptyDraft = useMemo<TemplateDraft>(() => ({ ...EMPTY_DRAFT, language }), [language]);
@@ -104,96 +118,161 @@ export default function TemplatesPage() {
       }),
     [t, emptyDraft]
   );
+  const rejected = templates?.find((tpl) => tpl.status === "REJECTED");
+  const hasTemplates = !!templates && templates.length > 0;
 
   return (
-    <div className="flex h-full flex-col">
-      <TopBar title={t("title")}>
-        {!draft && connected && (
-          <button
-            onClick={() => setDraft(emptyDraft)}
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-navy-900 px-3 text-xs font-bold text-white hover:bg-navy-800"
-          >
-            + {t("new")}
-          </button>
-        )}
-      </TopBar>
+    <div className="tf-page">
+      <PageHeader
+        title={t("title")}
+        description={t("intro")}
+        actions={
+          !draft &&
+          connected && (
+            <Button variant="primary" icon={Plus} onClick={() => setDraft(emptyDraft)}>
+              {t("new")}
+            </Button>
+          )
+        }
+      />
 
-      <div className="flex-1 overflow-y-auto p-5">
-        <div className="mx-auto max-w-5xl space-y-5">
-          <p className="max-w-2xl text-sm text-slate-500">{t("intro")}</p>
+      {!connected && (
+        <Alert tone="warning" title={t("notConnected")} actions={<ButtonLink href="/settings/whatsapp" size="sm">{t("connect")}</ButtonLink>} />
+      )}
 
-          {!connected && (
-            <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
-              {t("notConnected")}{" "}
-              <Link href="/settings/whatsapp" className="font-semibold underline">{t("connect")}</Link>
-            </div>
-          )}
+      {draft && (
+        <Card title={t("new")} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          <TemplateForm
+            key={draft.title}
+            initial={draft}
+            onCancel={() => setDraft(null)}
+            onSubmit={async (input) => {
+              const res = await create(input);
+              if (res.ok) {
+                toast.success(t("sentToReview"));
+                setDraft(null);
+              }
+              return res;
+            }}
+          />
+        </Card>
+      )}
 
-          {draft && (
-            <section className="rounded-2xl border border-slate-200 bg-white p-5">
-              <h2 className="mb-4 text-sm font-bold text-navy-900">{t("new")}</h2>
-              <TemplateForm
-                key={draft.title}
-                initial={draft}
-                onCancel={() => setDraft(null)}
-                onSubmit={async (input) => {
-                  const res = await create(input);
-                  if (res.ok) {
-                    toast.success(t("sentToReview"));
-                    setDraft(null);
-                  }
-                  return res;
-                }}
-              />
-            </section>
-          )}
+      {error && <Alert tone="error" title={t("loadError")} />}
 
-          {!draft && connected && (
-            <section>
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">{t("startersTitle")}</p>
-              <div className="grid gap-3 sm:grid-cols-3">
-                {starters.map((s) => (
-                  <button
-                    key={s.key}
-                    onClick={() => setDraft(s)}
-                    className="rounded-2xl border border-slate-200 bg-white p-4 text-left transition-colors hover:border-slate-300"
-                  >
-                    <p className="text-sm font-bold text-navy-900">{s.title}</p>
-                    <p className="mt-1 line-clamp-3 text-xs text-slate-500">{s.body}</p>
-                    <p className="mt-2 text-[11px] font-semibold text-blue-600">{t("useStarter")}</p>
-                  </button>
-                ))}
-              </div>
-            </section>
-          )}
+      {rejected && !draft && (
+        <Alert tone="error" title={t("list.rejectedTitle", { name: rejected.name })}>
+          {t("rejectedReason", { reason: rejected.rejected_reason ?? "—" })}
+        </Alert>
+      )}
 
-          {error && <p className="text-sm text-red-600">{t("loadError")}</p>}
-          {!templates && !error && connected && (
-            <div className="space-y-3">
-              <TemplateCardSkeleton />
-              <TemplateCardSkeleton nameWidth="w-28" />
-            </div>
-          )}
-          {templates && templates.length === 0 && connected && !draft && (
-            <p className="rounded-2xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">{t("empty")}</p>
-          )}
-          <div className="space-y-3">
-            {templates?.map((tpl) => (
-              <TemplateCard
-                key={tpl.id}
-                tpl={tpl}
-                onDelete={async () => {
-                  const res = await remove(tpl.name);
-                  if (res.ok) toast.success(t("deleted"));
-                  else toast.error(res.error || t("errors.delete"));
-                }}
-              />
+      {!templates && !error && connected && (
+        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+          <TemplateCardSkeleton />
+          <TemplateCardSkeleton nameWidth="w-28" />
+        </div>
+      )}
+
+      {templates && templates.length === 0 && connected && !draft && (
+        <EmptyState
+          icon={FileText}
+          title={t("emptyTitle")}
+          action={
+            <Button variant="primary" icon={Plus} onClick={() => setDraft(emptyDraft)}>
+              {t("create")}
+            </Button>
+          }
+        >
+          {t("emptyText")}
+        </EmptyState>
+      )}
+
+      {hasTemplates && (
+        <Table>
+          <thead>
+            <tr>
+              <th>{t("list.template")}</th>
+              <th>{t("list.category")}</th>
+              <th>{t("list.language")}</th>
+              <th>{t("list.status")}</th>
+              <th>{t("list.sends")}</th>
+              <th className="tf-r"><span className="tf-sr">{t("list.actions")}</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {templates.map((tpl) => (
+              <TemplateRow key={tpl.id} tpl={tpl} sends={sendsByName.get(tpl.name) ?? 0} onView={() => setViewing(tpl)} onDelete={() => setDeleting(tpl)} />
+            ))}
+          </tbody>
+        </Table>
+      )}
+
+      {!draft && connected && (
+        <section style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+          <h2 className="section-title" style={{ margin: 0 }}>{t("startersTitle")}</h2>
+          <div className="tf-g3">
+            {starters.map((s) => (
+              <article key={s.key} className="tf-card" style={{ padding: 16, display: "flex", flexDirection: "column", gap: 12, borderRadius: "var(--radius-xl)" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+                  <h3 className="item-title" style={{ margin: 0 }}>{s.title}</h3>
+                  <Tag>{t(`category.${s.category}`)}</Tag>
+                </div>
+                <div className="tf-bubble tf-bubble--agent line-clamp-4" style={{ borderBottomRightRadius: 4 }}>{s.body}</div>
+                <Button size="sm" onClick={() => setDraft(s)} style={{ alignSelf: "flex-start" }}>
+                  {t("useStarter")}
+                </Button>
+              </article>
             ))}
           </div>
+        </section>
+      )}
 
-          {connected && <TemplateHistory />}
-        </div>
-      </div>
+      {connected && <TemplateHistory />}
+
+      <Modal open={!!viewing} onClose={() => setViewing(null)} title={viewing?.name ?? ""} closeLabel={t("list.close")}>
+        {viewing && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+            <div className="tf-row">
+              <StatusChip status={viewing.status} />
+              <Tag>{t(`category.${viewing.category}`)}</Tag>
+            </div>
+            {viewing.status === "PENDING" && <p className="caption" style={{ margin: 0, color: "var(--warning-text)" }}>{t("pendingNote")}</p>}
+            {viewing.variables.length > 0 && (
+              <p className="caption" style={{ margin: 0, color: "var(--text-2)" }}>{t("variables")}: {viewing.variables.map((v) => `{{${v}}}`).join(", ")}</p>
+            )}
+            <TemplatePreview header={viewing.header} body={viewing.body} footer={viewing.footer} buttons={viewing.buttons} />
+          </div>
+        )}
+      </Modal>
+
+      <Modal
+        open={!!deleting}
+        onClose={() => setDeleting(null)}
+        title={t("deleteConfirm")}
+        closeLabel={t("form.cancel")}
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setDeleting(null)}>{t("form.cancel")}</Button>
+            <Button
+              variant="danger"
+              disabled={busy}
+              onClick={async () => {
+                if (!deleting) return;
+                setBusy(true);
+                const res = await remove(deleting.name);
+                setBusy(false);
+                setDeleting(null);
+                if (res.ok) toast.success(t("deleted"));
+                else toast.error(res.error || t("errors.delete"));
+              }}
+            >
+              {t("deleteYes")}
+            </Button>
+          </>
+        }
+      >
+        <p className="body" style={{ margin: 0, color: "var(--text-2)" }}>{deleting?.name}</p>
+      </Modal>
     </div>
   );
 }

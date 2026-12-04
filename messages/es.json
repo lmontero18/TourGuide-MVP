@@ -1158,10 +1158,10 @@
     },
     "templates": {
       "title": "Plantillas de WhatsApp",
-      "intro": "Las plantillas son mensajes aprobados por Meta que te permiten escribirle a un cliente después de las 24 horas desde su último mensaje. Meta revisa cada plantilla (puede tardar hasta 24 h) y cobra por cada envío.",
+      "intro": "Mensajes aprobados por Meta para escribirle a un cliente después de 24 horas desde su último mensaje. Meta revisa cada plantilla (hasta 24 h) y cobra cada envío.",
       "new": "Nueva plantilla",
       "startersTitle": "Empieza con una de estas",
-      "useStarter": "Usar como base →",
+      "useStarter": "Usar como base",
       "loading": "Cargando plantillas…",
       "loadError": "No pudimos cargar las plantillas desde Meta. Recarga la página.",
       "empty": "Todavía no hay plantillas. Crea la primera o empieza con una de las sugeridas.",
@@ -1293,6 +1293,23 @@
         "cardTitle": "Plantillas enviadas este mes",
         "cardSub": "Meta cobra cada plantilla; las de marketing cuestan más que las de utilidad.",
         "seeHistory": "Ver historial"
+      },
+      "emptyTitle": "Todavía no tienes plantillas",
+      "emptyText": "Sin una plantilla aprobada no puedes retomar a los clientes que dejaron de escribir hace más de 24 horas.",
+      "create": "Crear plantilla",
+      "list": {
+        "template": "Plantilla",
+        "category": "Categoría",
+        "language": "Idioma",
+        "status": "Estado",
+        "sends": "Envíos este mes",
+        "actions": "Acciones",
+        "availableWhenApproved": "Disponible al aprobarse",
+        "fixAndResend": "Corrígela y envíala de nuevo",
+        "options": "Opciones de {name}",
+        "view": "Ver plantilla",
+        "close": "Cerrar",
+        "rejectedTitle": "Meta rechazó {name}"
       }
     },
     "connectWhatsApp": {

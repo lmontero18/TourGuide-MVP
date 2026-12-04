@@ -139,3 +139,10 @@
 .tf-g4.tf-g4--lead { grid-template-columns: 1.4fr 1fr 1fr 1fr; }
 @media (max-width: 1100px) { .tf-g4.tf-g4--lead { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 820px) { .tf-g4.tf-g4--lead { grid-template-columns: minmax(0, 1fr); } }
+
+/* Inputs sueltos (formularios que todavia no usan Field): mismo aspecto que .tf-input */
+.tf-control { display: block; width: 100%; box-sizing: border-box; min-height: var(--control-md); padding: 6px var(--space-3); border-radius: var(--radius-md); background: var(--surface-3); border: 1px solid var(--border-control); color: var(--text); font: 400 13px/20px var(--font-sans); outline: none; }
+.tf-control::placeholder { color: var(--text-3); }
+.tf-control:focus-visible { border-color: var(--focus); outline: 1px solid var(--focus); outline-offset: 0; }
+.tf-control:disabled { opacity: .5; }
+.tf-control-label { display: block; margin-bottom: 6px; }

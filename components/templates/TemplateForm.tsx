@@ -2,6 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
+import { Send } from "lucide-react";
+import { Alert, Button } from "@/components/ui/tourfy";
 import TemplatePreview from "./TemplatePreview";
 import type { NewTemplate } from "@/hooks/useTemplates";
 
@@ -105,9 +107,8 @@ export default function TemplateForm({ initial, onSubmit, onCancel }: TemplateFo
     }
   }
 
-  const input =
-    "w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-navy-900 placeholder:text-slate-400 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20";
-  const label = "block text-xs font-semibold text-navy-900 mb-1.5";
+  const input = "tf-control";
+  const label = "tf-field-label tf-control-label";
 
   return (
     <form onSubmit={submit} className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
@@ -230,13 +231,13 @@ export default function TemplateForm({ initial, onSubmit, onCancel }: TemplateFo
           </div>
         </div>
 
-        {error && <p className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">{error}</p>}
+        {error && <Alert tone="error" title={error} />}
 
         <div className="flex justify-end gap-2">
-          <button type="button" onClick={onCancel} className="h-9 rounded-lg px-4 text-xs font-medium text-slate-500 hover:text-navy-900">{t("form.cancel")}</button>
-          <button type="submit" disabled={!canSubmit} className="h-9 rounded-lg bg-navy-900 px-4 text-xs font-bold text-white hover:bg-navy-800 disabled:opacity-40">
+          <Button variant="ghost" onClick={onCancel}>{t("form.cancel")}</Button>
+          <Button type="submit" variant="primary" icon={Send} disabled={!canSubmit}>
             {sending ? `${t("form.submit")}…` : t("form.submit")}
-          </button>
+          </Button>
         </div>
       </div>
 

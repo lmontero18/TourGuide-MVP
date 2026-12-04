@@ -1161,7 +1161,7 @@
       "intro": "Templates are Meta-approved messages that let you write to a customer more than 24 hours after their last message. Meta reviews each template (up to 24 h) and charges per send.",
       "new": "New template",
       "startersTitle": "Start from one of these",
-      "useStarter": "Use as a base →",
+      "useStarter": "Use as a base",
       "loading": "Loading templates…",
       "loadError": "We couldn't load templates from Meta. Reload the page.",
       "empty": "No templates yet. Create the first one or start from a suggestion.",
@@ -1293,6 +1293,23 @@
         "cardTitle": "Templates sent this month",
         "cardSub": "Meta charges for every template; marketing ones cost more than utility ones.",
         "seeHistory": "See history"
+      },
+      "emptyTitle": "You don't have templates yet",
+      "emptyText": "Without an approved template you can't reach customers who stopped writing more than 24 hours ago.",
+      "create": "Create template",
+      "list": {
+        "template": "Template",
+        "category": "Category",
+        "language": "Language",
+        "status": "Status",
+        "sends": "Sends this month",
+        "actions": "Actions",
+        "availableWhenApproved": "Available once approved",
+        "fixAndResend": "Fix it and send it again",
+        "options": "Options for {name}",
+        "view": "View template",
+        "close": "Close",
+        "rejectedTitle": "Meta rejected {name}"
       }
     },
     "connectWhatsApp": {
