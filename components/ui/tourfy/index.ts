@@ -29,3 +29,4 @@ export { Switch } from "./Switch";
 export { Table, Tr } from "./Table";
 export { LeadCard } from "./LeadCard";
 export { KanbanColumn } from "./KanbanColumn";
+export { Toaster } from "./Toaster";

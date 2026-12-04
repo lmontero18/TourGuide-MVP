@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { TourfyTheme } from "@/components/ui/tourfy";
+import { Toaster, TourfyTheme } from "@/components/ui/tourfy";
 import DashboardShell from "@/components/layout/DashboardShell";
 import { APP_ROOT_ID, APP_THEME_COOKIE, parseAppTheme } from "@/components/layout/theme";
 import { createClient } from "@/lib/supabase/server";
@@ -30,6 +30,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   return (
     <TourfyTheme id={APP_ROOT_ID} theme={theme} className="tf-app">
       <DashboardShell theme={theme}>{children}</DashboardShell>
+      <Toaster theme={theme} />
     </TourfyTheme>
   );
 }
