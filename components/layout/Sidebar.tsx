@@ -14,6 +14,7 @@ import {
   FileText,
   Lock,
   LogOut,
+  MessageCircle,
   MessageSquare,
   Settings,
   Users,
@@ -22,7 +23,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useDismiss } from "@/hooks/useDismiss";
 import { useOrganization } from "@/hooks/useOrganization";
 import { useConversationsContext } from "@/components/providers/ConversationsProvider";
-import FeedbackDialog, { FeedbackMenuItem } from "@/components/feedback/FeedbackButton";
+import FeedbackDialog from "@/components/feedback/FeedbackButton";
 import NotificationBell from "@/components/notifications/NotificationBell";
 import WhatsNew from "@/components/layout/WhatsNew";
 import ThemeToggle from "@/components/layout/ThemeToggle";
@@ -108,6 +109,8 @@ export default function Sidebar({ theme }: { theme: AppTheme }) {
   const tLock = useTranslations("dashboard.proLock");
   const { role, featureFlags, orgName, orgLogoPath } = useAuth();
   const { unreadTotal } = useConversationsContext();
+  const tFeedback = useTranslations("dashboard.feedback");
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const isAdmin = role === "admin";
   // Tours sin precio: el bot no los puede cotizar (mismo dato que la alerta de
   // Tours). La org ya la comparten Tours y Configuracion (react-query).
@@ -185,6 +188,14 @@ export default function Sidebar({ theme }: { theme: AppTheme }) {
       })}
 
       <div style={{ marginTop: "auto", display: "flex", flexDirection: "column", gap: 8 }}>
+        {/* Comentarios para el equipo de Tourfy: a la vista, no escondido en el menu del usuario */}
+        <div className="tf-nav" style={{ paddingBottom: 0 }}>
+          <button type="button" className="tf-nav-item" onClick={() => setFeedbackOpen(true)}>
+            <Icon icon={MessageCircle} />
+            {tFeedback("button")}
+          </button>
+        </div>
+        <FeedbackDialog open={feedbackOpen} onClose={() => setFeedbackOpen(false)} />
         <div style={{ position: "relative", display: "flex", alignItems: "center", gap: 4, padding: 8, borderTop: "1px solid var(--border)" }}>
           <UserMenu />
           <ThemeToggle initial={theme} />
@@ -202,7 +213,7 @@ export default function Sidebar({ theme }: { theme: AppTheme }) {
   );
 }
 
-// Usuario al pie del menu: abre hacia arriba con idioma, comentarios y salir.
+// Usuario al pie del menu: abre hacia arriba con idioma y salir.
 export function UserMenu() {
   const t = useTranslations("dashboard.topbar");
   const tAgents = useTranslations("dashboard.agents");
@@ -211,7 +222,6 @@ export function UserMenu() {
   const locale = useLocale() as Locale;
   const [open, setOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
-  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const ref = useRef<HTMLDivElement>(null);
   const close = useCallback(() => setOpen(false), []);
@@ -260,12 +270,6 @@ export function UserMenu() {
             />
           </div>
           <div className="tf-menu-sep" />
-          <FeedbackMenuItem
-            onClick={() => {
-              close();
-              setFeedbackOpen(true);
-            }}
-          />
           <form
             action={async () => {
               setLoggingOut(true);
@@ -281,7 +285,6 @@ export function UserMenu() {
           </form>
         </div>
       )}
-      <FeedbackDialog open={feedbackOpen} onClose={() => setFeedbackOpen(false)} />
     </div>
   );
 }
