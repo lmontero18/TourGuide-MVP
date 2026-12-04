@@ -161,3 +161,24 @@
 @media (max-width: 820px) { .tf-hours-row { grid-template-columns: 1fr 1fr; } .tf-hours-row > .label { grid-column: 1 / -1; padding-bottom: 0 !important; } }
 .tf-self-start { align-self: flex-start; }
 .tf-tag { flex: none; white-space: nowrap; }
+
+/* Chips que son boton (cambiar etapa): button.tf-chip hace all: unset y le
+   ganaba al color del modificador; se lo devolvemos. */
+button.tf-chip.tf-chip--nuevo { color: var(--stage-nuevo-text); background: var(--stage-nuevo-bg); }
+button.tf-chip.tf-chip--cotizando { color: var(--stage-cotizando-text); background: var(--stage-cotizando-bg); }
+button.tf-chip.tf-chip--listo { color: var(--stage-listo-text); background: var(--stage-listo-bg); }
+button.tf-chip.tf-chip--reservado { color: var(--stage-reservado-text); background: var(--stage-reservado-bg); }
+button.tf-chip.tf-chip--perdido { color: var(--stage-perdido-text); background: var(--stage-perdido-bg); }
+button.tf-chip.tf-chip--frio { color: var(--temp-frio-text); background: var(--temp-frio-bg); }
+button.tf-chip.tf-chip--tibio { color: var(--temp-tibio-text); background: var(--temp-tibio-bg); }
+button.tf-chip.tf-chip--caliente { color: var(--temp-caliente-text); background: var(--temp-caliente-bg); }
+button.tf-chip.tf-chip--neutral { color: var(--text-2); background: var(--surface-3); }
+button.tf-chip.tf-chip--bot { color: var(--info-text); background: var(--info-bg); }
+button.tf-chip.tf-chip--negocio { color: var(--negocio-text); background: var(--negocio-bg); }
+
+/* Ficha: editar un dato en el lugar, sin que el texto salte ni un borde blanco grueso */
+.tf-panel .tf-input.tf-inline-input { height: 28px; margin: -4px -9px; width: calc(100% + 18px); padding: 0 8px; border-color: var(--border-strong); background: var(--surface-3); }
+.tf-panel .tf-input.tf-inline-input.tf-input--area { height: auto; min-height: 56px; align-items: flex-start; padding: 4px 8px; }
+.tf-panel .tf-input.tf-inline-input:focus-within { outline: none; border-color: var(--text-3); }
+.tf-panel .tf-dl dt { align-self: start; min-height: 20px; }
+.tf-next > .tf-ic-sm { flex: none; margin-top: 3px; }

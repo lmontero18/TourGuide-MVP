@@ -10,6 +10,7 @@ import type { LucideIcon } from "lucide-react";
 import { ArrowRight, Banknote, Calendar, Check, ChevronDown, Copy, HeartHandshake, Languages, MapPin, Map as MapIcon, MessageSquare, Sparkles, Users, X } from "lucide-react";
 import { Alert, Button, ButtonLink, Icon, StageChip, TempChip } from "@/components/ui/tourfy";
 import { useDismiss } from "@/hooks/useDismiss";
+import { formatPhone } from "@/lib/utils";
 import { formatQuote, groupCount, parseQuote, suggestAmount, type SuggestedAmount } from "@/lib/leads/quoteAmount";
 import { cleanText } from "@/lib/leads/emptyValue";
 import { useAuth } from "@/hooks/useAuth";
@@ -84,11 +85,11 @@ function InlineText({
 
   if (editing) {
     return (
-      <div className={multiline ? "tf-input tf-input--area" : "tf-input"} style={multiline ? { minHeight: 72 } : { height: 32 }}>
+      <div className={multiline ? "tf-input tf-input--area tf-inline-input" : "tf-input tf-inline-input"}>
         {multiline ? (
           <textarea
             autoFocus
-            rows={3}
+            rows={2}
             aria-label={label}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
@@ -396,7 +397,7 @@ export function LeadSidePanel({ lead, update, refresh, contactName, contactPhone
       <div className="tf-panel-head">
         <div style={{ display: "flex", flexDirection: "column", gap: 8, minWidth: 0 }}>
           <h2 className="section-title" style={{ margin: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{name}</h2>
-          {contactName && contactPhone && <span className="mono" style={{ color: "var(--text-3)", marginTop: -4 }}>{contactPhone}</span>}
+          {contactName && contactPhone && <span className="caption tf-num" style={{ color: "var(--text-3)", marginTop: -4 }}>{formatPhone(contactPhone)}</span>}
           {lead && (
             <div className="tf-row">
               <PanelStage lead={lead} update={update} />
