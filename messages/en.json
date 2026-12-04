@@ -303,6 +303,8 @@
     },
     "sidebar": {
       "conversations": "Conversations",
+      "conversationsClients": "Customer conversations",
+      "businessConversations": "Business conversations",
       "tours": "Tours & FAQs",
       "metrics": "Metrics",
       "templates": "Templates",
@@ -1643,6 +1645,7 @@
       "timeInvalid": "The pickup time isn't valid (e.g. 6:45)."
     },
     "inbox": {
+      "businessTitle": "Business",
       "title": "Inbox",
       "toAnswerCount": "{count} to answer",
       "overADay": "{count} over a day",

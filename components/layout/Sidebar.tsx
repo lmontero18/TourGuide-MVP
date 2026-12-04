@@ -12,6 +12,7 @@ import {
   ChartColumn,
   ChartNoAxesColumn,
   FileText,
+  Handshake,
   Lock,
   LogOut,
   MessageCircle,
@@ -53,6 +54,8 @@ interface NavItem {
 
 export const NAV_ITEMS: NavItem[] = [
   { key: "conversations", href: "/conversations", icon: MessageSquare, section: "work" },
+  // Agencias, proveedores y socios: su propia bandeja (antes era una pestaña).
+  { key: "businessConversations", href: "/conversations/business", icon: Handshake, section: "work", feature: "businessContacts" },
   { key: "leads", href: "/leads", icon: ChartNoAxesColumn, section: "work", proFeature: "leadsBoard" },
   { key: "bookings", href: "/bookings", icon: CalendarDays, section: "work", feature: "bookings", proFeature: "bookings" },
   { key: "metrics", href: "/metrics", icon: ChartColumn, section: "business", adminOnly: true, ownerVisible: true },
@@ -71,6 +74,11 @@ const SECTIONS: { key: NavSection; label: string }[] = [
 ];
 
 const LOCALE_LABELS: Record<Locale, string> = { es: "Español", en: "English" };
+
+// Con negocios aparte, "Conversaciones" pasa a "Conversaciones de clientes".
+export function navLabel(key: string, featureFlags: OrgFeatureFlags | null) {
+  return key === "conversations" && hasFeature(featureFlags, "businessContacts") ? "conversationsClients" : key;
+}
 
 // En Starter, los items de Pro siguen en el menu con un candado (CODE-202).
 export function isNavLocked(item: NavItem, featureFlags: OrgFeatureFlags | null) {
@@ -172,7 +180,7 @@ export default function Sidebar({ theme }: { theme: AppTheme }) {
                   aria-current={item.href === active ? "page" : undefined}
                 >
                   <Icon icon={item.icon} />
-                  {t(item.key)}
+                  {t(navLabel(item.key, featureFlags))}
                   {locked && (
                     <span title={tLock("menuLocked")} style={{ display: "inline-flex", color: "var(--text-3)" }}>
                       <Icon icon={Lock} small />

@@ -303,6 +303,8 @@
     },
     "sidebar": {
       "conversations": "Conversaciones",
+      "conversationsClients": "Conversaciones de clientes",
+      "businessConversations": "Conversaciones de negocios",
       "tours": "Tours y preguntas",
       "metrics": "Métricas",
       "templates": "Plantillas",
@@ -1643,6 +1645,7 @@
       "timeInvalid": "La hora de recogida no es válida (ej. 6:45)."
     },
     "inbox": {
+      "businessTitle": "Negocios",
       "title": "Bandeja",
       "toAnswerCount": "{count, plural, one {# por responder} other {# por responder}}",
       "overADay": "{count, plural, one {# hace más de un día} other {# hace más de un día}}",

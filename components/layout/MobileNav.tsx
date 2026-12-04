@@ -10,7 +10,7 @@ import { useConversationsContext } from "@/components/providers/ConversationsPro
 import FeedbackDialog, { FeedbackMenuItem } from "@/components/feedback/FeedbackButton";
 import ThemeToggle from "@/components/layout/ThemeToggle";
 import type { AppTheme } from "@/components/layout/theme";
-import { activeNavHref, isNavLocked, visibleNavItems } from "@/components/layout/Sidebar";
+import { activeNavHref, isNavLocked, navLabel, visibleNavItems } from "@/components/layout/Sidebar";
 import { Badge, Icon } from "@/components/ui/tourfy";
 
 // Navegacion del celular (hasta 820 px, donde se oculta el menu lateral):
@@ -30,8 +30,10 @@ export default function MobileNav({ theme }: { theme: AppTheme }) {
   const setMoreOpen = (open: boolean) => setOpenAt(open ? pathname : null);
 
   const items = visibleNavItems(role, featureFlags);
-  const primary = items.slice(0, PRIMARY);
-  const rest = items.slice(PRIMARY);
+  // Negocios va en "Mas": no le quita el lugar de la barra a Leads.
+  const main = items.filter((item) => item.key !== "businessConversations");
+  const primary = main.slice(0, PRIMARY);
+  const rest = [...items.filter((item) => item.key === "businessConversations"), ...main.slice(PRIMARY)];
   const active = activeNavHref(items, pathname);
   const restActive = rest.some((item) => item.href === active);
 
@@ -48,7 +50,7 @@ export default function MobileNav({ theme }: { theme: AppTheme }) {
           {rest.map((item) => (
             <Link key={item.href} href={item.href} role="menuitem" className="tf-menu-item" aria-current={item.href === active ? "page" : undefined} style={{ minHeight: 44 }}>
               <Icon icon={item.icon} />
-              {t(item.key)}
+              {t(navLabel(item.key, featureFlags))}
               {isNavLocked(item, featureFlags) && <Icon icon={Lock} small className="ml-auto" />}
             </Link>
           ))}
