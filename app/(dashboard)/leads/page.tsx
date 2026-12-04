@@ -237,20 +237,22 @@ function FilterMenu({ temps, stages, onTemps, onStages, count }: { temps: Set<Le
           <p className="tf-panel-sec-title" style={{ margin: 0, padding: "4px 8px" }}>{t("filter.temperature")}</p>
           {TEMPS.map((v) => (
             <button key={v} type="button" role="menuitemcheckbox" aria-checked={temps.has(v)} className="tf-menu-item" onClick={() => onTemps(toggle(temps, v))}>
-              <MenuCheck on={temps.has(v)} />
-              <span style={{ display: "inline-flex", color: `var(--temp-${TEMP_KEY[v]}-text)` }}>
+              <span style={{ width: 16, display: "inline-flex", justifyContent: "center", color: `var(--temp-${TEMP_KEY[v]}-text)` }}>
                 <Icon icon={TEMP_ICON[TEMP_KEY[v]]} small />
               </span>
               {t(`temperature.${TEMPERATURE[v].key}`)}
+              <MenuCheck on={temps.has(v)} />
             </button>
           ))}
           <div className="tf-menu-sep" />
           <p className="tf-panel-sec-title" style={{ margin: 0, padding: "4px 8px" }}>{t("stage")}</p>
           {STAGES.map((v) => (
             <button key={v} type="button" role="menuitemcheckbox" aria-checked={stages.has(v)} className="tf-menu-item" onClick={() => onStages(toggle(stages, v))}>
-              <MenuCheck on={stages.has(v)} />
-              <span className="tf-chip-dot" style={{ background: `var(--stage-${STAGE_KEY[v]})` }} aria-hidden="true" />
+              <span style={{ width: 16, display: "inline-flex", justifyContent: "center" }} aria-hidden="true">
+                <span className="tf-chip-dot" style={{ background: `var(--stage-${STAGE_KEY[v]})` }} />
+              </span>
               {t(`stages.${v}`)}
+              <MenuCheck on={stages.has(v)} />
             </button>
           ))}
           {count > 0 && (
@@ -301,8 +303,8 @@ function SortMenu({ value, onChange }: { value: SortKey; onChange: (v: SortKey) 
                 close();
               }}
             >
-              <MenuCheck on={value === v} />
               {t(`sort.${v}`)}
+              <MenuCheck on={value === v} />
             </button>
           ))}
         </div>
@@ -312,5 +314,6 @@ function SortMenu({ value, onChange }: { value: SortKey; onChange: (v: SortKey) 
 }
 
 function MenuCheck({ on }: { on: boolean }) {
-  return <span style={{ width: 16, display: "inline-flex", color: "var(--text)" }}>{on && <Icon icon={Check} small />}</span>;
+  // A la derecha: el icono/punto queda pegado al borde izquierdo como en el resto de menus.
+  return <span style={{ width: 16, marginLeft: "auto", paddingLeft: "var(--space-3)", boxSizing: "content-box", display: "inline-flex", color: "var(--text)" }}>{on && <Icon icon={Check} small />}</span>;
 }
