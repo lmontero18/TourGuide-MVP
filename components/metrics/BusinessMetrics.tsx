@@ -4,8 +4,11 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import MetricCard from "./MetricCard";
 import { STAGE_COLOR, formatMoney, timeAgo } from "@/components/leads/leadMeta";
-import { Banknote } from "lucide-react";
-import { Alert, Badge, Card, Funnel, type FunnelStep } from "@/components/ui/tourfy";
+import { Banknote, CalendarCheck, Info, MessageSquare, Target } from "lucide-react";
+import SalesFunnel from "./SalesFunnel";
+import TourDemand from "./TourDemand";
+import WaitingBanner from "./WaitingBanner";
+import { Alert, Badge, Card, Funnel, Icon, type FunnelStep } from "@/components/ui/tourfy";
 import type { BusinessMetrics as BusinessData, LeadStatus, SalesSummary, TeamMetrics } from "@/types";
 
 interface BusinessMetricsProps {
@@ -13,6 +16,9 @@ interface BusinessMetricsProps {
   team: TeamMetrics | null;
   // El owner (dueño) no abre conversaciones: la lista de espera no es link.
   linkConversations: boolean;
+  // Flag metricsV2: embudo centrado, tours con barras de reserva/consulta y
+  // la atencion del equipo en una sola tarjeta.
+  v2?: boolean;
 }
 
 const FUNNEL: LeadStatus[] = ["new", "contacted", "qualified", "converted"];
@@ -51,7 +57,7 @@ function minutes(value: number | null, lessThanMinute: string): string {
 // Vista Negocio de Metricas (flag teamMetrics): lo que el dueño mira primero.
 // Ventas, consultas, embudo, tours mas pedidos, quien espera y como atiende el
 // equipo.
-export default function BusinessMetrics({ data, team, linkConversations }: BusinessMetricsProps) {
+export default function BusinessMetrics({ data, team, linkConversations, v2 }: BusinessMetricsProps) {
   const t = useTranslations("dashboard.metrics.business");
   const locale = useLocale();
   const conversion = data.leads > 0 ? `${Math.round((data.funnel.converted / data.leads) * 100)}%` : "—";
@@ -69,6 +75,60 @@ export default function BusinessMetrics({ data, team, linkConversations }: Busin
     // Contra el paso anterior (como dice la nota debajo del embudo).
     pct: i > 0 && counts[i - 1] > 0 ? Math.round((counts[i] / counts[i - 1]) * 100) : undefined,
   }));
+
+  if (v2) {
+    const prev = (n: number) => t("kpi.before", { value: n });
+    return (
+      <>
+        <div className="tf-g4 tf-g4--lead">
+          <MetricCard primary icon={Banknote} label={t("kpi.sold")} hint={t("kpi.soldHint")} value={amounts(data.sales, locale)} {...amountDelta(data.sales, data.sales_prev)} foot={t("kpi.before", { value: amounts(data.sales_prev, locale) })} />
+          <MetricCard icon={CalendarCheck} label={t("kpi.bookings")} hint={t("kpi.bookingsHint")} value={data.sales.count} {...delta(data.sales.count, data.sales_prev.count)} foot={prev(data.sales_prev.count)} />
+          <MetricCard icon={MessageSquare} label={t("kpi.leads")} hint={t("kpi.leadsHint")} value={data.leads} {...delta(data.leads, data.leads_prev)} foot={prev(data.leads_prev)} />
+          <MetricCard icon={Target} label={t("kpi.conversion")} hint={t("kpi.conversionHint")} value={conversion} foot={data.leads > 0 ? t("kpi.conversionNote", { sales: data.funnel.converted, leads: data.leads }) : undefined} />
+        </div>
+        <p className="caption tf-row" style={{ margin: 0, gap: 6, color: "var(--text-3)" }}>
+          <Icon icon={Info} small />
+          {t("salesNoteShort")}
+        </p>
+
+        <div className="tf-g2">
+          <Card title={t("funnel.title")} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+            <SalesFunnel data={data} />
+          </Card>
+          <Card title={t("tours.title")} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+            <TourDemand tours={data.top_tours} />
+          </Card>
+        </div>
+
+        <Card title={t("care.title")} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          <WaitingBanner data={data} linkConversations={linkConversations} />
+          {team ? (
+            <div className="tf-g3">
+              <div className="tf-stat">
+                <span className="caption" title={t("care.responseHint")}>{t("care.response")}</span>
+                <b className="tf-num">{minutes(team.team.response_minutes, t("care.lessThanMinute"))}</b>
+              </div>
+              <div className="tf-stat">
+                <span className="caption" title={t("care.longWaitsHint")}>{t("care.longWaits")}</span>
+                <b className="tf-num" style={{ color: team.team.long_waits > 0 ? "var(--danger-text)" : undefined }}>
+                  {team.team.long_waits} <small>{t("care.clients", { count: team.team.long_waits })}</small>
+                </b>
+              </div>
+              <div className="tf-stat">
+                <span className="caption" title={t("care.handoffsHint")}>{t("care.handoffs")}</span>
+                <b className="tf-num" style={{ color: team.team.handoffs_unanswered > 0 ? "var(--danger-text)" : undefined }}>
+                  {team.team.handoffs_unanswered} <small>{t("care.ofTotal", { total: team.team.handoffs })}</small>
+                </b>
+              </div>
+            </div>
+          ) : (
+            <div className="tf-skel" style={{ height: 48 }} aria-hidden />
+          )}
+          <p className="caption" style={{ margin: 0, color: "var(--text-3)" }}>{t("care.hoursNote")}</p>
+        </Card>
+      </>
+    );
+  }
 
   return (
     <>

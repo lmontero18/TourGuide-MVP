@@ -17,6 +17,21 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: 'metrics-v2',
+    date: '2026-12-05T00:00:00Z',
+    href: '/metrics',
+    adminOnly: true,
+    feature: 'metricsV2',
+    es: {
+      title: 'Métricas más claras',
+      body: 'Embudo de ventas, tours con cuántas consultas terminaron en reserva, quién vendió más en tu equipo y cuánto te cuesta WhatsApp este mes, todo de un vistazo.',
+    },
+    en: {
+      title: 'Clearer metrics',
+      body: 'Sales funnel, which tours turn inquiries into bookings, who on your team sold the most and what WhatsApp costs you this month, all at a glance.',
+    },
+  },
+  {
     id: 'hours-by-day',
     date: '2026-12-04T23:00:00Z',
     href: '/settings',
