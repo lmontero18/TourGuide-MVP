@@ -7,8 +7,8 @@ import { useContactLeads, type ConversationLead, type LeadPatch, type LeadWithCo
 import type { LeadField, LeadStatus } from "@/types";
 import { FICHA_FIELDS, STAGES, STAGE_COLOR, STAGE_KEY, TEMPERATURE, TEMP_KEY, formatMoney, isCurrentLead, timeAgo } from "./leadMeta";
 import type { LucideIcon } from "lucide-react";
-import { ArrowRight, Banknote, Calendar, Check, ChevronDown, Copy, HeartHandshake, Languages, MapPin, Map as MapIcon, Sparkles, Users } from "lucide-react";
-import { Alert, Button, Icon, StageChip, TempChip } from "@/components/ui/tourfy";
+import { ArrowRight, Banknote, Calendar, Check, ChevronDown, Copy, HeartHandshake, Languages, MapPin, Map as MapIcon, MessageSquare, Sparkles, Users, X } from "lucide-react";
+import { Alert, Button, ButtonLink, Icon, StageChip, TempChip } from "@/components/ui/tourfy";
 import { useDismiss } from "@/hooks/useDismiss";
 import { formatQuote, groupCount, parseQuote, suggestAmount, type SuggestedAmount } from "@/lib/leads/quoteAmount";
 import { cleanText } from "@/lib/leads/emptyValue";
@@ -348,6 +348,36 @@ function QuoteField({ value, onSave }: { value: string; onSave: (value: string |
 // reservado. En pantallas angostas no entra y queda el boton Ficha del
 // encabezado con la ficha completa.
 export default function ConversationLeadPanel({ lead, update, refresh, contactName, contactPhone, lastMessageIso }: ConversationLeadPanelProps) {
+  return (
+    <LeadSidePanel
+      lead={lead}
+      update={update}
+      refresh={refresh}
+      contactName={contactName}
+      contactPhone={contactPhone}
+      stale={!!lead && !isCurrentLead(lead, lastMessageIso)}
+      className="tf-conv-panel"
+    />
+  );
+}
+
+interface LeadSidePanelProps extends Pick<ConversationLead, "update" | "refresh"> {
+  lead: LeadWithContact | null | undefined;
+  contactName: string | null;
+  contactPhone: string;
+  stale?: boolean;
+  className?: string;
+  style?: React.CSSProperties;
+  /** Tablero de leads: boton Cerrar ficha y el telefono bajo el nombre */
+  onClose?: () => void;
+  /** Tablero de leads: link a la conversacion */
+  conversationHref?: string | null;
+  /** Al marcar Reservado desde el tablero: abre el monto */
+  focusAmount?: boolean;
+}
+
+// La ficha (SidePanel del diseño), igual en el chat y en el tablero de leads.
+export function LeadSidePanel({ lead, update, refresh, contactName, contactPhone, stale = false, className, style, onClose, conversationHref, focusAmount }: LeadSidePanelProps) {
   const t = useTranslations("dashboard.leads");
   const tTemp = useTranslations("dashboard.leads.temperature");
   const name = contactName || contactPhone || t("unknownContact");
@@ -362,10 +392,11 @@ export default function ConversationLeadPanel({ lead, update, refresh, contactNa
   };
 
   return (
-    <aside aria-label={t("fichaTitle")} className="tf-panel tf-conv-panel">
+    <aside aria-label={onClose ? `${t("fichaTitle")}: ${name}` : t("fichaTitle")} className={`tf-panel ${className ?? ""}`} style={style}>
       <div className="tf-panel-head">
         <div style={{ display: "flex", flexDirection: "column", gap: 8, minWidth: 0 }}>
           <h2 className="section-title" style={{ margin: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{name}</h2>
+          {onClose && contactName && contactPhone && <span className="mono" style={{ color: "var(--text-3)" }}>{contactPhone}</span>}
           {lead && (
             <div className="tf-row">
               <PanelStage lead={lead} update={update} />
@@ -373,7 +404,10 @@ export default function ConversationLeadPanel({ lead, update, refresh, contactNa
             </div>
           )}
         </div>
-        {contactPhone && <Button variant="ghost" iconOnly icon={Copy} onClick={copyPhone} title={t("copyPhone")} aria-label={t("copyPhone")} />}
+        <div className="tf-row" style={{ flexWrap: "nowrap", flex: "none" }}>
+          {contactPhone && <Button variant="ghost" iconOnly icon={Copy} onClick={copyPhone} title={t("copyPhone")} aria-label={t("copyPhone")} />}
+          {onClose && <Button variant="ghost" iconOnly icon={X} onClick={onClose} title={t("close")} aria-label={t("close")} />}
+        </div>
       </div>
 
       {lead === undefined ? (
@@ -381,9 +415,17 @@ export default function ConversationLeadPanel({ lead, update, refresh, contactNa
           {[0, 1, 2, 3, 4].map((i) => <div key={i} className="tf-skel" style={{ height: 16 }} />)}
         </div>
       ) : lead ? (
-        <PanelBody key={lead.id} lead={lead} update={update} refresh={refresh} stale={!isCurrentLead(lead, lastMessageIso)} />
+        <PanelBody key={lead.id} lead={lead} update={update} refresh={refresh} stale={stale} focusAmount={focusAmount} />
       ) : (
         <p className="tf-panel-sec body" style={{ margin: 0, color: "var(--text-2)" }}>{t("noLeadYet")}</p>
+      )}
+
+      {lead && conversationHref && (
+        <div className="tf-panel-sec">
+          <ButtonLink href={conversationHref} variant="secondary" icon={MessageSquare} style={{ width: "100%" }}>
+            {t("openConversation")}
+          </ButtonLink>
+        </div>
       )}
     </aside>
   );
@@ -405,7 +447,7 @@ function PanelStage({ lead, update }: Pick<ConversationLead, "update"> & { lead:
   return <StageMenu value={lead.status} onChange={setStage} />;
 }
 
-function PanelBody({ lead, update, refresh, stale }: Pick<ConversationLead, "update" | "refresh"> & { lead: LeadWithContact; stale: boolean }) {
+function PanelBody({ lead, update, refresh, stale, focusAmount }: Pick<ConversationLead, "update" | "refresh"> & { lead: LeadWithContact; stale: boolean; focusAmount?: boolean }) {
   const t = useTranslations("dashboard.leads");
   const tp = useTranslations("dashboard.leads.panel");
   const locale = useLocale();
@@ -569,7 +611,7 @@ function PanelBody({ lead, update, refresh, stale }: Pick<ConversationLead, "upd
             key={`${lead.amount}-${lead.currency}`}
             lead={lead}
             suggestion={suggestion}
-            autoOpen={justWon && lead.amount == null}
+            autoOpen={(justWon || !!focusAmount) && lead.amount == null}
             onSave={(amount, currency) => {
               setJustWon(false);
               void run({ amount, currency });

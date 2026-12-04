@@ -1,16 +1,18 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { useCelebrateSale } from "@/hooks/useCelebrateSale";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import TopBar from "@/components/layout/TopBar";
-import LeadBoard from "@/components/leads/LeadBoard";
+import { ArrowUpDown, Banknote, ChartNoAxesColumn, Check, Columns3, List, ListFilter, MessageSquare, Search, X } from "lucide-react";
+import LeadBoard, { LeadList } from "@/components/leads/LeadBoard";
 import LeadDrawer from "@/components/leads/LeadDrawer";
-import { formatMoney } from "@/components/leads/leadMeta";
+import { STAGES, TEMPERATURE, formatMoney } from "@/components/leads/leadMeta";
+import { Alert, Badge, Button, EmptyState, Icon, Kpi, PageHeader, Segmented, SearchInput } from "@/components/ui/tourfy";
+import { useDismiss } from "@/hooks/useDismiss";
 import { useAuth } from "@/hooks/useAuth";
-import { useLeads } from "@/hooks/useLeads";
-import type { LeadStatus } from "@/types";
+import { useLeads, type LeadWithContact } from "@/hooks/useLeads";
+import type { LeadIntent, LeadStatus } from "@/types";
 import { LeadBoardSkeleton } from "@/components/skeletons/LeadsSkeleton";
 import LeadsExport from "@/components/leads/LeadsExport";
 import { ProLockFor } from "@/components/plans/ProGate";
@@ -23,11 +25,9 @@ export default function LeadsPage() {
   const { featureFlags } = useAuth();
   if (!hasProFeature(featureFlags, "leadsBoard")) {
     return (
-      <div className="flex h-full flex-col">
-        <TopBar title={t("title")} />
-        <div className="flex-1 overflow-y-auto p-5">
-          <ProLockFor feature="leadsBoard" />
-        </div>
+      <div className="tf-page">
+        <PageHeader title={t("title")} description={t("intro")} />
+        <ProLockFor feature="leadsBoard" />
       </div>
     );
   }
@@ -42,6 +42,14 @@ function LeadsBoardPage() {
   const [query, setQuery] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [focusAmount, setFocusAmount] = useState(false);
+  const [view, setView] = useState<"board" | "list">("board");
+  const [temps, setTemps] = useState<Set<LeadIntent>>(() => new Set());
+  const [stages, setStages] = useState<Set<LeadStatus>>(() => new Set());
+  const [sort, setSort] = useState<SortKey>("recent");
+  const open = useCallback((id: string) => {
+    setFocusAmount(false);
+    setSelectedId(id);
+  }, []);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -66,6 +74,7 @@ function LeadsBoardPage() {
       created: all.filter((l) => inMonth(l.created_at)).length,
       ready: all.filter((l) => l.status === "qualified").length,
       won: won.length,
+      hasRevenue: revenue.size > 0,
       revenue: [...revenue.entries()].map(([cur, sum]) => formatMoney(sum, cur, locale)).join(" + ") || formatMoney(0, "USD", locale),
     };
   }, [leads, locale]);
@@ -94,77 +103,210 @@ function LeadsBoardPage() {
     setFocusAmount(false);
   }, []);
 
-  const cards = [
-    { label: t("kpi.created"), value: String(kpis.created), hint: t("kpi.createdHint") },
-    { label: t("kpi.ready"), value: String(kpis.ready), hint: t("kpi.readyHint") },
-    { label: t("kpi.won"), value: String(kpis.won), hint: t("kpi.wonHint") },
-    { label: t("kpi.revenue"), value: kpis.revenue, hint: t("kpi.revenueHint") },
-  ];
+  const shown = useMemo(() => {
+    const list = filtered.filter((l) => (temps.size === 0 || (l.intent != null && temps.has(l.intent))) && (stages.size === 0 || stages.has(l.status)));
+    const name = (l: LeadWithContact) => (l.contact?.name || l.contact?.phone || "").toLowerCase();
+    const sorters: Record<SortKey, (a: LeadWithContact, b: LeadWithContact) => number> = {
+      recent: (a, b) => b.updated_at.localeCompare(a.updated_at),
+      oldest: (a, b) => a.updated_at.localeCompare(b.updated_at),
+      name: (a, b) => name(a).localeCompare(name(b), locale),
+      amount: (a, b) => (b.amount ?? -1) - (a.amount ?? -1),
+    };
+    return [...list].sort(sorters[sort]);
+  }, [filtered, temps, stages, sort, locale]);
+  const filterCount = temps.size + stages.size;
 
   return (
-    <div className="flex h-full flex-col">
-      <TopBar title={t("title")}>
-        <LeadsExport />
-      </TopBar>
-      <div className="flex-1 overflow-y-auto p-5">
-        <div className="space-y-5">
-          <p className="max-w-2xl text-sm text-slate-500">{t("intro")}</p>
+    <div className="tf-page">
+      <PageHeader title={t("title")} description={t("intro")} actions={<LeadsExport />} />
 
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            {cards.map((c) => (
-              <div key={c.label} className="rounded-2xl border border-slate-200 bg-white p-4">
-                <p className="text-xs text-slate-500">{c.label}</p>
-                <p className="mt-1 font-display text-2xl font-extrabold tabular-nums text-navy-900">{leads ? c.value : "—"}</p>
-                <p className="text-[11px] text-slate-400">{c.hint}</p>
-              </div>
-            ))}
-          </div>
-
-          {kpis.missingAmount.length > 0 && (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-green-200 bg-green-50 px-4 py-3">
-              <p className="text-sm text-green-900">
-                <strong>{t("missingAmount", { count: kpis.missingAmount.length })}</strong> {t("missingAmountHint")}
-              </p>
-              <button
+      <div className="tf-g4">
+        <Kpi label={t("kpi.created")} icon={MessageSquare} value={leads ? String(kpis.created) : "—"} foot={t("kpi.createdHint")} />
+        <Kpi label={t("kpi.ready")} value={leads ? String(kpis.ready) : "—"} foot={t("kpi.readyHint")} />
+        <Kpi
+          label={t("kpi.won")}
+          value={!leads ? "—" : kpis.won > 0 ? String(kpis.won) : undefined}
+          foot={kpis.won > 0 ? t("kpi.wonHint") : undefined}
+          empty={t("kpi.wonEmpty")}
+          action={
+            leads && kpis.won === 0 && kpis.ready > 0 ? (
+              <Button
+                size="sm"
                 onClick={() => {
-                  setFocusAmount(true);
-                  setSelectedId(kpis.missingAmount[0].id);
+                  setStages(new Set<LeadStatus>(["qualified"]));
+                  setView("list");
                 }}
-                className="rounded-lg bg-green-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-green-800"
               >
-                {t("missingAmountCta")}
-              </button>
-            </div>
-          )}
-
-          <label className="flex h-10 max-w-md items-center gap-2 rounded-xl border border-slate-200 bg-white px-3">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-slate-400" aria-hidden="true">
-              <circle cx="11" cy="11" r="8" /><path d="M21 21l-4.35-4.35" />
-            </svg>
-            <input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={t("search")}
-              aria-label={t("search")}
-              className="min-w-0 flex-1 bg-transparent text-sm text-navy-900 outline-none placeholder:text-slate-400"
-            />
-          </label>
-
-          {error && <p className="text-sm text-red-600">{t("loadError")}</p>}
-          {!leads && !error && <LeadBoardSkeleton />}
-          {leads && leads.length === 0 && (
-            <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
-              <p className="text-sm font-semibold text-navy-900">{t("emptyTitle")}</p>
-              <p className="mt-1 text-sm text-slate-500">{t("emptySub")}</p>
-            </div>
-          )}
-          {leads && leads.length > 0 && (
-            <LeadBoard leads={filtered} selectedId={selectedId} onSelect={(id) => { setFocusAmount(false); setSelectedId(id); }} onMove={move} />
-          )}
-        </div>
+                {t("kpi.seeReady", { count: kpis.ready })}
+              </Button>
+            ) : undefined
+          }
+        />
+        <Kpi
+          label={t("kpi.revenue")}
+          icon={Banknote}
+          value={!leads ? "—" : kpis.hasRevenue ? kpis.revenue : undefined}
+          foot={kpis.hasRevenue ? t("kpi.revenueHint") : undefined}
+          empty={t("kpi.revenueEmpty")}
+        />
       </div>
+
+      {kpis.missingAmount.length > 0 && (
+        <Alert
+          tone="success"
+          title={t("missingAmount", { count: kpis.missingAmount.length })}
+          actions={
+            <Button
+              variant="success"
+              size="sm"
+              onClick={() => {
+                setFocusAmount(true);
+                setSelectedId(kpis.missingAmount[0].id);
+              }}
+            >
+              {t("missingAmountCta")}
+            </Button>
+          }
+        >
+          {t("missingAmountHint")}
+        </Alert>
+      )}
+
+      <div className="tf-toolbar">
+        <SearchInput label={t("searchLabel")} value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("search")} />
+        <Segmented
+          label={t("view.label")}
+          value={view}
+          onChange={setView}
+          options={[
+            { value: "board", label: t("view.board"), icon: Columns3 },
+            { value: "list", label: t("view.list"), icon: List },
+          ]}
+        />
+        <FilterMenu temps={temps} stages={stages} onTemps={setTemps} onStages={setStages} count={filterCount} />
+        <SortMenu value={sort} onChange={setSort} />
+      </div>
+
+      {error && <Alert tone="error" title={t("loadError")} />}
+      {!leads && !error && <LeadBoardSkeleton />}
+      {leads && leads.length === 0 && (
+        <EmptyState icon={ChartNoAxesColumn} title={t("emptyTitle")}>
+          {t("emptySub")}
+        </EmptyState>
+      )}
+      {leads && leads.length > 0 &&
+        (view === "board" ? (
+          <LeadBoard leads={shown} selectedId={selectedId} onSelect={open} onMove={move} />
+        ) : shown.length === 0 ? (
+          <EmptyState icon={Search} title={t("noMatches")} />
+        ) : (
+          <LeadList leads={shown} selectedId={selectedId} onSelect={open} />
+        ))}
 
       <LeadDrawer lead={selected} open={!!selected} onClose={close} onUpdate={update} onRefresh={refresh} showConversationLink focusAmount={focusAmount} />
     </div>
   );
+}
+
+type SortKey = "recent" | "oldest" | "name" | "amount";
+const SORTS: SortKey[] = ["recent", "oldest", "name", "amount"];
+const TEMPS: LeadIntent[] = ["browsing", "quoting", "ready"];
+
+function toggle<T>(set: Set<T>, v: T) {
+  const next = new Set(set);
+  if (next.has(v)) next.delete(v);
+  else next.add(v);
+  return next;
+}
+
+// Filtrar por temperatura y etapa (en el navegador).
+function FilterMenu({ temps, stages, onTemps, onStages, count }: { temps: Set<LeadIntent>; stages: Set<LeadStatus>; onTemps: (s: Set<LeadIntent>) => void; onStages: (s: Set<LeadStatus>) => void; count: number }) {
+  const t = useTranslations("dashboard.leads");
+  const [isOpen, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const close = useCallback(() => setOpen(false), []);
+  useDismiss(ref, isOpen, close);
+  return (
+    <div ref={ref} style={{ position: "relative" }}>
+      <Button icon={ListFilter} onClick={() => setOpen((v) => !v)} aria-expanded={isOpen} aria-haspopup="menu">
+        {t("filter.button")}
+        {count > 0 && <Badge>{count}</Badge>}
+      </Button>
+      {isOpen && (
+        <div role="menu" className="tf-menu" style={{ left: 0, top: "calc(100% + 4px)", minWidth: 220 }}>
+          <p className="tf-panel-sec-title" style={{ margin: 0, padding: "4px 8px" }}>{t("filter.temperature")}</p>
+          {TEMPS.map((v) => (
+            <button key={v} type="button" role="menuitemcheckbox" aria-checked={temps.has(v)} className="tf-menu-item" onClick={() => onTemps(toggle(temps, v))}>
+              <MenuCheck on={temps.has(v)} />
+              {t(`temperature.${TEMPERATURE[v].key}`)}
+            </button>
+          ))}
+          <div className="tf-menu-sep" />
+          <p className="tf-panel-sec-title" style={{ margin: 0, padding: "4px 8px" }}>{t("stage")}</p>
+          {STAGES.map((v) => (
+            <button key={v} type="button" role="menuitemcheckbox" aria-checked={stages.has(v)} className="tf-menu-item" onClick={() => onStages(toggle(stages, v))}>
+              <MenuCheck on={stages.has(v)} />
+              {t(`stages.${v}`)}
+            </button>
+          ))}
+          {count > 0 && (
+            <>
+              <div className="tf-menu-sep" />
+              <button
+                type="button"
+                role="menuitem"
+                className="tf-menu-item"
+                onClick={() => {
+                  onTemps(new Set());
+                  onStages(new Set());
+                }}
+              >
+                <Icon icon={X} />
+                {t("filter.clear")}
+              </button>
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function SortMenu({ value, onChange }: { value: SortKey; onChange: (v: SortKey) => void }) {
+  const t = useTranslations("dashboard.leads");
+  const [isOpen, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const close = useCallback(() => setOpen(false), []);
+  useDismiss(ref, isOpen, close);
+  return (
+    <div ref={ref} style={{ position: "relative" }}>
+      <Button icon={ArrowUpDown} onClick={() => setOpen((v) => !v)} aria-expanded={isOpen} aria-haspopup="menu">
+        {t("sort.button")}
+      </Button>
+      {isOpen && (
+        <div role="menu" className="tf-menu" style={{ left: 0, top: "calc(100% + 4px)", minWidth: 200 }}>
+          {SORTS.map((v) => (
+            <button
+              key={v}
+              type="button"
+              role="menuitemradio"
+              aria-checked={value === v}
+              className="tf-menu-item"
+              onClick={() => {
+                onChange(v);
+                close();
+              }}
+            >
+              <MenuCheck on={value === v} />
+              {t(`sort.${v}`)}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function MenuCheck({ on }: { on: boolean }) {
+  return <span style={{ width: 16, display: "inline-flex", color: "var(--text)" }}>{on && <Icon icon={Check} small />}</span>;
 }

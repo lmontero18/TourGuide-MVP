@@ -112,7 +112,7 @@
 .tf-conv-panel { display: none; }
 @media (min-width: 1280px) {
   .tf-conv-panel { display: flex; flex: none; width: var(--panel-w); border: 0; border-left: 1px solid var(--border); border-radius: 0; overflow-y: auto; }
-  .tf-conv-wide-hide { display: none; }
+  .tf-conv-wide-hide, .tf-btn.tf-conv-wide-hide { display: none; }
 }
 .tf-link-missing { all: unset; cursor: pointer; color: var(--text-2); text-decoration: underline; text-decoration-color: var(--border-control); text-underline-offset: 3px; }
 .tf-link-missing:focus-visible, .tf-inline-edit:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-sm); }
@@ -121,3 +121,14 @@
 .tf-panel-num, .tf-panel-select { height: 32px; padding: 0 8px; border: 1px solid var(--border-control); border-radius: var(--radius-md); background: var(--surface-1); color: var(--text); font: 500 13px/20px var(--font-sans); font-variant-numeric: tabular-nums; }
 .tf-panel-num { width: 96px; text-align: right; }
 .tf-panel-num:focus-visible, .tf-panel-select:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+
+/* Ficha encima del tablero (03-LeadsFicha) */
+.tf-drawer { position: fixed; top: 0; right: 0; bottom: 0; z-index: 40; width: 400px; max-width: 100%; display: flex; box-shadow: var(--shadow-overlay); }
+
+/* Tablero de leads: 5 columnas; en pantallas angostas se desliza de costado */
+.tf-board { display: grid; grid-template-columns: repeat(5, minmax(220px, 1fr)); gap: 12px; align-items: start; overflow-x: auto; padding-bottom: 8px; }
+.tf-board-col { min-width: 0; border-radius: var(--radius-xl); }
+.tf-board-col.is-over { box-shadow: 0 0 0 2px var(--focus); }
+.tf-board-col > .tf-col { width: auto; }
+.tf-toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.tf-toolbar .tf-input--search { max-width: 360px; flex: 1 1 240px; }

@@ -1278,7 +1278,7 @@
     "leads": {
       "title": "Leads",
       "intro": "Every conversation becomes a lead. AI fills in the card and moves it through the pipeline; your team marks bookings with their amount.",
-      "search": "Search by name, phone or tour…",
+      "search": "Search by name, phone or tour",
       "loading": "Loading leads…",
       "loadError": "We couldn't load your leads.",
       "emptyTitle": "No leads yet",
@@ -1310,7 +1310,10 @@
         "won": "Bookings this month",
         "wonHint": "marked by your team",
         "revenue": "Booked revenue",
-        "revenueHint": "sum of this month's amounts"
+        "revenueHint": "sum of this month's amounts",
+        "wonEmpty": "Nobody has marked a booking this month yet.",
+        "seeReady": "See {count} ready to close",
+        "revenueEmpty": "They show up when you mark Booked with its amount."
       },
       "fichaTitle": "Customer card",
       "fichaButton": "Card",
@@ -1426,6 +1429,33 @@
           "quote": "Not quoted",
           "needs": "Add"
         }
+      },
+      "searchLabel": "Search leads",
+      "noMatches": "No leads match the search or filters.",
+      "view": {
+        "label": "View",
+        "board": "Board",
+        "list": "List"
+      },
+      "filter": {
+        "button": "Filter",
+        "temperature": "Temperature",
+        "clear": "Clear filters"
+      },
+      "sort": {
+        "button": "Sort",
+        "recent": "Most recent",
+        "oldest": "Oldest",
+        "name": "Name",
+        "amount": "Amount"
+      },
+      "list": {
+        "name": "Customer",
+        "tour": "Tour",
+        "temperature": "Temperature",
+        "date": "Date",
+        "amount": "Amount",
+        "updated": "Updated"
       }
     },
     "common": {

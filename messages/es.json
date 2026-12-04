@@ -1278,7 +1278,7 @@
     "leads": {
       "title": "Leads",
       "intro": "Cada conversación se vuelve un lead. La IA llena la ficha y lo mueve por el embudo; tu equipo marca las reservas con su monto.",
-      "search": "Buscar por nombre, teléfono o tour…",
+      "search": "Buscar por nombre, teléfono o tour",
       "loading": "Cargando leads…",
       "loadError": "No pudimos cargar los leads.",
       "emptyTitle": "Todavía no hay leads",
@@ -1310,7 +1310,10 @@
         "won": "Reservas este mes",
         "wonHint": "marcadas por tu equipo",
         "revenue": "Ingresos reservados",
-        "revenueHint": "suma de los montos de este mes"
+        "revenueHint": "suma de los montos de este mes",
+        "wonEmpty": "Todavía nadie marcó una reserva este mes.",
+        "seeReady": "Ver {count} listos para cerrar",
+        "revenueEmpty": "Aparecen cuando marcas Reservado con su monto."
       },
       "fichaTitle": "Ficha del cliente",
       "fichaButton": "Ficha",
@@ -1426,6 +1429,33 @@
           "quote": "Sin cotizar",
           "needs": "Agregar"
         }
+      },
+      "searchLabel": "Buscar leads",
+      "noMatches": "Ningún lead coincide con la búsqueda o los filtros.",
+      "view": {
+        "label": "Vista",
+        "board": "Tablero",
+        "list": "Lista"
+      },
+      "filter": {
+        "button": "Filtrar",
+        "temperature": "Temperatura",
+        "clear": "Quitar filtros"
+      },
+      "sort": {
+        "button": "Ordenar",
+        "recent": "Más recientes",
+        "oldest": "Más antiguos",
+        "name": "Nombre",
+        "amount": "Monto"
+      },
+      "list": {
+        "name": "Cliente",
+        "tour": "Tour",
+        "temperature": "Temperatura",
+        "date": "Fecha",
+        "amount": "Monto",
+        "updated": "Actualizado"
       }
     },
     "common": {
