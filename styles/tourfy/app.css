@@ -146,3 +146,7 @@
 .tf-control:focus-visible { border-color: var(--focus); outline: 1px solid var(--focus); outline-offset: 0; }
 .tf-control:disabled { opacity: .5; }
 .tf-control-label { display: block; margin-bottom: 6px; }
+
+/* Contenido + columna lateral de 300 px (Agentes) */
+.tf-side-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; }
+@media (max-width: 1100px) { .tf-side-layout { grid-template-columns: minmax(0, 1fr); } }

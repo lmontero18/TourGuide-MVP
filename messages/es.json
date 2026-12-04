@@ -1134,7 +1134,33 @@
         "nobody": "Nadie tiene los avisos generales prendidos. Si el bot pide que alguien atienda a un cliente, nadie del equipo se va a enterar.",
         "error": "No pudimos guardar el cambio. Intenta de nuevo."
       },
-      "owner": "dueño"
+      "owner": "dueño",
+      "subtitle": "Las personas de tu equipo que atienden conversaciones en Tourfy.",
+      "search": "Buscar miembro",
+      "summary": "{count, plural, one {# miembro} other {# miembros}} · {admins, plural, one {# administrador} other {# administradores}} · {agents, plural, one {# agente} other {# agentes}}",
+      "col": {
+        "person": "Persona",
+        "role": "Rol",
+        "chats": "Chats (7 días)",
+        "response": "Responde en",
+        "lastUsed": "Último uso"
+      },
+      "noData": "Sin datos",
+      "neverSignedIn": "Nunca entró",
+      "youTag": "Tú",
+      "pendingTag": "Invitación pendiente",
+      "optionsFor": "Opciones de {name}",
+      "removeTitle": "¿Quitar a {name} del equipo?",
+      "roleName": {
+        "admin": "Administrador",
+        "agent": "Agente",
+        "owner": "Dueño"
+      },
+      "rolesTitle": "Roles",
+      "adminHelp": "Ve métricas, cambia la configuración y gestiona el equipo.",
+      "agentHelp": "Ve y responde conversaciones, y mueve leads por el embudo.",
+      "neverInTitle": "{count, plural, one {1 persona nunca entró} other {# personas nunca entraron}}",
+      "neverInText": "Reenvíales la invitación para que puedan atender."
     },
     "notifications": {
       "open": "Ver",

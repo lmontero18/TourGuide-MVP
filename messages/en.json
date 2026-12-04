@@ -1134,7 +1134,33 @@
         "nobody": "Nobody has general alerts on. If the bot asks for someone to help a customer, nobody on the team will find out.",
         "error": "We couldn't save the change. Please try again."
       },
-      "owner": "owner"
+      "owner": "owner",
+      "subtitle": "The people on your team who handle conversations in Tourfy.",
+      "search": "Search member",
+      "summary": "{count, plural, one {# member} other {# members}} · {admins, plural, one {# admin} other {# admins}} · {agents, plural, one {# agent} other {# agents}}",
+      "col": {
+        "person": "Person",
+        "role": "Role",
+        "chats": "Chats (7 days)",
+        "response": "Replies in",
+        "lastUsed": "Last used"
+      },
+      "noData": "No data",
+      "neverSignedIn": "Never signed in",
+      "youTag": "You",
+      "pendingTag": "Invitation pending",
+      "optionsFor": "Options for {name}",
+      "removeTitle": "Remove {name} from the team?",
+      "roleName": {
+        "admin": "Admin",
+        "agent": "Agent",
+        "owner": "Owner"
+      },
+      "rolesTitle": "Roles",
+      "adminHelp": "Sees metrics, changes settings and manages the team.",
+      "agentHelp": "Sees and replies to conversations, and moves leads through the funnel.",
+      "neverInTitle": "{count, plural, one {1 person never signed in} other {# people never signed in}}",
+      "neverInText": "Resend their invitation so they can help."
     },
     "notifications": {
       "open": "Open",
