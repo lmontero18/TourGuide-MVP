@@ -32,11 +32,11 @@ const spoken = (hhmm: string) => hhmm.replace(/^0(\d)/, '$1')
  * decia "en breve" un sabado con la agencia cerrada. Calcularlo aca no depende
  * del modelo.
  */
-export function handoffTimeNote(
+function clock(
   raw: BusinessHours | WeeklyBusinessHours | null | undefined,
   timezone: string,
-  now: Date = new Date(),
-): string {
+  now: Date,
+) {
   const hours = normalizeBusinessHours(raw)
   const parts = new Intl.DateTimeFormat('en-US', {
     timeZone: timezone,
@@ -49,9 +49,27 @@ export function handoffTimeNote(
   const today = DAY_INDEX[get('weekday')] ?? 0
   const time = `${get('hour')}:${get('minute')}`
   const rangeFor = (day: number) => (day === 0 || day === 6 ? hours.weekend : hours.weekdays)
-
   const todayRange = rangeFor(today)
-  if (todayRange && time >= todayRange.start && time < todayRange.end) {
+  const open = !!todayRange && time >= todayRange.start && time < todayRange.end
+  return { today, time, rangeFor, todayRange, open }
+}
+
+/** Si la agencia esta dentro de su horario de atencion ahora mismo. */
+export function isOpenNow(
+  raw: BusinessHours | WeeklyBusinessHours | null | undefined,
+  timezone: string,
+  now: Date = new Date(),
+): boolean {
+  return clock(raw, timezone, now).open
+}
+
+export function handoffTimeNote(
+  raw: BusinessHours | WeeklyBusinessHours | null | undefined,
+  timezone: string,
+  now: Date = new Date(),
+): string {
+  const { today, time, rangeFor, todayRange, open } = clock(raw, timezone, now)
+  if (open) {
     return (
       `Ahora la agencia esta ABIERTA. Si pasas al cliente con el equipo, ` +
       `dile que le contestan en breve.`

@@ -977,7 +977,9 @@
         "closes": "Cierra a las",
         "weekdays": "Lunes a viernes",
         "weekend": "Fin de semana (sáb–dom)",
-        "closedWeekends": "Cerrado los fines de semana"
+        "closedWeekends": "Cerrado los fines de semana",
+        "afterHoursOnly": "El bot contesta solo fuera de horario",
+        "afterHoursOnlyHint": "Dentro del horario el bot no responde y los chats quedan esperando a tu equipo. Fuera de horario el bot contesta normal."
       },
       "bot": {
         "title": "Personalidad del bot",

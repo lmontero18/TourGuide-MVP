@@ -50,6 +50,9 @@ function SettingsForm({ initialOrg }: { initialOrg: Organization }) {
   const [weekendClosed, setWeekendClosed] = useState(initialHours.weekend === null);
   const [weekendStart, setWeekendStart] = useState(initialHours.weekend?.start ?? DEFAULT_RANGE.start);
   const [weekendEnd, setWeekendEnd] = useState(initialHours.weekend?.end ?? DEFAULT_RANGE.end);
+  // Flag afterHoursOnly: el bot contesta solo fuera del horario de atencion.
+  const canAfterHours = hasFeature(featureFlags, "afterHoursOnly");
+  const [afterHoursOnly, setAfterHoursOnly] = useState(initialOrg.bot_config?.after_hours_only === true);
 
   // Nombre del pais/ciudad segun el idioma; zonas fuera de la lista muestran el id.
   const tzLabel = (tz: { id: string; label: string }) => {
@@ -75,6 +78,7 @@ function SettingsForm({ initialOrg }: { initialOrg: Organization }) {
               weekdays: { start: weekdaysStart, end: weekdaysEnd },
               weekend: weekendClosed ? null : { start: weekendStart, end: weekendEnd },
             },
+            ...(canAfterHours ? { after_hours_only: afterHoursOnly } : {}),
           },
         }),
       });
@@ -93,6 +97,7 @@ function SettingsForm({ initialOrg }: { initialOrg: Organization }) {
                   weekdays: { start: weekdaysStart, end: weekdaysEnd },
                   weekend: weekendClosed ? null : { start: weekendStart, end: weekendEnd },
                 },
+                ...(canAfterHours ? { after_hours_only: afterHoursOnly } : {}),
               },
             }
           : prev
@@ -110,9 +115,9 @@ function SettingsForm({ initialOrg }: { initialOrg: Organization }) {
 
   const savedHours = JSON.stringify(initialHours);
   const hours = { weekdays: { start: weekdaysStart, end: weekdaysEnd }, weekend: weekendClosed ? null : { start: weekendStart, end: weekendEnd } };
-  const [baseline, setBaseline] = useState({ name: initialOrg.name, timezone: initialOrg.bot_config?.timezone ?? "America/Lima", hours: savedHours });
+  const [baseline, setBaseline] = useState({ name: initialOrg.name, timezone: initialOrg.bot_config?.timezone ?? "America/Lima", hours: savedHours, afterHoursOnly: initialOrg.bot_config?.after_hours_only === true });
   const dirtyOrg = orgName !== baseline.name || timezone !== baseline.timezone;
-  const dirtyHours = JSON.stringify(hours) !== baseline.hours;
+  const dirtyHours = JSON.stringify(hours) !== baseline.hours || afterHoursOnly !== baseline.afterHoursOnly;
   const dirty = dirtyOrg || dirtyHours;
   const discard = () => {
     const h = JSON.parse(baseline.hours) as typeof initialHours;
@@ -123,10 +128,11 @@ function SettingsForm({ initialOrg }: { initialOrg: Organization }) {
     setWeekendClosed(h.weekend === null);
     setWeekendStart(h.weekend?.start ?? DEFAULT_RANGE.start);
     setWeekendEnd(h.weekend?.end ?? DEFAULT_RANGE.end);
+    setAfterHoursOnly(baseline.afterHoursOnly);
   };
   const save = async () => {
     const ok = await handleSave();
-    if (ok) setBaseline({ name: orgName.trim(), timezone, hours: JSON.stringify(hours) });
+    if (ok) setBaseline({ name: orgName.trim(), timezone, hours: JSON.stringify(hours), afterHoursOnly });
   };
 
   const HoursRow = ({ label, start, end, onStart, onEnd }: { label: string; start: string; end: string; onStart: (v: string) => void; onEnd: (v: string) => void }) => (
@@ -175,6 +181,15 @@ function SettingsForm({ initialOrg }: { initialOrg: Organization }) {
           <input type="checkbox" checked={weekendClosed} onChange={(e) => setWeekendClosed(e.target.checked)} style={{ accentColor: "var(--accent)", width: 16, height: 16 }} />
           <span className="body">{t("hours.closedWeekends")}</span>
         </label>
+        {canAfterHours && (
+          <label className="tf-row" style={{ paddingTop: 12, borderTop: "1px solid var(--border)", cursor: "pointer", alignItems: "flex-start", gap: 10 }}>
+            <input type="checkbox" checked={afterHoursOnly} onChange={(e) => setAfterHoursOnly(e.target.checked)} style={{ accentColor: "var(--accent)", width: 16, height: 16, marginTop: 3, flex: "none" }} />
+            <span style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+              <span className="body" style={{ color: "var(--text)" }}>{t("hours.afterHoursOnly")}</span>
+              <span className="caption" style={{ color: "var(--text-2)" }}>{t("hours.afterHoursOnlyHint")}</span>
+            </span>
+          </label>
+        )}
       </section>
     </SettingsShell>
   );

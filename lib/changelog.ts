@@ -17,6 +17,21 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: 'after-hours-only',
+    date: '2026-12-04T21:00:00Z',
+    href: '/settings',
+    adminOnly: true,
+    feature: 'afterHoursOnly',
+    es: {
+      title: 'El bot, solo fuera de horario',
+      body: 'Si prefieres que tu equipo atienda en horario de oficina, activa "El bot contesta solo fuera de horario" en Configuración → Horario de atención. En horario los chats te esperan a ti; de noche y cuando cierras, el bot contesta.',
+    },
+    en: {
+      title: 'The bot, only after hours',
+      body: 'If you prefer your team to handle chats during office hours, turn on "The bot only replies after hours" in Settings → Business hours. During hours chats wait for you; at night and when you are closed, the bot replies.',
+    },
+  },
+  {
     id: 'business-contacts',
     date: '2026-11-12T01:40:00Z',
     href: '/conversations',

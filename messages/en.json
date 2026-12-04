@@ -977,7 +977,9 @@
         "closes": "Closes at",
         "weekdays": "Weekdays (Mon–Fri)",
         "weekend": "Weekend (Sat–Sun)",
-        "closedWeekends": "Closed on weekends"
+        "closedWeekends": "Closed on weekends",
+        "afterHoursOnly": "The bot only replies after hours",
+        "afterHoursOnlyHint": "During business hours the bot stays quiet and chats wait for your team. After hours the bot replies as usual."
       },
       "bot": {
         "title": "Bot personality",

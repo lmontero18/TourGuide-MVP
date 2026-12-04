@@ -44,6 +44,9 @@ export const FEATURES = {
   // (webhook `history`, ver lib/whatsapp/history.ts). Meta lo deja pedir una
   // sola vez y en las 24 h siguientes a conectar.
   historyImport: 'beta',
+  // Configuracion > Horario: "El bot contesta solo fuera de horario". En
+  // horario el chat queda esperando al equipo (pedido de Efrain's Nature Tours).
+  afterHoursOnly: 'beta',
   // "¿Sigue disponible?" con el tour en la lista: el bot da precio y pide fecha
   // y personas en vez de pasar al equipo (BOT_HANDOFF_AVAILABILITY en lib/bot/limits.ts).
   availabilityReply: 'beta',
