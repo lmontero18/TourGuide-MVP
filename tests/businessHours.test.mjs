@@ -1,7 +1,7 @@
 // handoffTimeNote: abierto/cerrado y cuando abre. Correr con: pnpm test
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { handoffTimeNote } from '../lib/bot/businessHours.ts'
+import { handoffTimeNote, isOpenNow } from '../lib/bot/businessHours.ts'
 
 const TZ = 'America/Costa_Rica' // UTC-6, sin horario de verano
 const weekdaysOnly = { weekdays: { start: '09:00', end: '18:00' }, weekend: null }
@@ -43,4 +43,13 @@ test('formato viejo (un solo rango) vale para todos los dias', () => {
 
 test('timezone invalida tira error (el webhook cae al default)', () => {
   assert.throws(() => handoffTimeNote(weekdaysOnly, 'Not/AZone', new Date()))
+})
+
+test('isOpenNow: horario de Efrain (6:30 a 22:00 todos los dias)', () => {
+  const efrain = { weekdays: { start: '06:30', end: '22:00' }, weekend: { start: '06:30', end: '22:00' } }
+  assert.equal(isOpenNow(efrain, TZ, at('2026-11-17T06:29:00')), false)
+  assert.equal(isOpenNow(efrain, TZ, at('2026-11-17T06:30:00')), true)
+  assert.equal(isOpenNow(efrain, TZ, at('2026-11-14T21:59:00')), true)
+  assert.equal(isOpenNow(efrain, TZ, at('2026-11-14T22:00:00')), false)
+  assert.equal(isOpenNow(weekdaysOnly, TZ, at('2026-11-14T11:00:00')), false)
 })

@@ -21,7 +21,7 @@ import {
 } from '@/lib/whatsapp/schemas'
 import { checkRateLimit } from '@/lib/ratelimit'
 import { createLogger, type Logger } from '@/lib/logger'
-import { DEFAULT_TIMEZONE, handoffTimeNote } from '@/lib/bot/businessHours'
+import { DEFAULT_TIMEZONE, handoffTimeNote, isOpenNow } from '@/lib/bot/businessHours'
 import type { BotConfig } from '@/types'
 import { hasFeature, hasProFeature, orgHasFeature, type OrgFeatureFlags } from '@/lib/features'
 import { isPlaceholder, reactionContent } from '@/lib/whatsapp/placeholders'
@@ -689,7 +689,38 @@ async function processWebhook(body: WebhookPayload) {
           }
         }
 
+        // "Bot solo fuera de horario" (flag afterHoursOnly, Configuracion >
+        // Horario): dentro del horario el bot no contesta y el chat queda
+        // esperando al equipo (pending, sin asignar: aviso y banner rojo como un
+        // traspaso). bot_active no se toca: si nadie lo toma y el cliente vuelve
+        // a escribir fuera de horario, el bot contesta y el chat vuelve a open.
+        let teamHours = false
         if (conversation.bot_active && content && !placeholder && !brake) {
+          const { data: hoursOrg } = await supabase
+            .from('organizations')
+            .select('bot_config, is_beta, features')
+            .eq('id', waAccount.org_id)
+            .single()
+          const cfg = hoursOrg?.bot_config as BotConfig | null
+          if (cfg?.after_hours_only && hasFeature(hoursOrg as OrgFeatureFlags | null, 'afterHoursOnly')) {
+            let open: boolean
+            try {
+              open = isOpenNow(cfg.business_hours, cfg.timezone || DEFAULT_TIMEZONE)
+            } catch {
+              open = isOpenNow(cfg.business_hours, DEFAULT_TIMEZONE)
+            }
+            const next = open ? 'pending' : 'open'
+            teamHours = open
+            if (conversation.status !== next && !(next === 'open' && conversation.status !== 'pending')) {
+              await supabase
+                .from('conversations')
+                .update(open ? { status: 'pending', assigned_agent_id: null } : { status: 'open' })
+                .eq('id', conversation.id)
+            }
+          }
+        }
+
+        if (conversation.bot_active && content && !placeholder && !brake && !teamHours) {
           const [{ data: org }, { data: lead }] = await Promise.all([
             supabase
               .from('organizations')

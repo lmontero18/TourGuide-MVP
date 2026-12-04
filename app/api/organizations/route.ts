@@ -95,6 +95,7 @@ const botConfigSchema = z.object({
   tone: z.enum(['formal', 'friendly', 'casual']).optional(),
   greeting: z.string().trim().max(500).optional(),
   default_lang: z.string().trim().min(2).max(10).optional(),
+  after_hours_only: z.boolean().optional(),
 }).strict()
 
 // Las FAQs se persisten como [{question, answer}] (formato que lee N8N para RAG).

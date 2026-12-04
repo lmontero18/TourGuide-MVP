@@ -63,6 +63,9 @@ export interface BotConfig {
   business_hours?: BusinessHours | WeeklyBusinessHours
   tone?: BotTone
   greeting?: string  // primer mensaje sugerido del bot. Se incluye en el prompt compilado.
+  // Flag `afterHoursOnly`: dentro del horario de atencion el bot no contesta y
+  // el chat queda esperando al equipo; fuera de horario contesta normal.
+  after_hours_only?: boolean
 }
 
 export interface FAQ {
