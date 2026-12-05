@@ -1,5 +1,6 @@
 "use client";
 
+import CountryFlag from "@/components/conversations/CountryFlag";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -236,6 +237,7 @@ export default function InboxList({ activeId }: { activeId?: string }) {
                   <span style={{ display: "flex", gap: 8, alignItems: "center" }}>
                     <span className="item-title" style={{ flex: 1, color: "var(--text)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontWeight: unread ? 600 : 500 }}>
                       {c.contactName || c.contactPhone}
+                      <CountryFlag phone={c.contactPhone} />
                     </span>
                     <span className="caption" style={{ color: "var(--text-3)", flex: "none" }}>
                       {stamp(c.lastMessageIso, locale, t("yesterday"), now)}

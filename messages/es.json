@@ -984,7 +984,20 @@
           "clients": "{count, plural, one {cliente} other {clientes}}",
           "ofTotal": "de {total}"
         },
-        "salesNoteShort": "Vendido y Reservas solo cuentan ventas marcadas como Reservado en la ficha del cliente."
+        "salesNoteShort": "Vendido y Reservas solo cuentan ventas marcadas como Reservado en la ficha del cliente.",
+        "countries": {
+          "title": "De dónde son tus clientes",
+          "sub": "Consultas del período según el país del número de WhatsApp. Es el país de la línea, no la nacionalidad.",
+          "empty": "Todavía no hay consultas en este período.",
+          "others": "Otros ({count} países)",
+          "legendSales": "Reservas",
+          "legendOpen": "Consultas sin reservar",
+          "valueLabel": "{sales} reservas de {leads} consultas",
+          "unknown": "Sin identificar",
+          "leads": "{count, plural, one {# consulta} other {# consultas}}",
+          "sales": "{count, plural, one {# reserva} other {# reservas}}",
+          "leadsWord": "{count, plural, one {consulta} other {consultas}}"
+        }
       },
       "subtitle": "Cómo le va a tu agencia en WhatsApp: consultas, cotizaciones y reservas.",
       "v2": {

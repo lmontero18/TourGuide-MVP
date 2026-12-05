@@ -20,6 +20,7 @@ import BusinessMetrics from "@/components/metrics/BusinessMetrics";
 import BotOverview from "@/components/metrics/BotOverview";
 import { useBusinessMetrics } from "@/hooks/useBusinessMetrics";
 import { useTeamMetrics } from "@/hooks/useTeamMetrics";
+import { useCountryMetrics } from "@/hooks/useCountryMetrics";
 import { useAuth } from "@/hooks/useAuth";
 import { hasFeature, hasProFeature } from "@/lib/features";
 import { ProLockFor } from "@/components/plans/ProGate";
@@ -76,6 +77,7 @@ export default function MetricsPage() {
   // muestra quien espera, que viene de Negocio.
   const v2 = hasFeature(featureFlags, "metricsV2");
   const business = useBusinessMetrics(period, showTeam && pro && (activeTab === "business" || (v2 && activeTab === "team")));
+  const countries = useCountryMetrics(period, showTeam && pro && v2 && activeTab === "business");
   const team = useTeamMetrics(period, showTeam && (activeTab === "team" || (pro && activeTab === "business")));
 
   const active = data?.active_conversations ?? 0;
@@ -159,7 +161,7 @@ export default function MetricsPage() {
           {business.error ? (
             <Alert tone="error" title={t("loadError")} />
           ) : business.data ? (
-            <BusinessMetrics data={business.data} team={team.data} linkConversations={role !== "owner"} v2={v2} />
+            <BusinessMetrics data={business.data} team={team.data} linkConversations={role !== "owner"} v2={v2} countries={countries.error ? [] : countries.data} />
           ) : (
             <MetricsSkeleton variant="business" />
           )}

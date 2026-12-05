@@ -11,6 +11,8 @@ import { ArrowRight, Banknote, Calendar, Check, ChevronDown, Copy, HeartHandshak
 import { Alert, Button, ButtonLink, Icon, StageChip, TempChip } from "@/components/ui/tourfy";
 import { useDismiss } from "@/hooks/useDismiss";
 import { formatPhone } from "@/lib/utils";
+import { phoneCountry } from "@/lib/phone/country";
+import CountryFlag from "@/components/conversations/CountryFlag";
 import { formatQuote, groupCount, parseQuote, suggestAmount, type SuggestedAmount } from "@/lib/leads/quoteAmount";
 import { cleanText } from "@/lib/leads/emptyValue";
 import { useAuth } from "@/hooks/useAuth";
@@ -411,7 +413,13 @@ export function LeadSidePanel({ lead, update, refresh, contactName, contactPhone
       <div className="tf-panel-head">
         <div style={{ display: "flex", flexDirection: "column", gap: 8, minWidth: 0 }}>
           <h2 className="section-title" style={{ margin: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{name}</h2>
-          {contactName && contactPhone && <span className="caption tf-num" style={{ color: "var(--text-3)", marginTop: -4 }}>{formatPhone(contactPhone)}</span>}
+          {contactPhone && (phoneCountry(contactPhone) || contactName) && (
+            <span className="caption tf-num" style={{ color: "var(--text-3)", marginTop: -4 }}>
+              <CountryFlag phone={contactPhone} withName />
+              {phoneCountry(contactPhone) && contactName ? " · " : null}
+              {contactName ? formatPhone(contactPhone) : null}
+            </span>
+          )}
           {lead && (
             <div className="tf-row">
               <PanelStage lead={lead} update={update} />
