@@ -55,9 +55,11 @@
 .tf-menu-sep { height: 1px; background: var(--border); margin: var(--space-1) 0; }
 
 /* Select nativo dentro de .tf-input: flecha propia */
-.tf-input--select { position: relative; padding-right: var(--space-8); }
-.tf-input--select select { cursor: pointer; }
-.tf-input--select > .tf-ic:last-child { position: absolute; right: var(--space-3); pointer-events: none; }
+/* El select ocupa toda la caja: antes solo el texto abria la lista y en
+   cajas angostas (moneda del precio) casi nada era clickeable. */
+.tf-input--select { position: relative; padding: 0; }
+.tf-input--select select { cursor: pointer; align-self: stretch; box-sizing: border-box; padding: 0 var(--space-8) 0 var(--space-3); line-height: calc(var(--control-md) - 2px); text-overflow: ellipsis; }
+.tf-input--select > .tf-ic:last-child, .tf-input--select > svg:last-child { position: absolute; right: var(--space-3); pointer-events: none; }
 
 /* Fila de lista (Agentes, Avisos del equipo, Preguntas) */
 .tf-list-row { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-5); border-top: 1px solid var(--border); }
@@ -353,8 +355,8 @@ button.tf-chip.tf-chip--negocio { color: var(--negocio-text); background: var(--
 .tf-composer-text::placeholder { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* Ficha del tour: fila de precio (nombre, monto, moneda, quitar) */
-.tf-price-row { display: grid; grid-template-columns: minmax(0, 1fr) 96px 88px 36px; gap: var(--space-2); align-items: center; }
-.tf-price-row.is-readonly { grid-template-columns: minmax(0, 1fr) 96px 88px; }
+.tf-price-row { display: grid; grid-template-columns: minmax(0, 1fr) 96px 96px 36px; gap: var(--space-2); align-items: center; }
+.tf-price-row.is-readonly { grid-template-columns: minmax(0, 1fr) 96px 96px; }
 @media (max-width: 520px) {
   .tf-price-row { grid-template-columns: minmax(0, 1fr) 60px 100px 32px; gap: 6px; }
   .tf-price-row.is-readonly { grid-template-columns: minmax(0, 1fr) 60px 100px; }
