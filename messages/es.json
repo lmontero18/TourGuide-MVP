@@ -361,10 +361,10 @@
       "prices": "Precios",
       "priceFor": "Para quién",
       "priceForPlaceholder": "Ej. Adulto",
-      "amount": "Monto",
+      "amount": "Precio",
       "currency": "Moneda",
       "removePrice": "Quitar precio",
-      "pricesHint": "Puedes poner varios precios. El bot elige el que corresponde según lo que pregunte el cliente.",
+      "pricesHint": "Un precio por cada tipo de cliente o temporada. El bot le da a cada cliente el que le corresponde.",
       "details": "Qué incluye y detalles",
       "detailsHint": "Duración, hora de salida, qué incluye, qué llevar, condiciones. Escríbelo como se lo contarías a un cliente.",
       "botView": "Así lo lee el bot",
@@ -593,7 +593,12 @@
       "faqSearch": "Buscar pregunta",
       "edit": "Editar",
       "view": "Ver",
-      "done": "Listo"
+      "done": "Listo",
+      "noPrices": "Este tour todavía no tiene precio. Sin precio, el bot no puede cotizarlo.",
+      "noPricesReadOnly": "Este tour no tiene precio.",
+      "quickAdd": "Rápido:",
+      "amountPlaceholder": "Ej. 45",
+      "missingAmount": "Falta el monto. Sin monto este precio no se guarda."
     },
     "topbar": {
       "search": "Buscar…",

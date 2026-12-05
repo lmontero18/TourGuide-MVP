@@ -17,6 +17,20 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: 'tour-prices-ux',
+    date: '2026-12-05T18:00:00Z',
+    href: '/tours',
+    adminOnly: true,
+    es: {
+      title: 'Precios de tours más fáciles',
+      body: 'Botón "Agregar precio", columnas con nombre y aviso cuando a un precio le falta el monto. Ahora 30.000 se lee como treinta mil.',
+    },
+    en: {
+      title: 'Easier tour prices',
+      body: 'An "Add price" button, labeled columns and a warning when a price has no amount. 30,000 now reads as thirty thousand.',
+    },
+  },
+  {
     id: 'metrics-v2',
     date: '2026-12-05T00:00:00Z',
     href: '/metrics',

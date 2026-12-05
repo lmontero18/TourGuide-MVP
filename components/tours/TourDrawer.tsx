@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import type { KnowledgeEdit, PriceTier, Tour } from "@/types";
 import SaveStatus, { type SaveState } from "./SaveStatus";
 import LastEdit from "./LastEdit";
-import { Bot, ChevronDown, Plus, Trash2, X } from "lucide-react";
+import { AlertCircle, Bot, ChevronDown, Plus, Trash2, X } from "lucide-react";
 import { Button, Field, Icon, TextareaField } from "@/components/ui/tourfy";
 
 interface TourDrawerProps {
@@ -39,19 +39,35 @@ function botLine(tour: Tour) {
   return detail ? `- ${head}: ${detail}` : `- ${head}`;
 }
 
+// "30.000" y "30,000" son treinta mil (asi se escribe en LATAM), no 30. Una
+// coma sola con 1-2 decimales es decimal ("12,5"). Lo que no es numero: NaN.
+export function parseAmount(raw: string): number {
+  const v = raw.replace(/[\s$₡€]/g, "");
+  if (v === "") return NaN;
+  if (/^\d{1,3}([.,]\d{3})+$/.test(v)) return Number(v.replace(/[.,]/g, ""));
+  if (/^\d{1,3}(,\d{3})+\.\d+$/.test(v)) return Number(v.replace(/,/g, ""));
+  if (/^\d{1,3}(\.\d{3})+,\d+$/.test(v)) return Number(v.replace(/\./g, "").replace(",", "."));
+  const n = Number(v.replace(",", "."));
+  return Number.isFinite(n) && n >= 0 ? n : NaN;
+}
+
 // Monto con estado de texto propio: un input controlado por numero no deja
 // escribir "12." ni borrar del todo.
-function AmountInput({ value, onChange, label }: { value: number; onChange: (n: number) => void; label: string }) {
+function AmountInput({ value, onChange, label, placeholder, invalid, priceRef }: {
+  value: number; onChange: (n: number) => void; label: string; placeholder: string; invalid: boolean; priceRef: string;
+}) {
   const [text, setText] = useState(Number.isFinite(value) ? String(value) : "");
   return (
     <input
       aria-label={label}
+      aria-invalid={invalid || undefined}
+      data-price={priceRef}
       inputMode="decimal"
+      placeholder={placeholder}
       value={text}
       onChange={(e) => {
-        const raw = e.target.value.replace(",", ".");
-        setText(raw);
-        onChange(raw.trim() === "" ? NaN : Number(raw));
+        setText(e.target.value);
+        onChange(parseAmount(e.target.value));
       }}
       style={{ textAlign: "right", fontVariantNumeric: "tabular-nums" }}
     />
@@ -73,6 +89,20 @@ export default function TourDrawer({ tour, saveState, lastEdit, onChange, onDele
 
   const prices = tour?.prices ?? [];
   const setPrices = (next: PriceTier[]) => tour && onChange({ ...tour, prices: next });
+  // Al agregar un precio el cursor va directo a lo que falta: el nombre si es
+  // "Agregar precio", el monto si vino de una sugerencia ("Adulto").
+  const focusNext = useRef<string | null>(null);
+  useEffect(() => {
+    if (!focusNext.current) return;
+    document.querySelector<HTMLInputElement>(`[data-price="${focusNext.current}"]`)?.focus();
+    focusNext.current = null;
+  }, [prices.length]);
+  const addPrice = (label: string) => {
+    focusNext.current = `${prices.length}-${label ? "amount" : "label"}`;
+    // Moneda: la del ultimo precio (lo mas probable es que siga igual).
+    setPrices([...prices, { label: label || undefined, amount: NaN, currency: prices.at(-1)?.currency ?? "USD" }]);
+  };
+  const usedLabels = new Set(prices.map((p) => p.label?.trim().toLowerCase()).filter(Boolean));
 
   if (!tour) return null;
   return (
@@ -118,53 +148,86 @@ export default function TourDrawer({ tour, saveState, lastEdit, onChange, onDele
 
           <div className="tf-panel-sec">
             <div className="tf-panel-sec-title">{t("prices")}</div>
-            {prices.map((p, i) => (
-              <div key={i} className={`tf-price-row${readOnly ? " is-readonly" : ""}`}>
-                <div className="tf-input">
-                  <input
-                    aria-label={t("priceFor")}
-                    value={p.label ?? ""}
-                    placeholder={t("priceForPlaceholder")}
-                    onChange={(e) => setPrices(prices.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)))}
-                  />
-                </div>
-                <div className="tf-input">
-                  <AmountInput
-                    key={`${tour.id}-${i}-${prices.length}`}
-                    label={t("amount")}
-                    value={p.amount}
-                    onChange={(amount) => setPrices(prices.map((x, j) => (j === i ? { ...x, amount } : x)))}
-                  />
-                </div>
-                <div className="tf-input tf-input--select">
-                  <select
-                    aria-label={t("currency")}
-                    value={p.currency}
-                    onChange={(e) => setPrices(prices.map((x, j) => (j === i ? { ...x, currency: e.target.value } : x)))}
-                  >
-                    {[...new Set([p.currency, ...CURRENCIES])].map((c) => <option key={c}>{c}</option>)}
-                  </select>
-                  <Icon icon={ChevronDown} small />
-                </div>
-                {!readOnly && <Button variant="ghost" iconOnly icon={Trash2} onClick={() => setPrices(prices.filter((_, j) => j !== i))} aria-label={t("removePrice")} />}
+            {!readOnly && <span className="tf-field-help" style={{ marginTop: -4 }}>{t("pricesHint")}</span>}
+
+            {prices.length === 0 ? (
+              <div className="tf-prices-empty">
+                <span className="body" style={{ color: "var(--text-2)" }}>{readOnly ? t("noPricesReadOnly") : t("noPrices")}</span>
               </div>
-            ))}
-            {!readOnly && (
-              <div className="tf-row">
-                {PRESETS.map((preset) => t(`presets.${preset}`)).map((label) => (
-                  <button
-                    key={label}
-                    type="button"
-                    className="tf-chip tf-chip--neutral"
-                    onClick={() => setPrices([...prices, { label, amount: NaN, currency: prices[0]?.currency ?? "USD" }])}
-                  >
-                    <Icon icon={Plus} small />
-                    {label}
-                  </button>
-                ))}
+            ) : (
+              <div className="tf-prices">
+                <div className={`tf-price-row tf-price-head${readOnly ? " is-readonly" : ""}`} aria-hidden="true">
+                  <span>{t("priceFor")}</span>
+                  <span>{t("amount")}</span>
+                  <span>{t("currency")}</span>
+                </div>
+                {prices.map((p, i) => {
+                  const missing = !Number.isFinite(p.amount);
+                  return (
+                    <div key={i} className="tf-price-item">
+                      <div className={`tf-price-row${readOnly ? " is-readonly" : ""}`}>
+                        <div className="tf-input">
+                          <input
+                            aria-label={t("priceFor")}
+                            data-price={`${i}-label`}
+                            value={p.label ?? ""}
+                            placeholder={t("priceForPlaceholder")}
+                            onChange={(e) => setPrices(prices.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)))}
+                          />
+                        </div>
+                        <div className={`tf-input${missing && !readOnly ? " is-error" : ""}`}>
+                          <AmountInput
+                            key={`${tour.id}-${i}-${prices.length}`}
+                            label={t("amount")}
+                            placeholder={t("amountPlaceholder")}
+                            invalid={missing}
+                            priceRef={`${i}-amount`}
+                            value={p.amount}
+                            onChange={(amount) => setPrices(prices.map((x, j) => (j === i ? { ...x, amount } : x)))}
+                          />
+                        </div>
+                        <div className="tf-input tf-input--select">
+                          <select
+                            aria-label={t("currency")}
+                            value={p.currency}
+                            onChange={(e) => setPrices(prices.map((x, j) => (j === i ? { ...x, currency: e.target.value } : x)))}
+                          >
+                            {[...new Set([p.currency, ...CURRENCIES])].map((c) => <option key={c}>{c}</option>)}
+                          </select>
+                          <Icon icon={ChevronDown} small />
+                        </div>
+                        {!readOnly && <Button variant="ghost" iconOnly icon={Trash2} onClick={() => setPrices(prices.filter((_, j) => j !== i))} aria-label={t("removePrice")} title={t("removePrice")} />}
+                      </div>
+                      {missing && !readOnly && (
+                        <span className="tf-field-error">
+                          <Icon icon={AlertCircle} small />
+                          {t("missingAmount")}
+                        </span>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             )}
-            {!readOnly && <span className="tf-field-help">{t("pricesHint")}</span>}
+
+            {!readOnly && (
+              <>
+                <Button icon={Plus} onClick={() => addPrice("")} style={{ alignSelf: "flex-start" }}>
+                  {t("addPrice")}
+                </Button>
+                <div className="tf-row" style={{ flexWrap: "wrap", gap: 6 }}>
+                  <span className="caption" style={{ color: "var(--text-3)", marginRight: 2 }}>{t("quickAdd")}</span>
+                  {PRESETS.map((preset) => t(`presets.${preset}`))
+                    .filter((label) => !usedLabels.has(label.toLowerCase()))
+                    .map((label) => (
+                      <button key={label} type="button" className="tf-chip tf-chip--neutral" onClick={() => addPrice(label)}>
+                        <Icon icon={Plus} small />
+                        {label}
+                      </button>
+                    ))}
+                </div>
+              </>
+            )}
           </div>
 
           <div className="tf-panel-sec">

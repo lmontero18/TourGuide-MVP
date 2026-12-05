@@ -356,10 +356,15 @@ button.tf-chip.tf-chip--negocio { color: var(--negocio-text); background: var(--
 
 /* Ficha del tour: fila de precio (nombre, monto, moneda, quitar) */
 .tf-price-row { display: grid; grid-template-columns: minmax(0, 1fr) 96px 96px 36px; gap: var(--space-2); align-items: center; }
+.tf-prices { display: flex; flex-direction: column; gap: var(--space-2); }
+.tf-price-item { display: flex; flex-direction: column; gap: 4px; }
+.tf-price-head { font: 500 12px/16px var(--font-sans); color: var(--text-3); }
+.tf-price-head > span { padding-left: 2px; }
+.tf-prices-empty { border: 1px dashed var(--border-strong); border-radius: var(--radius-md); padding: var(--space-4); text-align: center; }
 .tf-price-row.is-readonly { grid-template-columns: minmax(0, 1fr) 96px 96px; }
 @media (max-width: 520px) {
-  .tf-price-row { grid-template-columns: minmax(0, 1fr) 60px 100px 32px; gap: 6px; }
-  .tf-price-row.is-readonly { grid-template-columns: minmax(0, 1fr) 60px 100px; }
+  .tf-price-row { grid-template-columns: minmax(0, 1fr) 88px 84px 32px; gap: 6px; }
+  .tf-price-row.is-readonly { grid-template-columns: minmax(0, 1fr) 88px 84px; }
 }
 
 /* Menus de Filtrar / Ordenar en el celular: hoja desde abajo, a lo ancho,
