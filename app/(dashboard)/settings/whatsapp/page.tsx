@@ -12,6 +12,7 @@ import BillingCard from "@/components/whatsapp/BillingCard";
 import WhatsAppSettingsSkeleton from "@/components/skeletons/WhatsAppSettingsSkeleton";
 import { useAuth } from "@/hooks/useAuth";
 import { hasFeature } from "@/lib/features";
+import { Alert } from "@/components/ui/tourfy";
 
 export default function WhatsAppSettingsPage() {
   const t = useTranslations("dashboard.settings.whatsapp");
@@ -119,6 +120,20 @@ export default function WhatsAppSettingsPage() {
               <p className="body" style={{ margin: 0, color: "var(--text-2)" }}>
                 {t("connectSub")}
               </p>
+              {/* Coexistencia: lo que Meta exige antes de conectar el numero de
+                  la app WhatsApp Business (visto en el onboarding de Cocos
+                  Tours, 4/12). Sin esto el popup rechaza el numero. */}
+              {hasFeature(featureFlags, "historyImport") && (
+                <Alert tone="info" title={t("checklist.title")}>
+                  <ol style={{ margin: "4px 0 0", paddingLeft: 18, display: "flex", flexDirection: "column", gap: 4 }}>
+                    <li>{t("checklist.computer")}</li>
+                    <li>{t("checklist.update")}</li>
+                    <li>{t("checklist.lists")}</li>
+                    <li>{t("checklist.existing")}</li>
+                  </ol>
+                  <span style={{ display: "block", marginTop: 6 }}>{t("checklist.safe")}</span>
+                </Alert>
+              )}
               <ConnectWhatsAppButton
                 businessApp={hasFeature(featureFlags, "historyImport")}
                 onConnected={() => { void loadAccount(); }}

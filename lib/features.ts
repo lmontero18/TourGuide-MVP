@@ -43,7 +43,7 @@ export const FEATURES = {
   // Business y, al conectar, se importan los chats de los ultimos 6 meses
   // (webhook `history`, ver lib/whatsapp/history.ts). Meta lo deja pedir una
   // sola vez y en las 24 h siguientes a conectar.
-  historyImport: 'beta',
+  historyImport: 'live',
   // Configuracion > Horario: "El bot contesta solo fuera de horario". En
   // horario el chat queda esperando al equipo (pedido de Efrain's Nature Tours).
   afterHoursOnly: 'live',

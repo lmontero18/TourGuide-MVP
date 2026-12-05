@@ -1083,6 +1083,14 @@
           "step2": "In WhatsApp Manager, open your account's payment settings and assign that card.",
           "openManager": "Open WhatsApp Manager",
           "openBilling": "Payment methods in Meta"
+        },
+        "checklist": {
+          "title": "Before connecting the number you already use in WhatsApp Business",
+          "computer": "Do it from a computer, with your phone at hand: Meta shows a QR code you scan from the app.",
+          "update": "Update the WhatsApp Business app on your phone.",
+          "lists": "Turn off automatic lists: in the app, Business tools → Lists, disable the ones marked \"automatic\". If they're on, Meta rejects the number.",
+          "existing": "In the Meta window, choose to connect your existing WhatsApp Business app. Don't type the number as a new one: Meta rejects it because it's already in use.",
+          "safe": "Turning off automatic lists doesn't delete chats, messages or contacts, and you can keep replying from your phone."
         }
       },
       "save": "Save changes",
