@@ -27,6 +27,7 @@ export { EmptyState } from "./EmptyState";
 export { WindowNotice } from "./WindowNotice";
 export { Modal } from "./Modal";
 export { Switch } from "./Switch";
+export { TimePicker } from "./TimePicker";
 export { Table, Tr } from "./Table";
 export { LeadCard } from "./LeadCard";
 export { KanbanColumn } from "./KanbanColumn";
