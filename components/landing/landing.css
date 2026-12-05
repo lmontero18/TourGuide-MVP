@@ -149,7 +149,6 @@
 a.lp-logo { border-radius: var(--radius-md); }
 a.lp-logo:hover .lp-logo-eco { background: var(--text); }
 .lp-logo-eco { display: block; width: 44px; height: 54px; background: var(--text-2); transition: background .2s; -webkit-mask: url(/landing/logo-ecoterra.png) center / contain no-repeat; mask: url(/landing/logo-ecoterra.png) center / contain no-repeat; }
-.lp-logo-slot { display: flex; align-items: center; justify-content: center; width: 150px; height: 44px; border-radius: var(--radius-md); border: 1px dashed var(--border-strong); color: var(--text-3); }
 
 /* Como funciona: numero del paso y etiquetas de abajo */
 .lp-step-n { align-self: flex-start; min-width: 32px; height: 32px; font-size: 14px; }
@@ -188,7 +187,6 @@ a.lp-logo:hover .lp-logo-eco { background: var(--text); }
 }
 @media (max-width: 900px) {
   .lp-origin { grid-template-columns: 1fr; }
-  .lp-logo-slot { width: 120px; }
   .lp-bento { grid-template-columns: 1fr; }
   .lp-bento > article { grid-column: auto !important; min-height: 0 !important; }
   .lp-bento > article:nth-child(3) { min-height: 380px !important; }
