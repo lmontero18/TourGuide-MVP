@@ -67,7 +67,6 @@ function Form({ org }: { org: Organization }) {
       <TextareaField
         label={t("greeting")}
         help={`${t("greetingHint")} (${greeting.length}/${MAX})`}
-        placeholder={t("greetingPlaceholder")}
         value={greeting}
         maxLength={MAX}
         rows={3}

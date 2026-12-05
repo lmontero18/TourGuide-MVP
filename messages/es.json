@@ -1157,7 +1157,6 @@
         "sub": "Cómo saluda el bot a quien escribe por primera vez y a los clientes que vuelven.",
         "greeting": "Saludo inicial",
         "greetingHint": "El bot empieza con este mensaje la primera vez que alguien escribe, y después responde lo que preguntó. Si el cliente escribe en otro idioma, lo traduce",
-        "greetingPlaceholder": "¡Hola! Bienvenido a Ecoterra 🌿 Soy parte del equipo y con gusto te ayudo a planear tu viaje.",
         "welcomeBack": "Bienvenida a clientes que vuelven",
         "welcomeBackHint": "Si alguien vuelve a escribir después de {days} días o más, el bot lo saluda: «¡Qué bueno tenerte de vuelta, Ana! ¿Cómo has estado?». Usa el nombre solo si parece un nombre real.",
         "save": "Guardar",
