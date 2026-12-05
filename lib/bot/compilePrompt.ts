@@ -11,6 +11,8 @@ export interface CompilePromptInput {
   defaultLang?: string
   businessHours?: BusinessHours | WeeklyBusinessHours | null
   timezone?: string
+  // bot_config.currencies: [principal, segunda?]
+  currencies?: string[]
 }
 
 const TONE_DESCRIPTION: Record<BotTone, string> = {
@@ -40,6 +42,20 @@ function renderTour(tour: Tour): string {
   const info = tour.info.trim()
   const detail = [priceStr, info].filter(Boolean).join(' · ')
   return detail ? `- ${head}: ${detail}` : `- ${head}`
+}
+
+// Con dos monedas el mismo precio aparece en las dos ("Adulto 30000 CRC ·
+// Adulto 60 USD"): el bot da la principal y la otra solo si hace falta.
+export function currencyRule(currencies: string[] | undefined): string {
+  const [main, other] = (currencies ?? []).filter(Boolean)
+  if (!main) return ''
+  if (!other) return `(La agencia cobra en ${main}.)\n`
+  return (
+    `(La agencia cobra en ${main} y tambien acepta ${other}. Cuando un precio esta en las dos monedas, ` +
+    `da el de ${main}. Da el de ${other} si el cliente lo pide, pregunta en ${other} o escribe desde otro pais ` +
+    `(por ejemplo en otro idioma); en ese caso puedes dar los dos. Nunca conviertas montos por tu cuenta: ` +
+    `si un precio no esta en la moneda que pide el cliente, dalo en la que esta.)\n`
+  )
 }
 
 function renderFaq(faq: FAQ): string {
@@ -156,7 +172,7 @@ export function compilePromptFull(input: CompilePromptInput): string {
   // por el tope, que sea la info del negocio o las FAQs, no el catálogo.
   const tourLines = input.tours.map(renderTour).filter(Boolean)
   if (tourLines.length > 0) {
-    sections.push(`## TOURS\n${tourLines.join('\n')}`)
+    sections.push(`## TOURS\n${currencyRule(input.currencies)}${tourLines.join('\n')}`)
   }
 
   const businessLines = (input.businessInfo ?? []).map(renderSection).filter(Boolean)

@@ -99,6 +99,8 @@ const botConfigSchema = z.object({
   default_lang: z.string().trim().min(2).max(10).optional(),
   after_hours_only: z.boolean().optional(),
   welcome_back: z.boolean().optional(),
+  currencies: z.array(z.string().trim().regex(/^[A-Z]{3}$/)).min(1).max(2)
+    .refine((c) => new Set(c).size === c.length).optional(),
 }).strict()
 
 // Las FAQs se persisten como [{question, answer}] (formato que lee N8N para RAG).
@@ -222,7 +224,8 @@ export async function PATCH(request: NextRequest) {
     parsed.data.bot_config?.greeting !== undefined ||
     parsed.data.bot_config?.default_lang !== undefined ||
     parsed.data.bot_config?.business_hours !== undefined ||
-    parsed.data.bot_config?.timezone !== undefined
+    parsed.data.bot_config?.timezone !== undefined ||
+    parsed.data.bot_config?.currencies !== undefined
 
   if (parsed.data.prompt !== undefined) {
     update.prompt = parsed.data.prompt
@@ -234,6 +237,7 @@ export async function PATCH(request: NextRequest) {
       defaultLang: nextBotConfig.default_lang,
       businessHours: nextBotConfig.business_hours,
       timezone: nextBotConfig.timezone,
+      currencies: nextBotConfig.currencies,
       // Dedup también al compilar: si no llegó tours en el body pero la columna
       // tiene duplicados viejos, el prompt sale limpio igual.
       tours: dedupeTours((effTours ?? (current?.tours as Tour[] | null) ?? [])),

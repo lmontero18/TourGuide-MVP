@@ -73,6 +73,9 @@ export interface BotConfig {
   // Flag `botGreeting`: si un cliente vuelve despues de 30+ dias, el bot lo
   // saluda "¡que bueno tenerte de vuelta!" (lib/bot/greeting.ts).
   welcome_back?: boolean
+  // Monedas en que cobra la agencia: [principal, segunda?]. Con dos, cada
+  // precio del tour tiene monto en las dos y el bot da el de la principal.
+  currencies?: string[]
 }
 
 export interface FAQ {

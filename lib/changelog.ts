@@ -17,6 +17,20 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: 'two-currencies',
+    date: '2026-12-05T22:00:00Z',
+    href: '/settings/bot#monedas',
+    adminOnly: true,
+    es: {
+      title: 'Precios en colones y dólares',
+      body: 'En Configuración → Bot elige tu moneda principal y una segunda. Cada precio del tour lleva los dos montos y el bot da el de tu moneda principal, o el otro si el cliente lo pide.',
+    },
+    en: {
+      title: 'Prices in two currencies',
+      body: 'In Settings → Bot pick your main currency and a second one. Every tour price holds both amounts and the bot quotes your main one, or the other if the customer asks.',
+    },
+  },
+  {
     id: 'tour-prices-ux',
     date: '2026-12-05T18:00:00Z',
     href: '/tours',
