@@ -131,7 +131,7 @@ export interface LandingContent {
       updated: string;
     };
   };
-  logos: { sectionLabel: string; title: string; ecoterraLabel: string; ecoterraTitle: string; slot: string; slots: number };
+  logos: { sectionLabel: string; title: string; ecoterraLabel: string; ecoterraTitle: string };
   features: {
     overline: string;
     title: string;
@@ -313,8 +313,6 @@ const es: LandingContent = {
     title: "Agencias de tours que confían en Tourfy",
     ecoterraLabel: "Ecoterra Costa Rica (abre su sitio web)",
     ecoterraTitle: "Ecoterra Costa Rica",
-    slot: "[Logo cliente]",
-    slots: 4,
   },
   features: {
     overline: "Características",
@@ -391,7 +389,7 @@ const es: LandingContent = {
   how: {
     overline: "Cómo funciona",
     title: "Funcionando después de una sola llamada.",
-    body: "En una videollamada de [X minutos] cargamos sus tours, conectamos su WhatsApp y lo dejamos funcionando. Usted no tiene que aprender nada nuevo.",
+    body: "En una videollamada de 40 minutos cargamos sus tours, conectamos su WhatsApp y lo dejamos funcionando. Usted no tiene que aprender nada nuevo.",
     step1: {
       title: "Nos manda su web o su lista de precios en PDF",
       body: "Tourfy lee sus tours, horarios, políticas y preguntas frecuentes, y usted revisa todo antes de activarlo.",
@@ -510,7 +508,7 @@ const es: LandingContent = {
       { question: "¿Cuánto pago a Meta aparte?", answer: "Meta da [X] mensajes gratis al mes por número. Las plantillas y los mensajes por encima de eso los cobra Meta directo a la agencia. [Costo típico mensual.]" },
       { question: "¿En qué idiomas responde?", answer: "En el idioma en que le escriba el cliente." },
       { question: "¿Hay contrato?", answer: "No. El primer mes es gratis y después puede cancelar cuando quiera." },
-      { question: "¿Cuánto tarda en estar funcionando?", answer: "Una llamada de [X minutos]." },
+      { question: "¿Cuánto tarda en estar funcionando?", answer: "Una llamada de 40 minutos." },
     ],
   },
   cta: {
@@ -658,8 +656,6 @@ const en: LandingContent = {
     title: "Tour agencies that trust Tourfy",
     ecoterraLabel: "Ecoterra Costa Rica (opens their website)",
     ecoterraTitle: "Ecoterra Costa Rica",
-    slot: "[Logo cliente]",
-    slots: 4,
   },
   features: {
     overline: "Features",
@@ -736,7 +732,7 @@ const en: LandingContent = {
   how: {
     overline: "How it works",
     title: "Up and running after a single call.",
-    body: "On a [X minutos] video call we load your tours, connect your WhatsApp and leave it running. You don't have to learn anything new.",
+    body: "On a 40-minute video call we load your tours, connect your WhatsApp and leave it running. You don't have to learn anything new.",
     step1: {
       title: "Send us your website or your price list as a PDF",
       body: "Tourfy reads your tours, schedules, policies and FAQs, and you review everything before turning it on.",
@@ -855,7 +851,7 @@ const en: LandingContent = {
       { question: "How much do I pay Meta on top?", answer: "Meta gives [X] free messages per month per number. Templates and messages above that are billed by Meta directly to the agency. [Costo típico mensual.]" },
       { question: "Which languages does it reply in?", answer: "In whatever language the customer writes in." },
       { question: "Is there a contract?", answer: "No. The first month is free and after that you can cancel anytime." },
-      { question: "How long until it's running?", answer: "One [X minutos] call." },
+      { question: "How long until it's running?", answer: "One 40-minute call." },
     ],
   },
   cta: {

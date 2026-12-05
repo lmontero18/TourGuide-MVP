@@ -12,11 +12,6 @@ export function ClientLogos({ c }: { c: LandingContent }) {
           <a className="lp-logo" href={ECOTERRA_URL} target="_blank" rel="noopener" aria-label={l.ecoterraLabel} title={l.ecoterraTitle} style={{ height: 56 }}>
             <span className="lp-logo-eco" aria-hidden="true" />
           </a>
-          {Array.from({ length: l.slots }, (_, i) => (
-            <div key={i} className="lp-logo-slot" aria-hidden="true">
-              <span className="caption">{l.slot}</span>
-            </div>
-          ))}
         </div>
       </div>
     </section>
