@@ -361,10 +361,10 @@
       "prices": "Prices",
       "priceFor": "Who it's for",
       "priceForPlaceholder": "e.g. Adult",
-      "amount": "Amount",
+      "amount": "Price",
       "currency": "Currency",
       "removePrice": "Remove price",
-      "pricesHint": "You can add several prices. The bot picks the right one based on what the customer asks.",
+      "pricesHint": "One price per type of customer or season. The bot gives each customer the one that applies.",
       "details": "What's included and details",
       "detailsHint": "Duration, departure time, what's included, what to bring, conditions. Write it as you'd tell a customer.",
       "botView": "How the bot reads it",
@@ -593,7 +593,12 @@
       "faqSearch": "Search question",
       "edit": "Edit",
       "view": "View",
-      "done": "Done"
+      "done": "Done",
+      "noPrices": "This tour has no price yet. Without one, the bot can't quote it.",
+      "noPricesReadOnly": "This tour has no price.",
+      "quickAdd": "Quick:",
+      "amountPlaceholder": "e.g. 45",
+      "missingAmount": "Amount missing. Without it this price isn't saved."
     },
     "topbar": {
       "search": "Search...",
