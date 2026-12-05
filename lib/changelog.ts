@@ -17,6 +17,20 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: 'client-country',
+    date: '2026-12-06T00:00:00Z',
+    href: '/metrics',
+    adminOnly: true,
+    es: {
+      title: 'De dónde son tus clientes',
+      body: 'Cada cliente muestra la bandera de su país según su número de WhatsApp, y en Métricas → Negocio ves de qué países te escriben y cuáles reservan más.',
+    },
+    en: {
+      title: 'Where your customers are from',
+      body: 'Each customer shows their country flag from their WhatsApp number, and Metrics → Business shows which countries write to you and which book the most.',
+    },
+  },
+  {
     id: 'two-currencies',
     date: '2026-12-05T22:00:00Z',
     href: '/settings/bot#monedas',

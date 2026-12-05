@@ -6,6 +6,8 @@ import MetricCard from "./MetricCard";
 import { STAGE_COLOR, formatMoney, timeAgo } from "@/components/leads/leadMeta";
 import { Banknote, CalendarCheck, Info, MessageSquare, Target } from "lucide-react";
 import SalesFunnel from "./SalesFunnel";
+import CountryDemand from "./CountryDemand";
+import type { CountryStat } from "@/hooks/useCountryMetrics";
 import TourDemand from "./TourDemand";
 import WaitingBanner from "./WaitingBanner";
 import { Alert, Badge, Card, Funnel, Icon, type FunnelStep } from "@/components/ui/tourfy";
@@ -19,6 +21,8 @@ interface BusinessMetricsProps {
   // Flag metricsV2: embudo centrado, tours con barras de reserva/consulta y
   // la atencion del equipo en una sola tarjeta.
   v2?: boolean;
+  // Consultas por pais del numero (useCountryMetrics). null = cargando.
+  countries?: CountryStat[] | null;
 }
 
 const FUNNEL: LeadStatus[] = ["new", "contacted", "qualified", "converted"];
@@ -57,7 +61,7 @@ function minutes(value: number | null, lessThanMinute: string): string {
 // Vista Negocio de Metricas (flag teamMetrics): lo que el dueño mira primero.
 // Ventas, consultas, embudo, tours mas pedidos, quien espera y como atiende el
 // equipo.
-export default function BusinessMetrics({ data, team, linkConversations, v2 }: BusinessMetricsProps) {
+export default function BusinessMetrics({ data, team, linkConversations, v2, countries }: BusinessMetricsProps) {
   const t = useTranslations("dashboard.metrics.business");
   const locale = useLocale();
   const conversion = data.leads > 0 ? `${Math.round((data.funnel.converted / data.leads) * 100)}%` : "—";
@@ -99,6 +103,11 @@ export default function BusinessMetrics({ data, team, linkConversations, v2 }: B
             <TourDemand tours={data.top_tours} />
           </Card>
         </div>
+
+        <Card title={t("countries.title")} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          <p className="caption" style={{ margin: "-8px 0 0", color: "var(--text-3)" }}>{t("countries.sub")}</p>
+          {countries ? <CountryDemand countries={countries} unknownLabel={t("countries.unknown")} /> : <div className="tf-skel" style={{ height: 96 }} aria-hidden />}
+        </Card>
 
         <Card title={t("care.title")} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           <WaitingBanner data={data} linkConversations={linkConversations} />

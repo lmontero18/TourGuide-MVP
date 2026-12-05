@@ -984,7 +984,20 @@
           "clients": "{count, plural, one {customer} other {customers}}",
           "ofTotal": "of {total}"
         },
-        "salesNoteShort": "Sold and Bookings only count sales marked as Booked on the customer card."
+        "salesNoteShort": "Sold and Bookings only count sales marked as Booked on the customer card.",
+        "countries": {
+          "title": "Where your customers are from",
+          "sub": "Inquiries in this period by the country of their WhatsApp number. It's the line's country, not nationality.",
+          "empty": "No inquiries in this period yet.",
+          "others": "Others ({count} countries)",
+          "legendSales": "Bookings",
+          "legendOpen": "Inquiries not booked",
+          "valueLabel": "{sales} bookings of {leads} inquiries",
+          "unknown": "Unknown",
+          "leads": "{count, plural, one {# inquiry} other {# inquiries}}",
+          "sales": "{count, plural, one {# booking} other {# bookings}}",
+          "leadsWord": "{count, plural, one {inquiry} other {inquiries}}"
+        }
       },
       "subtitle": "How your agency is doing on WhatsApp: inquiries, quotes and bookings.",
       "v2": {

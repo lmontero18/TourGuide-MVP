@@ -7,8 +7,9 @@ const MAX_ROWS = 8;
 
 // Tours mas pedidos (flag metricsV2): el largo de la barra son las consultas;
 // lo lleno, las que ya son reserva; lo punteado, las que todavia no.
-export default function TourDemand({ tours }: { tours: BusinessMetrics["top_tours"] }) {
-  const t = useTranslations("dashboard.metrics.business.tours");
+// `ns`: los textos (vacio, "Otros", leyenda). Paises usa la misma barra.
+export default function TourDemand({ tours, ns = "tours" }: { tours: BusinessMetrics["top_tours"]; ns?: "tours" | "countries" }) {
+  const t = useTranslations(`dashboard.metrics.business.${ns}`);
   if (tours.length === 0) return <p className="body" style={{ margin: 0, color: "var(--text-3)" }}>{t("empty")}</p>;
 
   const shown = tours.slice(0, MAX_ROWS);
