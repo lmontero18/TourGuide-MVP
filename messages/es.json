@@ -598,7 +598,12 @@
       "noPricesReadOnly": "Este tour no tiene precio.",
       "quickAdd": "Rápido:",
       "amountPlaceholder": "Ej. 45",
-      "missingAmount": "Falta el monto. Sin monto este precio no se guarda."
+      "missingAmount": "Falta el monto. Sin monto este precio no se guarda.",
+      "currencies": {
+        "single": "Para cobrar también en otra moneda (ej. colones y dólares):",
+        "dual": "Cobras en {main} y {other}.",
+        "change": "Monedas"
+      }
     },
     "topbar": {
       "search": "Buscar…",
@@ -1178,7 +1183,33 @@
       "sectionsLabel": "Secciones de configuración",
       "unsaved": "Tienes cambios sin guardar en {section}.",
       "bothSections": "Organización y Horario de atención",
-      "discard": "Descartar"
+      "discard": "Descartar",
+      "currencies": {
+        "title": "Monedas",
+        "sub": "En qué moneda cobras. Si aceptas dos, cada precio de tus tours tiene monto en las dos.",
+        "main": "Moneda principal",
+        "mainHint": "La que prefieres cobrar. El bot da los precios en esta.",
+        "other": "Segunda moneda",
+        "otherHint": "Opcional. Por ejemplo, dólares para turistas.",
+        "none": "Ninguna",
+        "dualInfo": "El bot da el precio en {main}. Da el de {other} si el cliente lo pide o escribe desde otro país. Nunca convierte montos: carga los dos en cada tour.",
+        "save": "Guardar",
+        "saving": "Guardando…",
+        "discard": "Descartar",
+        "saved": "Monedas guardadas",
+        "errorSave": "No se pudieron guardar las monedas",
+        "errorLoad": "No se pudo cargar la configuración",
+        "names": {
+          "USD": "Dólares",
+          "CRC": "Colones",
+          "NIO": "Córdobas",
+          "MXN": "Pesos mexicanos",
+          "PEN": "Soles",
+          "COP": "Pesos colombianos",
+          "GTQ": "Quetzales",
+          "EUR": "Euros"
+        }
+      }
     },
     "agents": {
       "title": "Agentes",

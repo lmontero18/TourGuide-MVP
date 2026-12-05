@@ -18,6 +18,7 @@ import ImportDialog from "@/components/tours/ImportDialog";
 import { isNewFeature } from "@/lib/changelog";
 import { useQueryClient } from "@tanstack/react-query";
 import { useOrganization } from "@/hooks/useOrganization";
+import { orgCurrencies } from "@/lib/currencies";
 import { queryKeys } from "@/lib/query/keys";
 import { useAuth } from "@/hooks/useAuth";
 import { hasFeature } from "@/lib/features";
@@ -311,7 +312,7 @@ function ToursEditor({ initialOrg }: { initialOrg: Organization }) {
         }
       />
 
-      <TourDrawer tour={selected} saveState={saveState} lastEdit={selected ? tourEdits.get(selected.id) : null} onChange={updateTour} onDelete={deleteTour} onClose={closeDrawer} readOnly={readOnly} />
+      <TourDrawer tour={selected} saveState={saveState} lastEdit={selected ? tourEdits.get(selected.id) : null} onChange={updateTour} onDelete={deleteTour} onClose={closeDrawer} readOnly={readOnly} currencies={orgCurrencies(liveOrg?.bot_config)} />
     </div>
   );
 }

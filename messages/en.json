@@ -598,7 +598,12 @@
       "noPricesReadOnly": "This tour has no price.",
       "quickAdd": "Quick:",
       "amountPlaceholder": "e.g. 45",
-      "missingAmount": "Amount missing. Without it this price isn't saved."
+      "missingAmount": "Amount missing. Without it this price isn't saved.",
+      "currencies": {
+        "single": "To also charge in another currency (e.g. colones and dollars):",
+        "dual": "You charge in {main} and {other}.",
+        "change": "Currencies"
+      }
     },
     "topbar": {
       "search": "Search...",
@@ -1178,7 +1183,33 @@
       "sectionsLabel": "Settings sections",
       "unsaved": "You have unsaved changes in {section}.",
       "bothSections": "Organization and Business hours",
-      "discard": "Discard"
+      "discard": "Discard",
+      "currencies": {
+        "title": "Currencies",
+        "sub": "Which currency you charge in. If you take two, every tour price has an amount in both.",
+        "main": "Main currency",
+        "mainHint": "The one you prefer to charge in. The bot quotes in this one.",
+        "other": "Second currency",
+        "otherHint": "Optional. For example, dollars for tourists.",
+        "none": "None",
+        "dualInfo": "The bot quotes in {main}. It gives the {other} price if the customer asks or writes from abroad. It never converts amounts: enter both on each tour.",
+        "save": "Save",
+        "saving": "Saving…",
+        "discard": "Discard",
+        "saved": "Currencies saved",
+        "errorSave": "Couldn't save currencies",
+        "errorLoad": "Couldn't load settings",
+        "names": {
+          "USD": "US dollars",
+          "CRC": "Colones",
+          "NIO": "Córdobas",
+          "MXN": "Mexican pesos",
+          "PEN": "Soles",
+          "COP": "Colombian pesos",
+          "GTQ": "Quetzales",
+          "EUR": "Euros"
+        }
+      }
     },
     "agents": {
       "title": "Agents",

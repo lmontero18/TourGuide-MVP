@@ -2,11 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import type { KnowledgeEdit, PriceTier, Tour } from "@/types";
+import type { KnowledgeEdit, Tour } from "@/types";
 import SaveStatus, { type SaveState } from "./SaveStatus";
 import LastEdit from "./LastEdit";
 import { AlertCircle, Bot, ChevronDown, Plus, Trash2, X } from "lucide-react";
 import { Button, Field, Icon, TextareaField } from "@/components/ui/tourfy";
+import Link from "next/link";
+import { CURRENCIES, currencySymbol } from "@/lib/currencies";
+import { fromRows, isOrgRow, toRows, type PriceRow } from "@/lib/tours/priceRows";
 
 interface TourDrawerProps {
   tour: Tour | null;
@@ -18,9 +21,11 @@ interface TourDrawerProps {
   onClose: () => void;
   // Agentes: ven el tour pero no lo cambian (CODE-200).
   readOnly?: boolean;
+  // Monedas de la agencia (bot_config.currencies): con dos, cada precio tiene
+  // una casilla por moneda.
+  currencies?: string[];
 }
 
-const CURRENCIES = ["USD", "NIO", "CRC", "MXN", "PEN", "COP", "GTQ", "EUR"];
 // Sugerencias que se muestran traducidas segun el idioma; el valor elegido se
 // guarda tal cual (texto libre del tour).
 const PRESETS = ["adult", "child", "group", "private", "local", "foreigner"] as const;
@@ -76,7 +81,7 @@ function AmountInput({ value, onChange, label, placeholder, invalid, priceRef }:
 
 // Panel lateral de edicion de un tour. Los cambios se guardan solos (la
 // pagina hace el guardado con debounce) y el estado se muestra abajo.
-export default function TourDrawer({ tour, saveState, lastEdit, onChange, onDelete, onClose, readOnly = false }: TourDrawerProps) {
+export default function TourDrawer({ tour, saveState, lastEdit, onChange, onDelete, onClose, readOnly = false, currencies = [] }: TourDrawerProps) {
   const t = useTranslations("dashboard.tours");
   const open = !!tour;
 
@@ -88,7 +93,16 @@ export default function TourDrawer({ tour, saveState, lastEdit, onChange, onDele
   }, [open, onClose]);
 
   const prices = tour?.prices ?? [];
-  const setPrices = (next: PriceTier[]) => tour && onChange({ ...tour, prices: next });
+  const dual = currencies.length > 1;
+  const rows = toRows(prices, dual ? currencies : []);
+  const setRows = (next: PriceRow[]) => tour && onChange({ ...tour, prices: fromRows(next, dual ? currencies : []) });
+  const updateRow = (i: number, patch: Partial<PriceRow>) => setRows(rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
+  const setAmount = (i: number, currency: string, amount: number) => updateRow(i, { amounts: { ...rows[i].amounts, [currency]: amount } });
+  // Cambiar la moneda de una fila suelta (una sola moneda).
+  const setCurrency = (i: number, from: string, to: string) => {
+    const { [from]: amount, ...rest } = rows[i].amounts;
+    updateRow(i, { amounts: { ...rest, [to]: amount } });
+  };
   // Al agregar un precio el cursor va directo a lo que falta: el nombre si es
   // "Agregar precio", el monto si vino de una sugerencia ("Adulto").
   const focusNext = useRef<string | null>(null);
@@ -96,13 +110,17 @@ export default function TourDrawer({ tour, saveState, lastEdit, onChange, onDele
     if (!focusNext.current) return;
     document.querySelector<HTMLInputElement>(`[data-price="${focusNext.current}"]`)?.focus();
     focusNext.current = null;
-  }, [prices.length]);
+  }, [rows.length]);
   const addPrice = (label: string) => {
-    focusNext.current = `${prices.length}-${label ? "amount" : "label"}`;
-    // Moneda: la del ultimo precio (lo mas probable es que siga igual).
-    setPrices([...prices, { label: label || undefined, amount: NaN, currency: prices.at(-1)?.currency ?? "USD" }]);
+    focusNext.current = `${rows.length}-${label ? "amount" : "label"}`;
+    // Con dos monedas: una casilla por moneda. Si no: la moneda principal de
+    // la agencia, o la del ultimo precio.
+    const amounts: Record<string, number> = dual
+      ? Object.fromEntries(currencies.map((c) => [c, NaN]))
+      : { [currencies[0] ?? prices.at(-1)?.currency ?? "USD"]: NaN };
+    setRows([...rows, { label, amounts }]);
   };
-  const usedLabels = new Set(prices.map((p) => p.label?.trim().toLowerCase()).filter(Boolean));
+  const usedLabels = new Set(rows.map((r) => r.label.trim().toLowerCase()).filter(Boolean));
 
   if (!tour) return null;
   return (
@@ -150,7 +168,7 @@ export default function TourDrawer({ tour, saveState, lastEdit, onChange, onDele
             <div className="tf-panel-sec-title">{t("prices")}</div>
             {!readOnly && <span className="tf-field-help" style={{ marginTop: -4 }}>{t("pricesHint")}</span>}
 
-            {prices.length === 0 ? (
+            {rows.length === 0 ? (
               <div className="tf-prices-empty">
                 <span className="body" style={{ color: "var(--text-2)" }}>{readOnly ? t("noPricesReadOnly") : t("noPrices")}</span>
               </div>
@@ -158,11 +176,12 @@ export default function TourDrawer({ tour, saveState, lastEdit, onChange, onDele
               <div className="tf-prices">
                 <div className={`tf-price-row tf-price-head${readOnly ? " is-readonly" : ""}`} aria-hidden="true">
                   <span>{t("priceFor")}</span>
-                  <span>{t("amount")}</span>
-                  <span>{t("currency")}</span>
+                  {dual ? currencies.map((c) => <span key={c}>{currencySymbol(c)} {c}</span>) : <><span>{t("amount")}</span><span>{t("currency")}</span></>}
                 </div>
-                {prices.map((p, i) => {
-                  const missing = !Number.isFinite(p.amount);
+                {rows.map((row, i) => {
+                  const codes = Object.keys(row.amounts);
+                  const missing = codes.every((c) => !Number.isFinite(row.amounts[c]));
+                  const byCurrency = isOrgRow(row, currencies);
                   return (
                     <div key={i} className="tf-price-item">
                       <div className={`tf-price-row${readOnly ? " is-readonly" : ""}`}>
@@ -170,33 +189,50 @@ export default function TourDrawer({ tour, saveState, lastEdit, onChange, onDele
                           <input
                             aria-label={t("priceFor")}
                             data-price={`${i}-label`}
-                            value={p.label ?? ""}
+                            value={row.label}
                             placeholder={t("priceForPlaceholder")}
-                            onChange={(e) => setPrices(prices.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)))}
+                            onChange={(e) => updateRow(i, { label: e.target.value })}
                           />
                         </div>
-                        <div className={`tf-input${missing && !readOnly ? " is-error" : ""}`}>
-                          <AmountInput
-                            key={`${tour.id}-${i}-${prices.length}`}
-                            label={t("amount")}
-                            placeholder={t("amountPlaceholder")}
-                            invalid={missing}
-                            priceRef={`${i}-amount`}
-                            value={p.amount}
-                            onChange={(amount) => setPrices(prices.map((x, j) => (j === i ? { ...x, amount } : x)))}
-                          />
-                        </div>
-                        <div className="tf-input tf-input--select">
-                          <select
-                            aria-label={t("currency")}
-                            value={p.currency}
-                            onChange={(e) => setPrices(prices.map((x, j) => (j === i ? { ...x, currency: e.target.value } : x)))}
-                          >
-                            {[...new Set([p.currency, ...CURRENCIES])].map((c) => <option key={c}>{c}</option>)}
-                          </select>
-                          <Icon icon={ChevronDown} small />
-                        </div>
-                        {!readOnly && <Button variant="ghost" iconOnly icon={Trash2} onClick={() => setPrices(prices.filter((_, j) => j !== i))} aria-label={t("removePrice")} title={t("removePrice")} />}
+                        {byCurrency ? (
+                          currencies.map((c, k) => (
+                            <div key={c} className={`tf-input tf-input--money${missing && !readOnly ? " is-error" : ""}`}>
+                              <span className="tf-money-sym" aria-hidden="true">{currencySymbol(c)}</span>
+                              <AmountInput
+                                key={`${tour.id}-${i}-${c}-${rows.length}`}
+                                label={`${t("amount")} ${c}`}
+                                placeholder={t("amountPlaceholder")}
+                                invalid={missing}
+                                priceRef={k === 0 ? `${i}-amount` : `${i}-amount-${c}`}
+                                value={row.amounts[c] ?? NaN}
+                                onChange={(amount) => setAmount(i, c, amount)}
+                              />
+                            </div>
+                          ))
+                        ) : (
+                          codes.slice(0, 1).map((c) => (
+                            <div key={c} style={{ display: "contents" }}>
+                              <div className={`tf-input${missing && !readOnly ? " is-error" : ""}`}>
+                                <AmountInput
+                                  key={`${tour.id}-${i}-${c}-${rows.length}`}
+                                  label={t("amount")}
+                                  placeholder={t("amountPlaceholder")}
+                                  invalid={missing}
+                                  priceRef={`${i}-amount`}
+                                  value={row.amounts[c]}
+                                  onChange={(amount) => setAmount(i, c, amount)}
+                                />
+                              </div>
+                              <div className="tf-input tf-input--select">
+                                <select aria-label={t("currency")} value={c} onChange={(e) => setCurrency(i, c, e.target.value)}>
+                                  {[...new Set([c, ...CURRENCIES])].map((x) => <option key={x}>{x}</option>)}
+                                </select>
+                                <Icon icon={ChevronDown} small />
+                              </div>
+                            </div>
+                          ))
+                        )}
+                        {!readOnly && <Button variant="ghost" iconOnly icon={Trash2} onClick={() => setRows(rows.filter((_, j) => j !== i))} aria-label={t("removePrice")} title={t("removePrice")} />}
                       </div>
                       {missing && !readOnly && (
                         <span className="tf-field-error">
@@ -226,6 +262,12 @@ export default function TourDrawer({ tour, saveState, lastEdit, onChange, onDele
                       </button>
                     ))}
                 </div>
+                <span className="tf-field-help">
+                  {dual
+                    ? t("currencies.dual", { main: currencies[0], other: currencies[1] })
+                    : t("currencies.single")}{" "}
+                  <Link href="/settings/bot#monedas" style={{ color: "var(--text)", textDecoration: "underline", textUnderlineOffset: 3 }}>{t("currencies.change")}</Link>
+                </span>
               </>
             )}
           </div>
