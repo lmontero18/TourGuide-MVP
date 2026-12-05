@@ -19,48 +19,8 @@ export default function WhatsAppSettingsPage() {
   const { featureFlags } = useAuth();
   const queryClient = useQueryClient();
   const { data: account = null, isPending: loading, refetch } = useWhatsAppAccount();
-  const [submitting, setSubmitting] = useState(false);
   const [disconnecting, setDisconnecting] = useState(false);
-  const [showManual, setShowManual] = useState(false);
-
-  const [wabaId, setWabaId] = useState("");
-  const [phoneNumberId, setPhoneNumberId] = useState("");
-  const [accessToken, setAccessToken] = useState("");
-  const [phoneNumber, setPhoneNumber] = useState("");
-
   const loadAccount = () => refetch();
-
-  const handleConnect = async () => {
-    if (!wabaId.trim() || !phoneNumberId.trim() || !accessToken.trim()) {
-      toast.error(t("errors.missingFields"));
-      return;
-    }
-    setSubmitting(true);
-    try {
-      const res = await fetch("/api/whatsapp/connect-manual", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          waba_id: wabaId.trim(),
-          phone_number_id: phoneNumberId.trim(),
-          access_token: accessToken.trim(),
-          phone_number: phoneNumber.trim() || undefined,
-        }),
-      });
-      const result = await res.json();
-      if (!res.ok) throw new Error(result.error ?? t("errors.connect"));
-      await loadAccount();
-      toast.success(t("connectedToast"));
-      setWabaId("");
-      setPhoneNumberId("");
-      setAccessToken("");
-      setPhoneNumber("");
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : t("errors.connect"));
-    } finally {
-      setSubmitting(false);
-    }
-  };
 
   const handleDisconnect = async () => {
     if (!confirm(t("disconnectConfirm"))) return;
@@ -140,92 +100,6 @@ export default function WhatsAppSettingsPage() {
               />
             </section>
 
-            {/* Fallback avanzado: conexión manual con credenciales de Meta */}
-            <section className="tf-card tf-section">
-              <button
-                type="button"
-                onClick={() => setShowManual((s) => !s)}
-                className="flex w-full items-center justify-between text-left"
-              >
-                <span className="section-title">{t("manualTitle")}</span>
-                <svg
-                  width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                  strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
-                  style={{ color: "var(--text-3)", transition: "transform .15s", transform: showManual ? "rotate(180deg)" : undefined }}
-                >
-                  <path d="M6 9l6 6 6-6" />
-                </svg>
-              </button>
-
-              {showManual && (
-              <div style={{ marginTop: 12 }}>
-              <p className="body" style={{ margin: 0, color: "var(--text-2)" }}>
-                {t("manualSub")}
-              </p>
-
-              <div style={{ display: "flex", flexDirection: "column", gap: 16, marginTop: 12 }}>
-                <div>
-                  <label className="tf-field-label tf-control-label">{t("wabaId")}</label>
-                  <input
-                    type="text"
-                    value={wabaId}
-                    onChange={(e) => setWabaId(e.target.value)}
-                    placeholder="1234567890123456"
-                    className="tf-control mono"
-                  />
-                </div>
-
-                <div>
-                  <label className="tf-field-label tf-control-label">{t("phoneNumberId")}</label>
-                  <input
-                    type="text"
-                    value={phoneNumberId}
-                    onChange={(e) => setPhoneNumberId(e.target.value)}
-                    placeholder="9876543210987654"
-                    className="tf-control mono"
-                  />
-                </div>
-
-                <div>
-                  <label className="tf-field-label tf-control-label">{t("accessToken")}</label>
-                  <textarea
-                    value={accessToken}
-                    onChange={(e) => setAccessToken(e.target.value)}
-                    placeholder="EAAJZC..."
-                    rows={3}
-                    className="tf-control mono" style={{ resize: "none" }}
-                  />
-                  <p className="tf-field-help" style={{ margin: "4px 0 0" }}>
-                    {t("accessTokenHint")}
-                  </p>
-                </div>
-
-                <div>
-                  <label className="tf-field-label tf-control-label">
-                    {t("displayPhone")} <span style={{ color: "var(--text-3)", fontWeight: 400 }}>({t("optional")})</span>
-                  </label>
-                  <input
-                    type="text"
-                    value={phoneNumber}
-                    onChange={(e) => setPhoneNumber(e.target.value)}
-                    placeholder="+1 555 123 4567"
-                    className="tf-control"
-                  />
-                </div>
-              </div>
-
-              <div style={{ marginTop: 20, display: "flex", justifyContent: "flex-end" }}>
-                <button
-                  onClick={handleConnect}
-                  disabled={submitting}
-                  className="tf-btn tf-btn--primary"
-                >
-                  {submitting ? t("connecting") : t("connectTitle")}
-                </button>
-              </div>
-              </div>
-              )}
-            </section>
             </>
           )}
         </div>
