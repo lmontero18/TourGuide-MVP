@@ -1083,6 +1083,14 @@
           "step2": "En WhatsApp Manager, abre la configuración de pago de tu cuenta y asigna esa tarjeta.",
           "openManager": "Abrir WhatsApp Manager",
           "openBilling": "Métodos de pago en Meta"
+        },
+        "checklist": {
+          "title": "Antes de conectar el número que ya usas en WhatsApp Business",
+          "computer": "Hazlo desde una computadora, con el celular a mano: Meta muestra un código QR que se escanea desde la app.",
+          "update": "Actualiza la app WhatsApp Business del celular.",
+          "lists": "Apaga las listas automáticas: en la app, Herramientas para la empresa → Listas, desactiva las que dicen \"automática\". Si están prendidas, Meta rechaza el número.",
+          "existing": "En la ventana de Meta, elige conectar tu app WhatsApp Business existente. No escribas el número como uno nuevo: Meta lo rechaza porque ya está en uso.",
+          "safe": "Apagar las listas automáticas no borra chats, mensajes ni contactos, y vas a poder seguir contestando desde el celular."
         }
       },
       "save": "Guardar cambios",
