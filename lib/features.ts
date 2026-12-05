@@ -56,7 +56,7 @@ export const FEATURES = {
   // Metricas con el diseño nuevo (propuesta del socio, dic 2026): embudo
   // centrado, tours con barra de reservas/consultas, tabla de equipo con
   // barra de vendido y la pestaña Bot reordenada.
-  metricsV2: 'beta',
+  metricsV2: 'live',
   // "¿Sigue disponible?" con el tour en la lista: el bot da precio y pide fecha
   // y personas en vez de pasar al equipo (BOT_HANDOFF_AVAILABILITY en lib/bot/limits.ts).
   availabilityReply: 'beta',
