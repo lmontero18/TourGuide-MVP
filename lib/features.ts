@@ -63,7 +63,8 @@ export const FEATURES = {
   // Configuracion > Bot: "Hoteles y agencias que me mandan clientes". Con el
   // ajuste prendido, un hotel o agencia que reserva para sus huespedes cuenta
   // como cliente (bot y lead), no como negocio (pedido de Efrain's Nature Tours).
-  partnersAsCustomers: 'beta',
+  // El ajuste sale apagado: cada agencia lo prende si le sirve.
+  partnersAsCustomers: 'live',
 } as const satisfies Record<string, FeatureStage>
 
 export type FeatureKey = keyof typeof FEATURES
