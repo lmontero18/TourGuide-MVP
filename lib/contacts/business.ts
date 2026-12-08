@@ -3,6 +3,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { orgHasFeature } from '@/lib/features'
 import { classifyContact } from '@/lib/contacts/classify'
 import type { TranscriptLine } from '@/lib/leads/extract'
+import type { BotConfig } from '@/types'
 
 // Contactos de negocio (flag businessContacts): agencias, proveedores o socios.
 // El bot queda apagado con ellos en todas sus conversaciones y no crean leads.
@@ -65,6 +66,15 @@ export async function markCustomer(service: SupabaseClient, contactId: string): 
   if (error) throw new Error(`contact kind update failed: ${error.message}`)
 }
 
+// Ajuste "Hoteles y agencias que me mandan clientes" (flag partnersAsCustomers):
+// esos contactos cuentan como clientes y siguen con bot. Si la consulta falla,
+// se clasifica como siempre.
+async function orgTreatsPartnersAsCustomers(service: SupabaseClient, orgId: string): Promise<boolean> {
+  if (!(await orgHasFeature(service, orgId, 'partnersAsCustomers'))) return false
+  const { data } = await service.from('organizations').select('bot_config').eq('id', orgId).maybeSingle()
+  return (data?.bot_config as BotConfig | null)?.partners_are_customers === true
+}
+
 // Al traspaso a humano: si la IA dice que es un negocio, se marca. Devuelve
 // true si el contacto quedo (o ya estaba) como negocio.
 export async function classifyOnHandoff(
@@ -91,7 +101,8 @@ export async function classifyOnHandoff(
   const transcript = ((msgs ?? []) as TranscriptLine[]).reverse()
   if (!transcript.some((m) => m.role === 'user')) return false
 
-  if ((await classifyContact(transcript)) !== 'business') return false
+  const partnersAsCustomers = await orgTreatsPartnersAsCustomers(service, conv.org_id)
+  if ((await classifyContact(transcript, { partnersAsCustomers })) !== 'business') return false
   await markBusiness(service, conv.contact_id, { locked: false })
   return true
 }

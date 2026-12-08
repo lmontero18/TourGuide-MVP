@@ -1184,6 +1184,12 @@
         "errorSave": "No pudimos guardar el saludo.",
         "errorLoad": "No pudimos cargar la configuración del bot."
       },
+      "partners": {
+        "title": "Hoteles y agencias que me mandan clientes",
+        "hint": "Actívalo si vendes por medio de recepciones de hotel u otras agencias. Cuando te escriban para reservar para sus huéspedes o clientes, el bot les contesta y crea el lead, igual que con un cliente directo. Si está apagado, Tourfy los pasa a Negocios y el bot deja de contestarles.",
+        "saved": "Cambio guardado",
+        "errorSave": "No pudimos guardar el cambio."
+      },
       "tabs": {
         "general": "General",
         "bot": "Bot",

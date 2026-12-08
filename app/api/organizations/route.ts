@@ -99,6 +99,7 @@ const botConfigSchema = z.object({
   default_lang: z.string().trim().min(2).max(10).optional(),
   after_hours_only: z.boolean().optional(),
   welcome_back: z.boolean().optional(),
+  partners_are_customers: z.boolean().optional(),
   currencies: z.array(z.string().trim().regex(/^[A-Z]{3}$/)).min(1).max(2)
     .refine((c) => new Set(c).size === c.length).optional(),
 }).strict()

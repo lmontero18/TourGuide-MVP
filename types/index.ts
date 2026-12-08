@@ -73,6 +73,10 @@ export interface BotConfig {
   // Flag `botGreeting`: si un cliente vuelve despues de 30+ dias, el bot lo
   // saluda "¡que bueno tenerte de vuelta!" (lib/bot/greeting.ts).
   welcome_back?: boolean
+  // Flag `partnersAsCustomers`: hoteles y agencias que reservan para sus
+  // huespedes cuentan como clientes al clasificar el contacto
+  // (lib/contacts/classify.ts), no como negocio.
+  partners_are_customers?: boolean
   // Monedas en que cobra la agencia: [principal, segunda?]. Con dos, cada
   // precio del tour tiene monto en las dos y el bot da el de la principal.
   currencies?: string[]

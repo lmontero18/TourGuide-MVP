@@ -17,6 +17,21 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: 'partners-as-customers',
+    date: '2026-12-08T18:00:00Z',
+    href: '/settings/bot',
+    adminOnly: true,
+    feature: 'partnersAsCustomers',
+    es: {
+      title: 'Hoteles y agencias como clientes',
+      body: 'Si vendes por medio de recepciones de hotel u otras agencias, activa "Hoteles y agencias que me mandan clientes" en Configuración → Bot. El bot les contesta y cada reserva que piden queda como lead.',
+    },
+    en: {
+      title: 'Hotels and agencies as customers',
+      body: 'If you sell through hotel front desks or other agencies, turn on "Hotels and agencies that send me customers" in Settings → Bot. The bot replies to them and every booking they ask for becomes a lead.',
+    },
+  },
+  {
     id: 'client-country',
     date: '2026-12-06T00:00:00Z',
     href: '/metrics',
