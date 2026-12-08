@@ -60,6 +60,11 @@ export const FEATURES = {
   // "¿Sigue disponible?" con el tour en la lista: el bot da precio y pide fecha
   // y personas en vez de pasar al equipo (BOT_HANDOFF_AVAILABILITY en lib/bot/limits.ts).
   availabilityReply: 'beta',
+  // Configuracion > Bot: "Hoteles y agencias que me mandan clientes". Con el
+  // ajuste prendido, un hotel o agencia que reserva para sus huespedes cuenta
+  // como cliente (bot y lead), no como negocio (pedido de Efrain's Nature Tours).
+  // El ajuste sale apagado: cada agencia lo prende si le sirve.
+  partnersAsCustomers: 'live',
 } as const satisfies Record<string, FeatureStage>
 
 export type FeatureKey = keyof typeof FEATURES

@@ -1184,6 +1184,12 @@
         "errorSave": "We couldn't save the greeting.",
         "errorLoad": "We couldn't load the bot settings."
       },
+      "partners": {
+        "title": "Hotels and agencies that send me customers",
+        "hint": "Turn it on if you sell through hotel front desks or other agencies. When they message you to book for their guests or customers, the bot replies and creates the lead, just like with a direct customer. When it's off, Tourfy moves them to Business and the bot stops replying to them.",
+        "saved": "Change saved",
+        "errorSave": "We couldn't save the change."
+      },
       "tabs": {
         "general": "General",
         "bot": "Bot",
