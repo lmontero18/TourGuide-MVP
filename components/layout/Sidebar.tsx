@@ -180,7 +180,10 @@ export default function Sidebar({ theme }: { theme: AppTheme }) {
                   aria-current={item.href === active ? "page" : undefined}
                 >
                   <Icon icon={item.icon} />
-                  {t(navLabel(item.key, featureFlags))}
+                  {/* Una sola linea: en pantallas chicas el texto se corta con "…" en vez de partirse. */}
+                  <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                    {t(navLabel(item.key, featureFlags))}
+                  </span>
                   {locked && (
                     <span title={tLock("menuLocked")} style={{ display: "inline-flex", color: "var(--text-3)" }}>
                       <Icon icon={Lock} small />
