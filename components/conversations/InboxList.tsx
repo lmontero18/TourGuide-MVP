@@ -242,6 +242,8 @@ export default function InboxList({ activeId }: { activeId?: string }) {
                     <span className="caption" style={{ color: "var(--text-3)", flex: "none" }}>
                       {stamp(c.lastMessageIso, locale, t("yesterday"), now)}
                     </span>
+                    {/* Junto a la hora: en la fila de etiquetas se iba solo a otra linea cuando no entraba. */}
+                    {unread && <span className="tf-badge tf-badge--dot" style={{ flex: "none" }} aria-label={t("unread")} role="img" />}
                   </span>
                   <span className="body" style={{ color: unread ? "var(--text)" : "var(--text-2)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                     {lead?.tour_interest || preview}
@@ -271,7 +273,6 @@ export default function InboxList({ activeId }: { activeId?: string }) {
                         <Avatar size={20} style={{ fontSize: 9 }}>{initials(c.assignee.name)}</Avatar>
                       </span>
                     )}
-                    {unread && <span className="tf-badge tf-badge--dot" style={{ marginLeft: !c.botActive && c.assignee ? 0 : "auto" }} aria-label={t("unread")} role="img" />}
                   </span>
                 </span>
               </Link>

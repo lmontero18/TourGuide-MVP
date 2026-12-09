@@ -303,8 +303,8 @@
     },
     "sidebar": {
       "conversations": "Conversaciones",
-      "conversationsClients": "Conversaciones de clientes",
-      "businessConversations": "Conversaciones de negocios",
+      "conversationsClients": "Chats de clientes",
+      "businessConversations": "Chats de negocios",
       "tours": "Tours y preguntas",
       "metrics": "Métricas",
       "templates": "Plantillas",
