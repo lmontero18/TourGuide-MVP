@@ -21,7 +21,7 @@ import {
   Users,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
-import { useDismiss } from "@/hooks/useDismiss";
+import { useDismiss, useFixedMenu } from "@/hooks/useDismiss";
 import { useOrganization } from "@/hooks/useOrganization";
 import { useConversationsContext } from "@/components/providers/ConversationsProvider";
 import FeedbackDialog from "@/components/feedback/FeedbackButton";
@@ -234,6 +234,9 @@ export function UserMenu() {
   const ref = useRef<HTMLDivElement>(null);
   const close = useCallback(() => setOpen(false), []);
   useDismiss(ref, open, close);
+  // El menu lateral tiene overflow: un menu absoluto de 240 px se cortaba en el
+  // borde derecho. Fixed lo saca del recorte (en el celular el CSS lo devuelve a absoluto).
+  const pop = useFixedMenu(ref, open, close, "above", 240);
 
   const name = profile?.full_name || profile?.email || t("userFallback");
   const roleLabel =
@@ -248,7 +251,10 @@ export function UserMenu() {
         aria-expanded={open}
         aria-haspopup="menu"
         aria-label={`${t("account")}: ${name}`}
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => {
+          if (!open) pop.place();
+          setOpen((v) => !v);
+        }}
       >
         <Avatar>{initialsOf(profile?.full_name, profile?.email)}</Avatar>
         <span className="label tf-user-name" style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", color: "var(--text-2)" }}>
@@ -256,7 +262,7 @@ export function UserMenu() {
         </span>
       </button>
       {open && (
-        <div className="tf-menu" role="menu" style={{ left: 0, bottom: 40, width: 240 }}>
+        <div className="tf-menu" role="menu" style={{ ...pop.style, width: 240 }}>
           <div style={{ padding: "8px 8px 4px", display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
             <span className="item-title" style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{name}</span>
             {profile?.email && profile.full_name && (
