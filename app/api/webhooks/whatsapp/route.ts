@@ -3,7 +3,7 @@ import { createClient } from '@supabase/supabase-js'
 import * as Sentry from '@sentry/nextjs'
 import { PAYMENT_ERROR_CODE, clearPaymentFailed, markPaymentFailed } from '@/lib/whatsapp/billing'
 import { ensureOpenLead, refreshLead } from '@/lib/leads/sync'
-import { isBusinessContact } from '@/lib/contacts/business'
+import { classifyKnownContact, isBusinessContact } from '@/lib/contacts/business'
 import { applyDeliveryStatus } from '@/lib/whatsapp/delivery'
 import { notifyTemplateStatus } from '@/lib/whatsapp/templateStatus'
 import { detectAbuse, type AbuseReason } from '@/lib/bot/abuse'
@@ -538,14 +538,21 @@ async function processWebhook(body: WebhookPayload) {
             },
             { onConflict: 'org_id,phone' }
           )
-          .select('id, kind')
+          .select('id, kind, kind_locked, custom_attributes')
           .single()
 
         if (!contact) continue
 
         // Agencia, proveedor o socio (flag businessContacts): el bot nunca le
-        // responde, su chat espera a una persona y no crea lead.
-        const business = await isBusinessContact(supabase, waAccount.org_id, contact.kind)
+        // responde, su chat espera a una persona y no crea lead. Un contacto
+        // que ya chateaba con la agencia desde el celular se revisa la primera
+        // vez que escribe (flag knownContacts): familia y proveedores tambien.
+        const business =
+          (await isBusinessContact(supabase, waAccount.org_id, contact.kind)) ||
+          (await classifyKnownContact(supabase, waAccount.org_id, contact).catch((error) => {
+            log.error('known contact classify failed', { error, contact_id: contact.id })
+            return false
+          }))
 
         // Una conversacion por contacto (CODE-162). Si esta resuelta y el
         // cliente vuelve a escribir, se REABRE la misma en vez de crear otra:

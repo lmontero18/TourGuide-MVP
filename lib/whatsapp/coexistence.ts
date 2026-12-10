@@ -2,6 +2,8 @@ import 'server-only'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { z } from 'zod'
 import type { Logger } from '@/lib/logger'
+import { orgHasFeature } from '@/lib/features'
+import { isAppAutoReply } from './autoReply'
 
 // Coexistencia (CODE-190): el numero de la agencia sigue en la app WhatsApp
 // Business del celular y a la vez conectado a Tourfy. Meta manda por webhook
@@ -75,6 +77,8 @@ function echoTimestamp(echo: MessageEcho): string {
 // inbox como de un agente y el bot se pausa en esa conversacion: alguien del
 // equipo esta atendiendo, igual que al tomar el control desde el panel. Sin
 // agente asignado (no sabemos quien tenia el celular).
+// Excepcion (flag appAutoReplies): la bienvenida o el mensaje de ausencia que
+// manda la app sola entra al inbox pero no pausa el bot (ver autoReply.ts).
 export async function applyMessageEchoes(
   service: SupabaseClient,
   orgId: string,
@@ -107,14 +111,39 @@ export async function applyMessageEchoes(
       .single()
     if (!contact) continue
 
-    const { data: existing } = await service
-      .from('conversations')
-      .select('id')
-      .eq('org_id', orgId)
-      .eq('contact_id', contact.id)
-      .order('created_at', { ascending: false })
-      .limit(1)
-      .maybeSingle()
+    const latestConversation = async () => {
+      const { data } = await service
+        .from('conversations')
+        .select('id')
+        .eq('org_id', orgId)
+        .eq('contact_id', contact.id)
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle()
+      return data
+    }
+    let existing = await latestConversation()
+    const content = echoContent(echo).slice(0, 8192)
+
+    if (echo.type === 'text' && (await orgHasFeature(service, orgId, 'appAutoReplies'))) {
+      // Cliente nuevo: la conversacion la crea su mensaje, que a veces llega
+      // despues del eco.
+      if (!existing) {
+        await sleep(NEW_CONVERSATION_WAIT_MS)
+        existing = await latestConversation()
+      }
+      const auto = existing
+        ? await isAppAutoReply(service, orgId, existing.id, content, sentAt).catch((error) => {
+            log.error('app auto-reply check failed', { error, wamid: echo.id })
+            return false
+          })
+        : false
+      if (existing && auto) {
+        log.info('app auto-reply echo: bot not paused', { conversation_id: existing.id })
+        await insertEcho(service, existing.id, echo.id, content, sentAt, log)
+        continue
+      }
+    }
 
     // Resuelta, eliminada o esperando agente: la agencia la esta atendiendo,
     // vuelve al inbox como abierta y con el bot pausado.
@@ -131,19 +160,33 @@ export async function applyMessageEchoes(
       continue
     }
 
-    const { error: insertError } = await service.from('messages').insert({
-      conversation_id: conversation.id,
-      role: 'agent',
-      content: echoContent(echo).slice(0, 8192),
-      from_bot: false,
-      wa_message_id: echo.id,
-      delivery_status: 'sent',
-      created_at: sentAt,
-    })
-    // 23505: un reintento concurrente de Meta ya lo inserto.
-    if (insertError && insertError.code !== '23505') {
-      log.error('message echo insert failed', { error: insertError, conversation_id: conversation.id, wamid: echo.id })
-    }
+    await insertEcho(service, conversation.id, echo.id, content, sentAt, log)
+  }
+}
+
+const NEW_CONVERSATION_WAIT_MS = 5_000
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
+async function insertEcho(
+  service: SupabaseClient,
+  conversationId: string,
+  wamid: string,
+  content: string,
+  sentAt: string,
+  log: Logger
+) {
+  const { error: insertError } = await service.from('messages').insert({
+    conversation_id: conversationId,
+    role: 'agent',
+    content,
+    from_bot: false,
+    wa_message_id: wamid,
+    delivery_status: 'sent',
+    created_at: sentAt,
+  })
+  // 23505: un reintento concurrente de Meta ya lo inserto.
+  if (insertError && insertError.code !== '23505') {
+    log.error('message echo insert failed', { error: insertError, conversation_id: conversationId, wamid })
   }
 }
 
