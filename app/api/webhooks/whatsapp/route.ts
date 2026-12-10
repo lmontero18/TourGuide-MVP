@@ -26,9 +26,7 @@ import { greetingMoment, greetingNote, type ChatMessage } from '@/lib/bot/greeti
 import type { BotConfig } from '@/types'
 import { hasFeature, hasProFeature, orgHasFeature, type OrgFeatureFlags } from '@/lib/features'
 import { isPlaceholder, reactionContent } from '@/lib/whatsapp/placeholders'
-import { BOT_HANDOFF, BOT_HANDOFF_AVAILABILITY, BOT_LIMITS, BOT_LIMITS_AVAILABILITY, BOT_PICKUPS, BOT_PICKUPS_STARTER } from '@/lib/bot/limits'
-import { languageReminder } from '@/lib/bot/language'
-import { BOT_STYLE } from '@/lib/bot/style'
+import { buildSystemPrompt } from '@/lib/bot/systemPrompt'
 import { leadContext, type LeadCard } from '@/lib/bot/leadContext'
 
 function getServiceClient() {
@@ -839,54 +837,18 @@ async function processWebhook(body: WebhookPayload) {
           } catch {
             timeNote = handoffTimeNote(businessHours, DEFAULT_TIMEZONE)
           }
-          // El recordatorio de idioma va al final a proposito: es lo ultimo que
-          // lee el modelo y el prompt entero esta en español (gpt-5-mini mezclaba).
-          // Nombra el idioma detectado: ver lib/bot/language.ts.
-          const systemPrompt =
-            `${org?.prompt ?? ''}\n\n` +
-            // Va siempre, para todas las agencias: ver lib/bot/limits.ts.
-            `${hasFeature(org as OrgFeatureFlags | null, 'availabilityReply') ? BOT_LIMITS_AVAILABILITY : BOT_LIMITS}\n\n` +
-            `${hasFeature(org as OrgFeatureFlags | null, 'availabilityReply') ? BOT_HANDOFF_AVAILABILITY : BOT_HANDOFF}\n\n` +
-            // Recogidas: Pro da la hora con la tool; Starter pasa con el equipo
-            // (CODE-205). El bot responde igual en los dos planes.
-            (hasFeature(org as OrgFeatureFlags | null, 'pickups')
-              ? `${hasProFeature(org as OrgFeatureFlags | null, 'pickups') ? BOT_PICKUPS : BOT_PICKUPS_STARTER}\n\n`
-              : '') +
-            (leadNote ? `${leadNote}\n\n` : '') +
-            (greetNote ? `${greetNote}\n\n` : '') +
-            // Al final a proposito: el modelo copiaba el formato de ficha de los datos.
-            `${BOT_STYLE}\n\n` +
-            `Fecha y hora actual (zona horaria de la agencia): ${nowFormatted}.\n` +
-            `${timeNote}\n` +
-            languageReminder(content) +
-            // Medios (CODE-177): el bot recibe una nota entre corchetes. Que
-            // responda como una persona; transferir solo si hace falta.
-            (mediaNote
-              ? `\nEl ultimo mensaje del cliente no es texto: es ${mediaNote} (lo ves como una nota entre corchetes). ` +
-                `Responde como una persona del equipo de la agencia de tours: reacciona en UNA frase corta a lo que haya ` +
-                `(a un sticker, con calidez; a una ubicacion, confirmando que la recibiste y relacionandola con los tours si aplica; ` +
-                `si es un video o un documento que no puedes abrir, dilo con sencillez y pidele que te cuente por escrito que necesita) ` +
-                `y vuelve enseguida a su viaje: pregunta que planes tiene o como lo ayudas con los tours. ` +
-                // Visto en prod: ante la foto de un libro respondio "¿Que queres que haga con la imagen?".
-                // Pedido de producto: si no tiene que ver con los tours ni con la
-                // conversacion, no comentar el contenido; ofrecer ayuda con los
-                // tours o pasarlo con alguien del equipo.
-                `Si no tiene nada que ver con los tours ni con la conversacion, NO comentes ni describas lo que hay: ` +
-                `pregunta si lo puedes ayudar con algo de los tours y ofrece pasarlo con alguien del equipo si es otra cosa ` +
-                `(por ejemplo: "¿Te puedo ayudar con algo de los tours? Si es otra cosa, te paso con alguien del equipo para que te ayude."). ` +
-                `Si responde que es otra cosa o insiste, usa transfer_to_human. ` +
-                `No transfieras a un agente solo por esto: usa transfer_to_human ` +
-                `si el cliente insiste en que alguien revise ese contenido o si lo que necesita requiere a una persona. ` +
-                `Si es una imagen sin descripcion, di que no la ves bien y pregunta que te quiere mostrar. ` +
-                // Pagos: una foto de un comprobante se falsifica facil. Solo el
-                // equipo, mirando la cuenta, puede confirmar que el dinero llego.
-                `IMPORTANTE: si parece un comprobante de pago, transferencia o deposito A LA AGENCIA (para una reserva o un tour), ` +
-                `NUNCA confirmes que el pago llego ni des la reserva por confirmada. Agradece, di que el equipo va a verificar el pago ` +
-                `y te confirma, y usa transfer_to_human. ` +
-                // Visto en prod: un cobro de Uber se trato como pago a la agencia.
-                `Si es un comprobante de otro comercio (Uber, un supermercado, un restaurante...), NO es un pago a la agencia: ` +
-                `tratalo como algo que no tiene que ver con los tours. Nunca cambies la moneda de un monto (₡ no es $).`
-              : '')
+          const pickupsOn = hasFeature(org as OrgFeatureFlags | null, 'pickups')
+          const systemPrompt = buildSystemPrompt({
+            orgPrompt: org?.prompt ?? null,
+            availabilityReply: hasFeature(org as OrgFeatureFlags | null, 'availabilityReply'),
+            pickups: pickupsOn ? (hasProFeature(org as OrgFeatureFlags | null, 'pickups') ? 'pro' : 'starter') : null,
+            leadNote,
+            greetNote,
+            nowFormatted,
+            timeNote,
+            content,
+            mediaNote,
+          })
 
           await callN8nBot(
             {

@@ -20,7 +20,17 @@ function limits(reserve: string) {
   `no algo que tu envias.\n` +
   reserve +
   `cantidad de personas, hotel si lo dijo y total si lo sabes), dile que alguien del equipo le confirma los cupos y le ` +
-  `envia los datos de pago, y usa transfer_to_human.`
+  `envia los datos de pago, y usa transfer_to_human.\n` +
+  // Visto en las pruebas del bot (10/12): "Manuel Antonio el martes 15" pasaba
+  // con el equipo aunque la info del tour dice que los martes no hay salida.
+  `Antes de pasarlo, revisa que el tour salga ese dia de la semana: si su informacion dice que ese dia no hay salida ` +
+  `(por ejemplo, "cierra los martes"), NO lo pases con el equipo: diselo en una frase y preguntale si le sirve otro dia.\n` +
+  // Visto en Agencia Test el 10/12: "alguien del equipo te la confirma en breve"
+  // dos veces sin traspaso. Nadie del equipo se enteraba y el cliente quedaba
+  // esperando. Decision de Luis (10/12): si se promete, siempre se pasa.
+  `Cada vez que le digas al cliente que alguien del equipo le confirma, le responde, le escribe o lo contacta, ` +
+  `usa transfer_to_human en ese mismo mensaje. Si no la usas, nadie del equipo se entera y el cliente se queda esperando. ` +
+  `Si no vas a pasarlo, no menciones al equipo.`
 }
 
 // Flag `availabilityReply`: antes de pasar a reservar, pide fecha y personas si faltan.
@@ -29,12 +39,22 @@ export const BOT_LIMITS_AVAILABILITY = limits(
   `y NO uses transfer_to_human todavia. Cuando ya tengas tour, fecha y personas: resume en un mensaje corto lo acordado (tour, fecha, `,
 )
 
+// Hora de salida vs hora de recogida. Visto en Agencia Test el 10/12: el bot
+// ofrecio "la hora de salida del canopy" (8, 11 y 2, en la info del tour), la
+// busco con get_pickup_times y respondio "no tengo la hora de recogida cargada".
+const DEPARTURE_VS_PICKUP =
+  `La hora de salida del tour (la que aparece en su informacion, por ejemplo "Salidas a las 8:00 a. m. y 1:00 p. m.") ` +
+  `no es la hora de recogida en el hotel. Si el cliente pregunta a que hora sale, empieza o es el tour, o te pide la hora de salida que ofreciste, ` +
+  `contestale tu mismo con esos horarios, sin usar ninguna herramienta ni pasar con el equipo, y si hay varias salidas preguntale cual le sirve. ` +
+  `La hora de recogida es solo cuando pregunta a que hora pasan por el o por su hotel.\n`
+
 // Recogidas (flag `pickups`): la agencia cargo sus horas en Tours › Recogidas y
 // el bot las consulta con la tool `get_pickup_times` (N8N → /api/internal/pickups).
 // Va despues de BOT_LIMITS: es la excepcion a "no puedes confirmar horarios de
 // recogida", y solo con lo que devuelve la tool.
 export const BOT_PICKUPS =
   `## HORAS DE RECOGIDA\n` +
+  DEPARTURE_VS_PICKUP +
   `Usa get_pickup_times cuando el cliente pregunte a que hora lo recogen, si recogen en su hotel o en que hoteles recogen. ` +
   `Pasale el tour y el hotel o zona que sepas; cualquiera de los dos puede ir vacio (sin ninguno devuelve la lista de hoteles). ` +
   `Puedes informar las horas que devuelve la herramienta y sigue su campo "instruction". ` +
@@ -45,6 +65,7 @@ export const BOT_PICKUPS =
 // persona (transfer_to_human).
 export const BOT_PICKUPS_STARTER =
   `## HORAS DE RECOGIDA\n` +
+  DEPARTURE_VS_PICKUP +
   `No tienes las horas de recogida de esta agencia. Si el cliente pregunta a que hora lo recogen o si recogen en su hotel, ` +
   `no des ni calcules una hora: dile en una frase que alguien del equipo le confirma la hora de recogida ` +
   `(menciona el tour y el hotel si los dijo) y usa transfer_to_human.`

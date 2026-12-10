@@ -9,6 +9,7 @@
     "lint": "eslint",
     "db:types": "supabase gen types typescript --local > lib/supabase/types.ts",
     "test": "node --test tests/*.test.mjs",
+    "eval:bot": "node scripts/bot-evals/run.mjs",
     "test:db": "supabase test db"
   },
   "dependencies": {
@@ -51,6 +52,7 @@
     "@types/react-dom": "19.2.3",
     "eslint": "9.39.4",
     "eslint-config-next": "16.4.6",
+    "jiti": "2.7.0",
     "supabase": "^2.107.0",
     "tailwindcss": "4.2.2",
     "typescript": "5.9.3"

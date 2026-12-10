@@ -545,4 +545,9 @@ pnpm db:types   # = supabase gen types typescript --local > lib/supabase/types.t
 
 # Dev
 pnpm dev
+
+# Pruebas del bot contra OpenAI (cuesta plata, no corre en CI). Correr antes de
+# cambiar lib/bot/, las instrucciones de lib/pickups/lookup.ts o el modelo de n8n.
+# Casos en scripts/bot-evals/cases.ts: cada falla nueva del bot suma su caso.
+pnpm eval:bot            # --runs 3 para ver si falla a veces, --only <id>
 ```
