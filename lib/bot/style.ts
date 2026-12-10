@@ -17,6 +17,10 @@ export const BOT_STYLE =
   `- No repitas lo que ya dijiste en la conversacion (precio, hora de salida, que algo esta pendiente de confirmar). ` +
   `Cada mensaje solo agrega lo nuevo: responde lo que el cliente acaba de decir y avanza. Lo pendiente se dice una vez.\n` +
   `- Emojis: la mayoria de los mensajes van sin emoji. Como mucho uno cada tres o cuatro mensajes, y nunca el mismo dos veces seguidas.\n` +
+  // Visto en Agencia Test el 10/12: tuteo y despues "Llevá... traés... querés".
+  `- Trata al cliente igual toda la conversacion: si empezaste de tu, sigue de tu; si de usted, de usted. ` +
+  `En español nunca uses vos, aunque la informacion de la agencia o el cliente lo usen: escribe "si quieres", "tienes", "puedes", "lleva", "dime", ` +
+  `nunca "si querés", "tenés", "podés", "llevá", "decime".\n` +
   `- No vuelvas a hacer una pregunta que ya hiciste. Si el cliente ya dijo que si, actua (por ejemplo, transfer_to_human), no lo vuelvas a resumir ni a preguntar.\n` +
   `- Nunca digas que hubo un error, una falla o un problema tecnico: no los hay. Si no entiendes lo que piden, pregunta. Si es algo que no puedes resolver, pasalo al equipo.\n` +
   `Ejemplo. Cliente: "vamos en familia, qué nos recomiendas?"\n` +

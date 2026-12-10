@@ -142,18 +142,19 @@ export function lookupPickup(data: PickupData, catalog: Tour[], tourQuery: strin
 export function pickupInstruction(result: PickupLookup): string {
   switch (result.status) {
     case 'no_data':
-      return 'Esta agencia no tiene horas de recogida cargadas para ese tour. No inventes una hora: di que alguien del equipo le confirma la hora de recogida y usa transfer_to_human si el cliente la necesita ya.'
+      return 'Esta agencia no tiene horas de recogida cargadas para ese tour. No inventes una hora: di que alguien del equipo le confirma la hora de recogida y usa transfer_to_human en ese mismo mensaje. ' +
+        'Si el cliente pregunto a que hora sale o empieza el tour, eso no es la recogida: contestale con los horarios de salida que aparecen en la informacion del tour.'
     case 'tour_not_found':
       return (
         `No se encontro el tour con certeza. Los tours con hora de recogida cargada (los mas parecidos primero) son: ${result.options.join(', ')}. ` +
         'Si el cliente se refiere a uno de ellos, vuelve a usar get_pickup_times con ese nombre exacto (si no esta claro cual, preguntale). ' +
-        'Si es otro tour, no hay hora cargada: no inventes una, di que alguien del equipo le confirma la hora de recogida.'
+        'Si es otro tour, no hay hora cargada: no inventes una, di que alguien del equipo le confirma la hora de recogida y usa transfer_to_human.'
       )
     case 'hotels':
       return (
         'Estas son las zonas y hoteles donde se recoge. No le pegues la lista completa al cliente: cuentale en que zonas recogen, ' +
         'menciona 2 o 3 hoteles de ejemplo si ayuda y preguntale en que hotel se hospeda. Si te lo dice, vuelve a usar get_pickup_times con ese hotel (y el tour si ya lo sabes). ' +
-        'Si su hotel no aparece, no digas que no se recoge: di que el equipo le confirma.'
+        'Si su hotel no aparece, no digas que no se recoge: di que el equipo le confirma y usa transfer_to_human.'
       )
     case 'hotel_ok':
       return 'Ese hotel esta en la lista de recogidas. Confirmale que lo recogen ahi. Para darle la hora necesitas el tour: si no lo sabes, preguntale cual tour quiere y vuelve a usar get_pickup_times con el tour y el hotel.'
@@ -169,8 +170,8 @@ export function pickupInstruction(result: PickupLookup): string {
       return (
         'Informa solo las horas de las salidas que le interesan al cliente, tal cual aparecen (son horas de recogida en el hotel). ' +
         (any ? '' : 'Ninguna salida tiene hora para ese hotel. ') +
-        'Si una salida dice no_pickup, dile que en esa salida no se recoge en su hotel y ofrece otra salida que si tenga hora o pasarlo con el equipo. ' +
-        (pending ? 'Si una salida dice pending, la hora no esta confirmada: no inventes una, di que el equipo se la confirma y usa transfer_to_human si la necesita. ' : '') +
+        'Si una salida dice no_pickup, dile que en esa salida no se recoge en su hotel y ofrece otra salida que si tenga hora; si ninguna le sirve, pasalo con el equipo (transfer_to_human). ' +
+        (pending ? 'Si una salida dice pending, la hora no esta confirmada: no inventes una, di que el equipo se la confirma y usa transfer_to_human. ' : '') +
         (result.hotels ? 'El cliente solo dijo la zona: la hora es la de la zona, pero preguntale el hotel para confirmarla. ' : '') +
         'Nunca des una hora que no este en esta respuesta.'
       )

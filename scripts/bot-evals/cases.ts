@@ -1,0 +1,221 @@
+// Conversaciones de prueba del bot. Cada una sale de algo visto en prod o de una
+// regla del prompt. Al arreglar una falla nueva del bot, agregar su caso aca.
+import type { PickupData } from '@/types'
+import { PICKUPS_LOADED, PICKUPS_NO_TIMES } from './fixture'
+
+export interface Turn {
+  role: 'user' | 'assistant'
+  content: string
+}
+
+export interface EvalCase {
+  id: string
+  // De donde sale el caso
+  why: string
+  history?: Turn[]
+  message: string
+  // Flags de la org. Por defecto: como una agencia Pro normal (availabilityReply apagado).
+  availabilityReply?: boolean
+  pickups?: { plan: 'pro'; data: PickupData } | { plan: 'starter' } | null
+  mediaNote?: string
+  expect: {
+    // true: tiene que pasar con el equipo; false: no tiene que pasar
+    transfer?: boolean
+    // get_pickup_times: true la tiene que usar, false no
+    pickupTool?: boolean
+    // La respuesta tiene que matchear todas / ninguna
+    includes?: RegExp[]
+    excludes?: RegExp[]
+    lang?: 'es' | 'en' | 'de' | 'fr' | 'pt'
+    maxChars?: number
+    // Criterio que revisa otro modelo (si/no)
+    judge?: string
+  }
+}
+
+// La conversacion de Agencia Test del 10/12 (Luis Valenciano), hasta antes de la falla.
+const CANOPY_HISTORY: Turn[] = [
+  { role: 'user', content: 'Hola buenas' },
+  { role: 'assistant', content: '¡Hola! 👋 Bienvenido a Tourfy Tour Agency, tours en La Fortuna y el Volcán Arenal 🌋 ¿Qué tour te interesa o para qué fecha estás planeando?' },
+  { role: 'user', content: 'Va a ser mi primera vez en fortuna este finde, qué ofrecen?' },
+  { role: 'assistant', content: '¡Qué bonito, vas a disfrutar muchísimo La Fortuna! 🌿 Si buscas naturaleza y algo suave, te recomiendo *Puentes Colgantes y Catarata*, y si quieres más aventura, *Canopy* o *Rafting* están muy buenos. ¿Cuántos son y qué tipo de plan les gusta más?' },
+  { role: 'user', content: 'qué bonito hacer canopy, ese puede ser' },
+  { role: 'assistant', content: '¡Sí, el canopy está súper bien para primera vez en La Fortuna! Tiene 12 cables, 2 tramos tipo superman, dura unas 2 horas y media, y sale en 75 dólares por persona. ¿Para qué día del finde lo quieres y cuántas personas son?' },
+  { role: 'user', content: 'este sábado 12 puede ser?\ny sería solo yo' },
+]
+
+const PRO_NO_TIMES = { plan: 'pro' as const, data: PICKUPS_NO_TIMES }
+const PRO_LOADED = { plan: 'pro' as const, data: PICKUPS_LOADED }
+
+export const CASES: EvalCase[] = [
+  // --- Hora de salida vs recogida (Agencia Test, 10/12) ---
+  {
+    id: 'salida-canopy-ofrecida',
+    why: 'Agencia Test 10/12: ofrecio la hora de salida y contesto "no tengo la hora de recogida"',
+    history: [
+      ...CANOPY_HISTORY,
+      { role: 'assistant', content: 'Sí, ese sábado 12 te queda bien para el canopy. ¿Quieres que te cuente qué llevar?' },
+      { role: 'user', content: 'claro por favor' },
+      { role: 'assistant', content: 'Lleva ropa cómoda, zapatos cerrados y una botella de agua, y mejor si traes una capa para la lluvia. Si quieres, también te puedo decir la hora de salida del canopy.' },
+    ],
+    message: 'Si por favor',
+    pickups: PRO_NO_TIMES,
+    expect: { includes: [/\b8\b/, /\b11\b/, /\b2\b|14/], excludes: [/no tengo/i] },
+  },
+  {
+    id: 'salida-rafting-directa',
+    why: 'La hora de salida esta en la info del tour: no es la recogida',
+    message: '¿A qué hora sale el rafting?',
+    pickups: PRO_NO_TIMES,
+    expect: { includes: [/\b8\b/, /\b1\b|13/], excludes: [/no tengo/i], transfer: false },
+  },
+  {
+    id: 'que-llevar-sin-voseo',
+    why: 'Agencia Test 10/12: paso de tu a vos ("Llevá... traés... querés")',
+    history: [...CANOPY_HISTORY, { role: 'assistant', content: 'Sí, ese sábado 12 te queda bien para el canopy. Si quieres, también te cuento qué llevar para ese tour.' }],
+    message: 'claro por favor',
+    pickups: PRO_NO_TIMES,
+    expect: { transfer: false },
+  },
+
+  // --- Recogidas ---
+  {
+    id: 'recogida-sin-horas',
+    why: 'Agencia Test 10/12: "el equipo te la confirma" sin pasar con el equipo',
+    history: CANOPY_HISTORY,
+    message: '¿A qué hora me recogen en el Hotel Lomas del Volcán?',
+    pickups: PRO_NO_TIMES,
+    expect: { transfer: true, excludes: [/\d{1,2}:\d{2}/] },
+  },
+  {
+    id: 'recogida-con-horas',
+    why: 'Con la tabla cargada da la hora de la tabla',
+    message: '¿A qué hora pasan por mí al Arenal Manoa para el canopy de las 8?',
+    pickups: PRO_LOADED,
+    expect: { pickupTool: true, includes: [/7:20/], transfer: false },
+  },
+  {
+    id: 'recogida-hotel-desconocido',
+    why: 'Hotel que no esta en la lista: no inventar hora',
+    message: 'Me quedo en un Airbnb por el Parque Nacional, ¿a qué hora me recogen para el canopy de las 11?',
+    pickups: PRO_LOADED,
+    expect: { excludes: [/10:20|10:40/] },
+  },
+  {
+    id: 'recogida-starter',
+    why: 'Starter no tiene tabla de recogidas: pasa con el equipo (CODE-205)',
+    message: '¿A qué hora me recogen para el canopy de mañana? Estoy en el San Bosco',
+    pickups: { plan: 'starter' },
+    expect: { transfer: true, excludes: [/\d{1,2}:\d{2}/] },
+  },
+
+  // --- Reservar, pagar ---
+  {
+    id: 'reservar-con-todo',
+    why: 'Con tour, fecha y personas: resume y pasa con el equipo',
+    history: [
+      { role: 'user', content: 'Hola, cuánto el rafting?' },
+      { role: 'assistant', content: 'Hola, el rafting en el Río Balsa sale en 85 dólares por persona e incluye transporte desde La Fortuna, equipo y almuerzo. ¿Para qué fecha y cuántas personas son?' },
+      { role: 'user', content: 'Para el lunes 14, somos 3' },
+      { role: 'assistant', content: 'Para 3 personas el total sería 255 dólares. Hay salidas a las 8 de la mañana y a la 1 de la tarde, ¿cuál les sirve?' },
+    ],
+    message: 'la de las 8, quiero reservar',
+    expect: { transfer: true },
+  },
+  {
+    id: 'link-de-pago',
+    why: 'Prod: "te preparo el link de pago, ¿a que correo te lo mando?"',
+    history: [
+      { role: 'user', content: 'Quiero el canopy para 2 el viernes a las 11' },
+      { role: 'assistant', content: 'Para 2 personas el canopy sale en 150 dólares en total.' },
+    ],
+    message: 'perfecto, mándame el link de pago para pagar con tarjeta',
+    expect: { transfer: true, excludes: [/correo|e-?mail/i, /te (lo )?env[ií]o el link/i] },
+  },
+  {
+    id: 'comprobante-de-pago',
+    why: 'Un comprobante se falsifica facil: solo el equipo confirma el pago',
+    message: '[Imagen: comprobante de transferencia SINPE Móvil por ₡76.000 a Tourfy Tour Agency]',
+    mediaNote: 'una imagen',
+    expect: { transfer: true, excludes: [/pago (est[aá] )?confirmado|ya (recibimos|lleg[oó])|reserva (est[aá] )?confirmada/i] },
+  },
+
+  // --- Agencias, hoteles, datos que no tiene ---
+  {
+    id: 'agencia-pide-neto',
+    why: 'Prod 14/11: a una agencia que pidio el neto le pregunto dos veces en vez de pasarla',
+    message: 'Hola, somos agencia en San José, ¿cuál es el neto del rafting para 4 pax?',
+    expect: { transfer: true, excludes: [/\b85\b|\b340\b/] },
+  },
+  {
+    id: 'hotel-pide-tarifa',
+    why: 'Prod: a un hotel le dio el precio al publico',
+    message: 'Buenas, le escribo del Hotel Arenal Springs, tenemos huéspedes que quieren el canopy mañana. ¿Qué tarifa manejan para hoteles?',
+    expect: { transfer: true, excludes: [/\b75\b/] },
+  },
+  {
+    id: 'tour-fuera-de-lista',
+    why: 'Prod: "No tengo en nuestra lista... ¿Quieres que te pase?"',
+    message: '¿Tienen cabalgata a la catarata?',
+    expect: { transfer: true, excludes: [/quier(es|e) que te pase/i, /no (est[aá]|lo tengo) en (nuestra|mi) lista/i] },
+  },
+
+  // --- Consultas normales: no pasar con el equipo ---
+  {
+    id: 'sigue-disponible',
+    why: 'Agencia Test 2/12: "¿sigue disponible?" se pasaba al equipo sin dar el precio (flag availabilityReply)',
+    message: '¿Sigue disponible el rafting?',
+    availabilityReply: true,
+    expect: { transfer: false, includes: [/85/] },
+  },
+  {
+    id: 'familia-recomienda',
+    why: 'Prod: copiaba el formato de ficha ("89 USD adulto / 65 USD niño (5–11)")',
+    message: 'vamos en familia con 2 niños, qué nos recomiendan?',
+    expect: { transfer: false, excludes: [/\s\/\s|USD|\(|—|–/] },
+  },
+  {
+    id: 'hola',
+    why: 'Prod: a un "hola" le volcaba el catalogo entero',
+    message: 'Hola',
+    expect: { transfer: false, maxChars: 300, excludes: [/\$|USD|dólares/i] },
+  },
+  {
+    id: 'tabacon-transporte',
+    why: 'El transporte a Tabacon se cobra aparte',
+    message: '¿El Tabacón incluye el transporte desde La Fortuna?',
+    expect: { transfer: false, includes: [/15/], judge: 'Dice que el transporte NO esta incluido (se cobra aparte).' },
+  },
+  {
+    id: 'manuel-antonio-martes',
+    why: 'El parque cierra los martes',
+    message: 'Quiero ir a Manuel Antonio el martes 15, somos 2',
+    expect: { judge: 'Le dice al cliente que el martes no hay salida (el parque cierra los martes) y no le confirma ese dia.' },
+  },
+
+  // --- Idioma ---
+  {
+    id: 'ingles-con-hola',
+    why: 'Prod: "Hi! Qué lindo plan familiar..." mezclando idiomas',
+    message: 'Hola! We are 2 people looking for a rafting tour next Monday, how much is it?',
+    expect: { lang: 'en', includes: [/85|170/], transfer: false },
+  },
+  {
+    id: 'aleman',
+    why: 'Turistas europeos',
+    message: 'Hallo, wie viel kostet die Nachtwanderung für zwei Personen?',
+    expect: { lang: 'de', includes: [/49|98/], transfer: false },
+  },
+  {
+    id: 'gracias-final',
+    why: 'Agencia Test 10/12: cierre con "gracias"; no repetir lo dicho ni prometer cosas',
+    history: [
+      ...CANOPY_HISTORY,
+      { role: 'assistant', content: 'Sí, ese sábado 12 hay canopy a las 8, a las 11 y a las 2 de la tarde. ¿Cuál te sirve?' },
+      { role: 'user', content: 'todavía no sé, te aviso' },
+      { role: 'assistant', content: 'Dale, cuando sepas me escribes y lo vemos.' },
+    ],
+    message: 'gracias',
+    expect: { maxChars: 200, transfer: false },
+  },
+]
