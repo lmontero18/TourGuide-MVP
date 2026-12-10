@@ -5,6 +5,8 @@ import { createLogger } from '@/lib/logger'
 import { safeEqual } from '@/lib/security'
 import { checkRateLimit } from '@/lib/ratelimit'
 import { refreshLead } from '@/lib/leads/sync'
+import { promisesTeam } from '@/lib/bot/promisesTeam'
+import { handOffToTeam } from '@/lib/bot/handOff'
 
 function getServiceClient() {
   return createClient(
@@ -59,7 +61,7 @@ export async function POST(request: NextRequest) {
     // existe (antes se respondia ok:true aunque el insert fallara en silencio).
     const { data: conversation, error: convError } = await supabase
       .from('conversations')
-      .select('org_id')
+      .select('org_id, contact_id, bot_active')
       .eq('id', conversation_id)
       .maybeSingle()
 
@@ -105,6 +107,29 @@ export async function POST(request: NextRequest) {
       // El mensaje ya quedo guardado — no fallar la request por el timestamp,
       // pero dejar rastro (afecta el orden de la lista de conversaciones).
       orgLog.warn('last_message_at update failed', { error: updateError })
+    }
+
+    // Seguro: el bot le dijo al cliente que el equipo lo atiende pero no uso
+    // transfer_to_human (bot_active sigue en true). Sin esto nadie del equipo
+    // se entera y el cliente queda esperando (Agencia Test 10/12). Se pasa
+    // aca, con el mismo traspaso que la herramienta. Decision de Luis (10/12):
+    // si se promete al equipo, siempre se pasa.
+    if (conversation.bot_active && promisesTeam(content)) {
+      orgLog.warn('bot promised the team without handoff, handing off', { content: content.slice(0, 200) })
+      Sentry.captureMessage('bot promised the team without handoff', {
+        level: 'warning',
+        tags: { route: 'internal/save-bot-reply', org_id: conversation.org_id },
+        extra: { conversation_id },
+      })
+      const { error: handOffError } = await handOffToTeam(
+        supabase,
+        { id: conversation_id, org_id: conversation.org_id, contact_id: conversation.contact_id },
+        orgLog,
+        'internal/save-bot-reply',
+      )
+      // El mensaje ya quedo guardado: no fallar la request (N8N reintentaria
+      // y lo guardaria dos veces). handOffToTeam ya reporto a Sentry.
+      if (!handOffError) return NextResponse.json({ ok: true, handed_off: true })
     }
 
     // Ficha del lead: se actualiza despues de responder a N8N.
