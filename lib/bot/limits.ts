@@ -60,7 +60,7 @@ export const BOT_PICKUPS =
   `Puedes informar las horas que devuelve la herramienta y sigue su campo "instruction". ` +
   `Nunca inventes una hora ni la calcules por tu cuenta: si la herramienta no da una hora, el equipo la confirma.`
 
-// Recogidas en Starter (CODE-205): la tabla de Recogidas es Pro. El bot no da
+// Recogidas en Starter (CODE-205), o Pro sin horas cargadas (webhook). El bot no da
 // horas: dice que el equipo se la confirma y avisa al equipo como un pedido de
 // persona (transfer_to_human).
 export const BOT_PICKUPS_STARTER =
