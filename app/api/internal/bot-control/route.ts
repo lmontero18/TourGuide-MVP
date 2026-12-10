@@ -1,11 +1,10 @@
-import { NextRequest, NextResponse, after } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import * as Sentry from '@sentry/nextjs'
 import { createLogger } from '@/lib/logger'
 import { safeEqual } from '@/lib/security'
 import { checkRateLimit } from '@/lib/ratelimit'
-import { refreshLead } from '@/lib/leads/sync'
-import { classifyOnHandoff } from '@/lib/contacts/business'
+import { handOffToTeam } from '@/lib/bot/handOff'
 
 function getServiceClient() {
   return createClient(
@@ -75,41 +74,10 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Conversation not found' }, { status: 404 })
     }
 
-    const { error: updateError } = await supabase
-      .from('conversations')
-      // pending = "esperando agente": el bot pidio un humano y nadie la tomo
-      // todavia (CODE-162). Sin agente asignado hasta que alguien la tome.
-      .update({ bot_active: false, status: 'pending', assigned_agent_id: null })
-      .eq('id', conversation_id)
-
-    if (updateError) {
-      // Si esto falla el bot sigue respondiendo cuando N8N pidio handoff a
-      // humano — el cliente recibe respuestas de bot que nadie pidio.
-      log.error('bot deactivate failed', {
-        error: updateError,
-        org_id: conversation.org_id,
-        conversation_id,
-      })
-      Sentry.captureException(new Error(`bot deactivate failed: ${updateError.message}`), {
-        tags: { route: 'internal/bot-control', org_id: conversation.org_id },
-        extra: { code: updateError.code, conversation_id },
-      })
+    const { error: handOffError } = await handOffToTeam(supabase, { id: conversation_id, ...conversation }, log, 'internal/bot-control')
+    if (handOffError) {
       return NextResponse.json({ error: 'Update failed' }, { status: 500 })
     }
-
-    // Traspaso a un agente. Primero: ¿es un negocio (agencia, proveedor)?
-    // Entonces el bot queda apagado con ese contacto y no lleva ficha (flag
-    // businessContacts). Si es un cliente, la ficha se actualiza ya (sin
-    // throttle) para que el agente reciba el resumen y el proximo paso.
-    after(async () => {
-      const conv = { id: conversation_id, org_id: conversation.org_id, contact_id: conversation.contact_id }
-      const business = await classifyOnHandoff(supabase, conv).catch((error) => {
-        log.error('contact classify failed', { error, org_id: conversation.org_id, conversation_id })
-        Sentry.captureException(error, { tags: { route: 'internal/bot-control', org_id: conversation.org_id } })
-        return false
-      })
-      if (!business) await refreshLead(supabase, conversation_id, { force: true })
-    })
 
     return NextResponse.json({ ok: true })
   } catch (error) {

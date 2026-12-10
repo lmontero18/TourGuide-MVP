@@ -51,6 +51,14 @@ export const TOURS: Tour[] = [
     prices: [usd('Por persona', 120), usd('Transporte ida y vuelta (opcional)', 15)],
     info: 'Todos los días de 5:00 a 9:00 p. m. Entrada a las aguas termales de Tabacón con cena buffet. El transporte ida y vuelta desde La Fortuna se cobra aparte. Ideal para parejas y lunas de miel.',
   },
+  // Sin transporte: el bot no tiene que preguntar por el hotel al reservar
+  {
+    id: 't-chocolate',
+    name: 'Tour de Chocolate y Café',
+    category: 'Experiencia',
+    prices: [usd('Por persona', 40)],
+    info: 'Dura 2 horas, salidas a las 9:00 a. m. y 2:00 p. m. Se hace en nuestra finca, a 5 minutos del centro de La Fortuna. No incluye transporte: el cliente llega por su cuenta. Incluye degustación de chocolate y café. Apto para todas las edades.',
+  },
   {
     id: 't-manuel',
     name: 'Manuel Antonio Full Day desde La Fortuna',

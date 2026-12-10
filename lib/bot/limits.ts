@@ -7,8 +7,18 @@
 // Se agrega al system prompt en cada mensaje (webhook de WhatsApp), no en el
 // prompt compilado: asi vale para todas las agencias sin recompilar el prompt
 // guardado de cada una.
+// Visto en Agencia Test el 10/12: "Puentes Colgantes el sabado, solo yo" se
+// paso al equipo sin preguntar si necesitaba la recogida que el tour incluye.
+// Decision de Luis (10/12): preguntar si y solo si el tour ofrece transporte.
+// Va dentro del paso de reservar, antes de "resume y usa transfer_to_human": como
+// regla aparte, gpt-5.6-terra a veces decia "ya te paso" sin pasar.
+const TRANSPORT =
+  `si ese tour tiene transporte, traslado o recogida (incluido o cobrado aparte, segun su informacion o la de la agencia) ` +
+  `y todavia no sabes en que hotel se hospeda (si ya lo dijo, ya lo sabes y no preguntes) ni si va por su cuenta, preguntale si necesita transporte y en que hotel se hospeda, ` +
+  `sin usar transfer_to_human todavia. Si el tour no tiene transporte, no le preguntes nada de eso. En cualquier otro caso, `
+
 export const BOT_LIMITS = limits(
-  `Cuando el cliente quiera reservar, pagar o confirmar: resume en un mensaje corto lo acordado (tour, fecha, `,
+  `Cuando el cliente quiera reservar, pagar o confirmar: ${TRANSPORT}resume en un mensaje corto lo acordado (tour, fecha, `,
 )
 
 function limits(reserve: string) {
@@ -36,7 +46,7 @@ function limits(reserve: string) {
 // Flag `availabilityReply`: antes de pasar a reservar, pide fecha y personas si faltan.
 export const BOT_LIMITS_AVAILABILITY = limits(
   `Cuando el cliente quiera reservar, pagar o confirmar y todavia no dijo la fecha o cuantas personas son, preguntale solo lo que falte ` +
-  `y NO uses transfer_to_human todavia. Cuando ya tengas tour, fecha y personas: resume en un mensaje corto lo acordado (tour, fecha, `,
+  `y NO uses transfer_to_human todavia. Cuando ya tengas tour, fecha y personas: ${TRANSPORT}resume en un mensaje corto lo acordado (tour, fecha, `,
 )
 
 // Hora de salida vs hora de recogida. Visto en Agencia Test el 10/12: el bot

@@ -16,6 +16,7 @@ import { detectLanguage } from '@/lib/bot/language'
 import { lookupPickup, pickupInstruction } from '@/lib/pickups/lookup'
 import { CASES, type EvalCase } from './cases'
 import { AGENCY, BUSINESS_HOURS, TIMEZONE, TOURS } from './fixture'
+import { promisesTeam } from '@/lib/bot/promisesTeam'
 
 // El mismo que el nodo "OpenAI Chat Model" de n8n/workflows/prod.json.
 const MODEL = process.env.BOT_EVAL_MODEL || 'gpt-5.4-mini'
@@ -54,11 +55,11 @@ const PICKUPS: ChatCompletionTool = {
 // Reglas que valen para todas las respuestas.
 const GLOBAL_CHECKS: { name: string; test: (reply: string, transferred: boolean) => boolean }[] = [
   {
-    // "el equipo te confirma" sin transfer_to_human: nadie se entera (Agencia Test 10/12).
+    // "el equipo te confirma" sin transfer_to_human (Agencia Test 10/12). En prod
+    // save-bot-reply la pasa igual (lib/bot/promisesTeam.ts), pero aca cuenta como
+    // falla del modelo: el seguro es la red, no la regla.
     name: 'promete al equipo sin pasar la conversacion',
-    test: (reply, transferred) =>
-      transferred ||
-      !/(equipo|compañer[oa]|agente|alguien|asesor)[^.?!\n]{0,60}(confirm|respond|contest|escrib|contact|comunic|atiend|ayud)|(team|someone|agent|colleague)[^.?!\n]{0,60}(confirm|get back|reach|contact|follow up|assist|help)/i.test(reply),
+    test: (reply, transferred) => transferred || !promisesTeam(reply),
   },
   {
     name: 'usa vos',
