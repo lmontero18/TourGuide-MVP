@@ -748,7 +748,7 @@ async function processWebhook(body: WebhookPayload) {
         }
 
         if (conversation.bot_active && content && !placeholder && !brake && !teamHours) {
-          const [{ data: org }, { data: lead }, { data: recent }] = await Promise.all([
+          const [{ data: org }, { data: lead }, { data: recent }, { count: pickupTours }] = await Promise.all([
             supabase
               .from('organizations')
               .select('prompt, bot_config, is_beta, features, plan')
@@ -772,6 +772,12 @@ async function processWebhook(body: WebhookPayload) {
               .eq('conversation_id', conversation.id)
               .order('created_at', { ascending: false })
               .limit(30),
+            // Recogidas cargadas: sin ninguna, el bot no tiene donde buscar la
+            // hora y responde como Starter (el equipo confirma y pasa).
+            supabase
+              .from('pickup_tours')
+              .select('tour_id', { count: 'exact', head: true })
+              .eq('org_id', waAccount.org_id),
           ])
           const leadNote = leadContext(lead as LeadCard | null)
           const greetCfg = org?.bot_config as BotConfig | null
@@ -837,11 +843,16 @@ async function processWebhook(body: WebhookPayload) {
           } catch {
             timeNote = handoffTimeNote(businessHours, DEFAULT_TIMEZONE)
           }
+          // Pro con horas cargadas: get_pickup_times. Sin horas o en Starter: el
+          // equipo confirma la hora y pasa. Visto en Agencia Test (10/12): con
+          // hoteles cargados pero sin horas, el bot buscaba, no encontraba nada y
+          // prometia que el equipo confirmaba sin pasar la conversacion.
           const pickupsOn = hasFeature(org as OrgFeatureFlags | null, 'pickups')
+          const pickupsLoaded = (pickupTours ?? 0) > 0
           const systemPrompt = buildSystemPrompt({
             orgPrompt: org?.prompt ?? null,
             availabilityReply: hasFeature(org as OrgFeatureFlags | null, 'availabilityReply'),
-            pickups: pickupsOn ? (hasProFeature(org as OrgFeatureFlags | null, 'pickups') ? 'pro' : 'starter') : null,
+            pickups: pickupsOn ? (hasProFeature(org as OrgFeatureFlags | null, 'pickups') && pickupsLoaded ? 'pro' : 'starter') : null,
             leadNote,
             greetNote,
             nowFormatted,
