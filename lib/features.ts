@@ -65,6 +65,15 @@ export const FEATURES = {
   // como cliente (bot y lead), no como negocio (pedido de Efrain's Nature Tours).
   // El ajuste sale apagado: cada agencia lo prende si le sirve.
   partnersAsCustomers: 'live',
+  // Coexistencia: la bienvenida o el mensaje de ausencia que la app WhatsApp
+  // Business manda sola no pausa el bot (lib/whatsapp/autoReply.ts). Visto en
+  // Cocos Tours: el saludo de la app dejaba a los clientes nuevos sin bot.
+  appAutoReplies: 'beta',
+  // Contacto que ya chateaba con la agencia desde el celular (historial
+  // importado): la primera vez que escribe, la IA mira ese historial y si es
+  // familia, amigo o proveedor lo marca como negocio y el bot no le contesta
+  // (classifyKnownContact en lib/contacts/business.ts).
+  knownContacts: 'beta',
 } as const satisfies Record<string, FeatureStage>
 
 export type FeatureKey = keyof typeof FEATURES

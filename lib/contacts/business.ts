@@ -102,7 +102,69 @@ export async function classifyOnHandoff(
   if (!transcript.some((m) => m.role === 'user')) return false
 
   const partnersAsCustomers = await orgTreatsPartnersAsCustomers(service, conv.org_id)
-  if ((await classifyContact(transcript, { partnersAsCustomers })) !== 'business') return false
+  const personal = await orgHasFeature(service, conv.org_id, 'knownContacts')
+  if ((await classifyContact(transcript, { partnersAsCustomers, personal })) !== 'business') return false
   await markBusiness(service, conv.contact_id, { locked: false })
+  return true
+}
+
+// Contacto conocido (flag knownContacts): ya chateaba con la agencia desde el
+// celular antes de conectar Tourfy (mensajes importados del historial). La
+// primera vez que escribe, antes de que conteste el bot, la IA mira ese
+// historial: si es familia, amigo o proveedor queda como negocio y el bot no
+// le contesta. Se revisa una sola vez por contacto
+// (custom_attributes.kind_checked_at). Visto en Cocos Tours el 10/12: el bot
+// le pregunto "¿Que tour estas buscando?" al proveedor de pollo del dueño.
+export interface KnownContact {
+  id: string
+  kind: string | null
+  kind_locked: boolean | null
+  custom_attributes: unknown
+}
+
+export async function classifyKnownContact(
+  service: SupabaseClient,
+  orgId: string,
+  contact: KnownContact
+): Promise<boolean> {
+  if (contact.kind === 'business' || contact.kind_locked) return false
+  const attrs = (contact.custom_attributes && typeof contact.custom_attributes === 'object'
+    ? contact.custom_attributes
+    : {}) as Record<string, unknown>
+  if (attrs.kind_checked_at) return false
+  if (!(await orgHasFeature(service, orgId, 'businessContacts'))) return false
+  if (!(await orgHasFeature(service, orgId, 'knownContacts'))) return false
+
+  const { data: history, error } = await service
+    .from('messages')
+    .select('role, content, conversations!inner(contact_id)')
+    .eq('conversations.contact_id', contact.id)
+    .eq('imported', true)
+    .order('created_at', { ascending: false })
+    .limit(TRANSCRIPT_MESSAGES)
+  if (error) throw new Error(`known contact history failed: ${error.message}`)
+  // Sin historial del celular: es un contacto nuevo, sigue el camino de siempre
+  // (se clasifica al traspaso). No se marca como revisado: si mas adelante se
+  // importa su historial, se revisa entonces.
+  if (!history?.length) return false
+
+  const transcript = history
+    .map((m) => ({ role: m.role, content: m.content }) as TranscriptLine)
+    .reverse()
+  const kind = transcript.some((m) => m.role === 'user')
+    ? await classifyContact(transcript, {
+        partnersAsCustomers: await orgTreatsPartnersAsCustomers(service, orgId),
+        personal: true,
+      })
+    : 'customer'
+
+  const { error: markError } = await service
+    .from('contacts')
+    .update({ custom_attributes: { ...attrs, kind_checked_at: new Date().toISOString() } })
+    .eq('id', contact.id)
+  if (markError) throw new Error(`known contact mark failed: ${markError.message}`)
+
+  if (kind !== 'business') return false
+  await markBusiness(service, contact.id, { locked: false })
   return true
 }
