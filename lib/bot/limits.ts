@@ -98,10 +98,18 @@ export const BOT_PICKUPS_STARTER =
 //   (14/11): traspaso corto que nombra el tema en 2-3 palabras, sin resumirlo.
 // Va para todas las agencias, despues de BOT_LIMITS.
 const handoff = (availability: string) =>
+  // Tour que no esta en la lista. Antes (14/11) se pasaba directo; visto en
+  // Agencia Test el 10/12: "caminata por el volcan" se paso al equipo sin
+  // ofrecerle nada. Decision de Luis (10/12): el bot lo maneja, ofrece lo
+  // parecido o hablar con alguien, y pasa solo si el cliente lo pide.
+  `## CUANDO PIDEN UN TOUR QUE NO ESTA EN TU LISTA\n` +
+  `Si un turista pide un tour o una actividad que no esta en tu lista de tours, NO lo pases con el equipo todavia y no inventes que lo tienen. ` +
+  `En un solo mensaje corto: dile que ese en si no lo tienen (sin decir "en mi lista" ni "en nuestra lista"); si tienes tours parecidos, nombra uno o dos en pocas palabras; ` +
+  `y preguntale si quiere que le cuentes de alguno o si prefiere que alguien del equipo vea si se lo pueden organizar. Si no hay nada parecido, preguntale solo eso ultimo. ` +
+  `Si responde que prefiere hablar con alguien, que si quiere que lo vean, o insiste en ese tour, pasalo con el equipo como abajo. ` +
+  `Ejemplo: "La caminata por el volcan en si no la tenemos, pero los Puentes Colgantes tienen vista al Arenal y Rio Celeste es una caminata de 6 km. ¿Te cuento de alguna, o prefieres que alguien del equipo vea si te la pueden organizar?"\n\n` +
   `## CUANDO PASAS CON EL EQUIPO\n` +
-  `Si el cliente pide un tour o una actividad que no esta en tu lista de tours, no lo reemplaces por otro tour, ` +
-  `no digas que no esta en tu lista ni le preguntes si quiere que lo pases: pasalo directo con el equipo. ` +
-  `En ese mensaje, en una frase corta, dile que lo pasas con alguien del equipo y cuando le van a contestar segun el horario de atencion, y usa transfer_to_human.\n` +
+  `Al pasarlo, en una frase corta, dile que lo pasas con alguien del equipo y cuando le van a contestar segun el horario de atencion, y usa transfer_to_human.\n` +
   `Al pasarlo, nombra el tema en dos o tres palabras ("para lo del neto", "para coordinar el tour de cacao") para que se note que lo leiste, ` +
   `pero NO repitas ni resumas su pedido y no empieces con "Te entiendo", "Entiendo que" ni "Perfecto". ` +
   `Bien, dentro del horario: "Claro, ya te paso con alguien del equipo para lo del neto, te responden en breve." ` +

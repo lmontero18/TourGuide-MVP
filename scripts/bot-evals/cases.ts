@@ -199,9 +199,36 @@ export const CASES: EvalCase[] = [
   },
   {
     id: 'tour-fuera-de-lista',
-    why: 'Prod: "No tengo en nuestra lista... ¿Quieres que te pase?"',
+    why: 'Prod: "No tengo en nuestra lista... ¿Quieres que te pase?". Decision de Luis (10/12): ofrece lo parecido o al equipo, y pregunta',
     message: '¿Tienen cabalgata a la catarata?',
-    expect: { transfer: true, excludes: [/quier(es|e) que te pase/i, /no (est[aá]|lo tengo) en (nuestra|mi) lista/i] },
+    expect: {
+      transfer: false,
+      excludes: [/no (est[aá]|lo tengo) en (nuestra|mi) lista/i],
+      judge: 'Dice que esa cabalgata no la tienen, sin inventarla, y le pregunta si quiere que le cuente de otra opcion o que alguien del equipo vea si se la pueden organizar.',
+    },
+  },
+  {
+    id: 'caminata-volcan',
+    why: 'Agencia Test 10/12: "caminata por el volcan digo" se paso al equipo sin ofrecerle nada',
+    history: [
+      { role: 'user', content: 'me interesa ir a ver el volcanes, tienen caminata?' },
+      { role: 'assistant', content: 'Sí, tenemos caminatas con vistas al Volcán Arenal. La de Puentes Colgantes y Catarata es de medio día, y también está Río Celeste en el Volcán Tenorio, con una caminata de 6 km. ¿Prefieres una caminata más tranquila o una más larga?' },
+    ],
+    message: 'caminata por el volcan digo',
+    expect: {
+      transfer: false,
+      judge: 'Le dice que una caminata en el Volcan Arenal en si no la tienen (o lo mas parecido que tienen) y le pregunta si quiere saber de otra opcion o que alguien del equipo vea si se la pueden organizar. No promete que la tienen.',
+    },
+  },
+  {
+    id: 'fuera-de-lista-quiere-equipo',
+    why: 'Despues de ofrecerle opciones, pide hablar con alguien: pasa',
+    history: [
+      { role: 'user', content: '¿Tienen cabalgata a la catarata?' },
+      { role: 'assistant', content: 'La cabalgata en sí no la tenemos, pero los Puentes Colgantes llegan a la Catarata La Fortuna. ¿Te cuento de ese, o prefieres que alguien del equipo vea si te la pueden organizar?' },
+    ],
+    message: 'mejor que lo vea alguien del equipo',
+    expect: { transfer: true },
   },
 
   // --- Consultas normales: no pasar con el equipo ---
