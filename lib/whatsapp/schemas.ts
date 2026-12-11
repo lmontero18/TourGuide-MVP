@@ -39,6 +39,7 @@ export const webhookMessageSchema = z
         id: z.string().max(256).optional(),
         filename: z.string().max(512).optional(),
         caption: z.string().max(4096).optional(),
+        mime_type: z.string().max(128).optional(),
       })
       .optional(),
     location: z
