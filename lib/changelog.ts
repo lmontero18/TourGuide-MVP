@@ -20,7 +20,6 @@ export const CHANGELOG: ChangelogEntry[] = [
     id: 'known-contacts',
     date: '2026-12-10T23:59:00Z',
     href: '/conversations/business',
-    feature: 'knownContacts',
     es: {
       title: 'El bot no le contesta a tu familia ni a tus proveedores',
       body: 'Si alguien ya te escribía a este número antes de conectar Tourfy, la primera vez que vuelve a escribir revisamos esas conversaciones. Si es familia, un amigo o un proveedor, el bot no le contesta y la conversación pasa a Conversaciones de negocios. Si nos equivocamos, cámbialo desde la conversación.',
