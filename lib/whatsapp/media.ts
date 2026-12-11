@@ -28,7 +28,13 @@ const MEDIA_HEADERS = (accessToken: string) => ({
   'User-Agent': 'Tourfy/1.0 (+https://www.tourfy.app)',
 })
 
-export async function downloadMedia(mediaId: string, accessToken: string): Promise<Buffer | null> {
+// maxBytes: si Meta dice que el archivo es mas grande, no se descarga (un
+// documento puede pesar 100 MB y el bucket corta en 16).
+export async function downloadMedia(
+  mediaId: string,
+  accessToken: string,
+  opts: { maxBytes?: number } = {}
+): Promise<Buffer | null> {
   try {
     const metaRes = await fetch(`${GRAPH_API_BASE}/${mediaId}`, {
       headers: MEDIA_HEADERS(accessToken),
@@ -44,9 +50,13 @@ export async function downloadMedia(mediaId: string, accessToken: string): Promi
       return null
     }
 
-    const { url } = (await metaRes.json()) as { url?: string }
+    const { url, file_size } = (await metaRes.json()) as { url?: string; file_size?: number }
     if (!url) {
       log.error('media lookup without url', { media_id: mediaId })
+      return null
+    }
+    if (opts.maxBytes && Number(file_size) > opts.maxBytes) {
+      log.info('media too large, not downloaded', { media_id: mediaId, file_size })
       return null
     }
 
@@ -130,4 +140,50 @@ export async function storeChatImage(
     return null
   }
   return path
+}
+
+// PDF que llega por WhatsApp (del cliente o del celular de la agencia): se
+// guarda tal cual en chat-media para abrirlo desde el chat, como los que manda
+// un agente (CODE-194). El bucket solo acepta PDF entre los documentos y corta
+// en 16 MB: otro tipo o un PDF mas grande queda como "[Documento: x]".
+const MAX_PDF_BYTES = 16 * 1024 * 1024
+
+export function isPdf(mime: string | undefined, filename: string | undefined): boolean {
+  return mime === 'application/pdf' || /\.pdf$/i.test(filename ?? '')
+}
+
+export async function storeChatPdf(
+  supabase: SupabaseClient,
+  orgId: string,
+  mediaId: string,
+  accessToken: string
+): Promise<string | null> {
+  const file = await downloadMedia(mediaId, accessToken, { maxBytes: MAX_PDF_BYTES })
+  if (!file || file.length > MAX_PDF_BYTES) return null
+  if (file.subarray(0, 5).toString('latin1') !== '%PDF-') {
+    log.warn('document is not a pdf, not stored', { org_id: orgId, media_id: mediaId })
+    return null
+  }
+  const path = `${orgId}/${crypto.randomUUID()}.pdf`
+  const { error } = await supabase.storage
+    .from('chat-media')
+    .upload(path, file, { contentType: 'application/pdf' })
+  if (error) {
+    log.error('chat-media pdf upload failed', { error, org_id: orgId })
+    return null
+  }
+  return path
+}
+
+// Foto o sticker: version comprimida en chat-media. Sin descripcion por IA
+// (eso es para el bot, que solo lee lo que escribe el cliente).
+export async function storeChatPhoto(
+  supabase: SupabaseClient,
+  orgId: string,
+  mediaId: string,
+  accessToken: string
+): Promise<string | null> {
+  const original = await downloadMedia(mediaId, accessToken)
+  if (!original) return null
+  return storeChatImage(supabase, orgId, await compressImage(original))
 }

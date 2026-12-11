@@ -14,7 +14,9 @@ import { sharedContactText } from './historyParse'
 // Doc: developers.facebook.com/documentation/business-messaging/whatsapp/embedded-signup/onboarding-business-app-users
 
 const digits = z.string().regex(/^\d{6,20}$/)
-const caption = z.looseObject({ caption: z.string().max(4096).optional() }).optional()
+const caption = z
+  .looseObject({ id: z.string().max(256).optional(), caption: z.string().max(4096).optional() })
+  .optional()
 
 // Un echo tiene la forma de un mensaje entrante, pero `to` es el cliente y
 // `from` el numero de la agencia.
@@ -27,8 +29,14 @@ export const messageEchoSchema = z.looseObject({
   image: caption,
   video: caption,
   document: z
-    .looseObject({ filename: z.string().max(512).optional(), caption: z.string().max(4096).optional() })
+    .looseObject({
+      id: z.string().max(256).optional(),
+      filename: z.string().max(512).optional(),
+      caption: z.string().max(4096).optional(),
+      mime_type: z.string().max(128).optional(),
+    })
     .optional(),
+  sticker: z.looseObject({ id: z.string().max(256).optional() }).optional(),
   // Sin validar aca: un contacto raro no debe tumbar el eco (sharedContactText lo valida).
   contacts: z.unknown().optional(),
 })
@@ -60,7 +68,7 @@ function echoContent(echo: MessageEcho): string {
   if (echo.type === 'contacts') return sharedContactText(echo.contacts)
   if (echo.type === 'document') {
     const doc = echo.document
-    return `[Documento: ${doc?.filename ?? 'archivo'}]${doc?.caption ? ` ${doc.caption}` : ''}`
+    return `[Documento: ${doc?.filename ?? 'archivo'}]${doc?.caption ? `\n${doc.caption}` : ''}`
   }
   const label = PLACEHOLDER[echo.type]
   if (!label) return `[${echo.type}]`
@@ -163,8 +171,42 @@ export async function applyMessageEchoes(
       continue
     }
 
-    await insertEcho(service, conversation.id, echo.id, content, sentAt, log)
+    const media = await echoMedia(service, orgId, echo, log)
+    await insertEcho(service, conversation.id, echo.id, media?.content ?? content, sentAt, log, media)
   }
+}
+
+interface EchoMedia {
+  content: string
+  mediaPath: string
+  mediaType: 'image' | 'document'
+}
+
+// Foto, sticker o PDF que la agencia manda desde el celular: se guarda para
+// verlo en el chat, igual que lo que manda el cliente. Visto en Cocos el
+// 10/12: en el panel solo se veia "[Imagen]". Si algo falla queda el marcador.
+async function echoMedia(service: SupabaseClient, orgId: string, echo: MessageEcho, log: Logger): Promise<EchoMedia | null> {
+  const imageId = echo.type === 'image' ? echo.image?.id : echo.type === 'sticker' ? echo.sticker?.id : undefined
+  const doc = echo.type === 'document' ? echo.document : undefined
+  if (!imageId && !doc?.id) return null
+  try {
+    const { getMessagingToken } = await import('@/lib/whatsapp/token')
+    const tok = getMessagingToken()
+    if (!tok) return null
+    const { isPdf, storeChatPdf, storeChatPhoto } = await import('@/lib/whatsapp/media')
+    if (imageId) {
+      const mediaPath = await storeChatPhoto(service, orgId, imageId, tok)
+      // "[image]": el chat muestra solo la foto (mismo marcador que las que manda un agente).
+      return mediaPath ? { content: echo.image?.caption?.trim() || '[image]', mediaPath, mediaType: 'image' } : null
+    }
+    if (doc?.id && isPdf(doc.mime_type, doc.filename)) {
+      const mediaPath = await storeChatPdf(service, orgId, doc.id, tok)
+      return mediaPath ? { content: echoContent(echo), mediaPath, mediaType: 'document' } : null
+    }
+  } catch (error) {
+    log.warn('message echo media failed', { error, wamid: echo.id })
+  }
+  return null
 }
 
 const NEW_CONVERSATION_WAIT_MS = 5_000
@@ -176,13 +218,16 @@ async function insertEcho(
   wamid: string,
   content: string,
   sentAt: string,
-  log: Logger
+  log: Logger,
+  media?: EchoMedia | null
 ) {
   const { error: insertError } = await service.from('messages').insert({
     conversation_id: conversationId,
     role: 'agent',
     content,
     from_bot: false,
+    media_url: media?.mediaPath ?? null,
+    media_type: media?.mediaType ?? null,
     wa_message_id: wamid,
     delivery_status: 'sent',
     created_at: sentAt,

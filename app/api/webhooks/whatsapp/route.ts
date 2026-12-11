@@ -501,8 +501,22 @@ async function processWebhook(body: WebhookPayload) {
         } else if (type === 'document') {
           const doc = message.document
           const caption = doc?.caption?.trim()
-          content = `[Documento: ${doc?.filename ?? 'archivo'}]${caption ? ` ${caption}` : ''}`
+          // Salto de linea: el chat arma la tarjeta del archivo con
+          // parseDocumentContent ("[Documento: x]\ntexto").
+          content = `[Documento: ${doc?.filename ?? 'archivo'}]${caption ? `\n${caption}` : ''}`
           mediaNote = 'un documento'
+          // PDF: se guarda para abrirlo desde el chat.
+          try {
+            const { getMessagingToken } = await import('@/lib/whatsapp/token')
+            const tok = getMessagingToken()
+            const { isPdf, storeChatPdf } = await import('@/lib/whatsapp/media')
+            if (doc?.id && tok && isPdf(doc.mime_type, doc.filename)) {
+              mediaPath = await storeChatPdf(supabase, waAccount.org_id, doc.id, tok)
+              if (mediaPath) mediaType = 'document'
+            }
+          } catch (error) {
+            log.warn('inbound document processing failed', { error, wamid: messageId })
+          }
         } else if (type === 'contacts') {
           content = sharedContactText(message.contacts)
           mediaNote = 'un contacto'
