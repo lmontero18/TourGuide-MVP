@@ -74,6 +74,10 @@ export const FEATURES = {
   // familia, amigo o proveedor lo marca como negocio y el bot no le contesta
   // (classifyKnownContact en lib/contacts/business.ts).
   knownContacts: 'live',
+  // Audios en el chat: las notas de voz del cliente y las que la agencia manda
+  // desde el celular se guardan en chat-media y se escuchan en el panel (antes
+  // solo "[Audio]" o la transcripcion). Para dejar de depender de la app.
+  chatAudio: 'beta',
 } as const satisfies Record<string, FeatureStage>
 
 export type FeatureKey = keyof typeof FEATURES

@@ -187,3 +187,45 @@ export async function storeChatPhoto(
   if (!original) return null
   return storeChatImage(supabase, orgId, await compressImage(original))
 }
+
+// Audio (nota de voz o archivo): se guarda tal cual llega, sin convertir. Las
+// notas de voz de WhatsApp son ogg/opus (~100-250 KB por minuto); Safari las
+// reproduce desde la 17. AMR y otros tipos no se guardan (el navegador no los
+// reproduce): el mensaje queda con su texto como antes.
+const MAX_AUDIO_BYTES = 16 * 1024 * 1024
+const AUDIO_EXT: Record<string, string> = { 'audio/ogg': 'ogg', 'audio/mpeg': 'mp3', 'audio/mp4': 'm4a', 'audio/aac': 'aac' }
+
+// "audio/ogg; codecs=opus" -> "audio/ogg"; null si no lo guardamos.
+export function storableAudioMime(mime: string | undefined): string | null {
+  const base = (mime ?? '').split(';')[0].trim().toLowerCase()
+  return AUDIO_EXT[base] ? base : null
+}
+
+export async function storeChatAudioFile(
+  supabase: SupabaseClient,
+  orgId: string,
+  file: Buffer,
+  mime: string | undefined
+): Promise<string | null> {
+  const type = storableAudioMime(mime)
+  if (!type || file.length === 0 || file.length > MAX_AUDIO_BYTES) return null
+  const path = `${orgId}/${crypto.randomUUID()}.${AUDIO_EXT[type]}`
+  const { error } = await supabase.storage.from('chat-media').upload(path, file, { contentType: type })
+  if (error) {
+    log.error('chat-media audio upload failed', { error, org_id: orgId })
+    return null
+  }
+  return path
+}
+
+export async function storeChatAudio(
+  supabase: SupabaseClient,
+  orgId: string,
+  mediaId: string,
+  mime: string | undefined,
+  accessToken: string
+): Promise<string | null> {
+  if (!storableAudioMime(mime)) return null
+  const file = await downloadMedia(mediaId, accessToken, { maxBytes: MAX_AUDIO_BYTES })
+  return file ? storeChatAudioFile(supabase, orgId, file, mime) : null
+}

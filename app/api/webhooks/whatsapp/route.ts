@@ -395,13 +395,28 @@ async function processWebhook(body: WebhookPayload) {
                 `https://graph.facebook.com/v21.0/${audioId}`,
                 { headers: { Authorization: `Bearer ${tok}`, 'User-Agent': 'Tourfy/1.0 (+https://www.tourfy.app)' }, signal: AbortSignal.timeout(10_000) }
               )
-              const mediaData = await mediaRes.json() as { url?: string }
+              const mediaData = await mediaRes.json() as { url?: string; mime_type?: string }
               if (mediaData.url) {
                 const audioRes = await fetch(mediaData.url, {
                   headers: { Authorization: `Bearer ${tok}`, 'User-Agent': 'Tourfy/1.0 (+https://www.tourfy.app)' },
                   signal: AbortSignal.timeout(20_000),
                 })
                 const audioBuffer = await audioRes.arrayBuffer()
+                // Guardar el audio para escucharlo en el chat (el mismo archivo
+                // que se transcribe, sin otra descarga). Si falla, queda el texto.
+                if (await orgHasFeature(supabase, waAccount.org_id, 'chatAudio')) {
+                  const { storeChatAudioFile } = await import('@/lib/whatsapp/media')
+                  mediaPath = await storeChatAudioFile(
+                    supabase,
+                    waAccount.org_id,
+                    Buffer.from(audioBuffer),
+                    message.audio?.mime_type ?? mediaData.mime_type
+                  ).catch((error) => {
+                    log.warn('audio store failed', { error, wamid: messageId })
+                    return null
+                  })
+                  if (mediaPath) mediaType = 'audio'
+                }
                 // Tope de costo: una nota de voz de >~10 min (opus ~240 KB/min)
                 // no se transcribe; entra como [Audio largo] y el bot pide que
                 // lo resuma por escrito o pasa a un agente.

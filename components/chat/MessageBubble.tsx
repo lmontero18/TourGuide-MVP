@@ -80,6 +80,11 @@ export default function MessageBubble({ content, role, createdAt, mediaPath, med
   const reaction = parseReaction(content);
   // PDF que mando un agente (CODE-194): tarjeta con el nombre + su texto.
   const doc = mediaType === "document" ? parseDocumentContent(content) : null;
+  // Audio de WhatsApp: reproductor, y debajo la transcripcion si la hay (la
+  // del cliente es lo que lee el bot). "[audio]" y "[Audio largo]" no se repiten.
+  const [audioFailed, setAudioFailed] = useState(false);
+  const audio = mediaType === "audio" && mediaUrl && !audioFailed;
+  const audioPlaceholder = /^\[audio( largo)?\]$/i.test(content);
   const textStyle = { margin: 0, whiteSpace: "pre-wrap" as const, overflowWrap: "anywhere" as const };
 
   return (
@@ -112,8 +117,16 @@ export default function MessageBubble({ content, role, createdAt, mediaPath, med
             <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{doc.filename}</span>
             {pending && <span style={{ marginLeft: "auto" }}><Spinner /></span>}
           </a>
+        ) : audio ? (
+          <audio
+            controls
+            preload="metadata"
+            src={mediaUrl}
+            onError={() => setAudioFailed(true)}
+            style={{ display: "block", width: 260, maxWidth: "100%", marginBottom: audioPlaceholder ? 0 : 6 }}
+          />
         ) : (
-          mediaUrl && (
+          mediaUrl && mediaType !== "audio" && (
             <a href={mediaUrl} target="_blank" rel="noopener noreferrer" style={{ position: "relative", display: "block", marginBottom: 6 }}>
               {/* eslint-disable-next-line @next/next/no-img-element -- signed URL efímera, no optimizable por next/image */}
               <img
@@ -139,8 +152,10 @@ export default function MessageBubble({ content, role, createdAt, mediaPath, med
           </p>
         ) : doc && (mediaUrl || pending) ? (
           doc.caption && <p style={textStyle}>{doc.caption}</p>
+        ) : audio ? (
+          !audioPlaceholder && <p style={{ ...textStyle, color: "var(--text-2)" }}>{content}</p>
         ) : (
-          !(mediaUrl && !imgFailed && isMediaPlaceholder) && <p style={textStyle}>{content}</p>
+          !(mediaUrl && !imgFailed && isMediaPlaceholder && mediaType !== "audio") && <p style={textStyle}>{content}</p>
         )}
       </div>
       <div className={cn("tf-msg-meta", (undelivered || failed) && "tf-msg-meta--error")}>

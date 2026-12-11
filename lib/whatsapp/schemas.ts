@@ -20,7 +20,7 @@ export const webhookMessageSchema = z
         list_reply: z.looseObject({ title: z.string().max(1024) }).optional(),
       })
       .optional(),
-    audio: z.looseObject({ id: z.string().max(256) }).optional(),
+    audio: z.looseObject({ id: z.string().max(256), mime_type: z.string().max(128).optional() }).optional(),
     image: z
       .looseObject({
         id: z.string().max(256),
