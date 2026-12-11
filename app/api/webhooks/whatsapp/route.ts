@@ -4,6 +4,7 @@ import * as Sentry from '@sentry/nextjs'
 import { PAYMENT_ERROR_CODE, clearPaymentFailed, markPaymentFailed } from '@/lib/whatsapp/billing'
 import { ensureOpenLead, refreshLead } from '@/lib/leads/sync'
 import { classifyKnownContact, isBusinessContact } from '@/lib/contacts/business'
+import { sharedContactText } from '@/lib/whatsapp/historyParse'
 import { applyDeliveryStatus } from '@/lib/whatsapp/delivery'
 import { notifyTemplateStatus } from '@/lib/whatsapp/templateStatus'
 import { detectAbuse, type AbuseReason } from '@/lib/bot/abuse'
@@ -503,8 +504,7 @@ async function processWebhook(body: WebhookPayload) {
           content = `[Documento: ${doc?.filename ?? 'archivo'}]${caption ? ` ${caption}` : ''}`
           mediaNote = 'un documento'
         } else if (type === 'contacts') {
-          const names = (message.contacts ?? []).map((c) => c.name?.formatted_name).filter(Boolean)
-          content = `[Contacto compartido: ${names.join(', ') || 'sin nombre'}]`
+          content = sharedContactText(message.contacts)
           mediaNote = 'un contacto'
         } else if (type === 'reaction' && (await orgHasFeature(supabase, waAccount.org_id, 'reactions'))) {
           // Se guarda con el emoji para mostrarlo en el chat (CODE-193). Sigue

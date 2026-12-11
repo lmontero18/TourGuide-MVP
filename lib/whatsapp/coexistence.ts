@@ -4,6 +4,7 @@ import { z } from 'zod'
 import type { Logger } from '@/lib/logger'
 import { orgHasFeature } from '@/lib/features'
 import { isAppAutoReply } from './autoReply'
+import { sharedContactText } from './historyParse'
 
 // Coexistencia (CODE-190): el numero de la agencia sigue en la app WhatsApp
 // Business del celular y a la vez conectado a Tourfy. Meta manda por webhook
@@ -28,6 +29,8 @@ export const messageEchoSchema = z.looseObject({
   document: z
     .looseObject({ filename: z.string().max(512).optional(), caption: z.string().max(4096).optional() })
     .optional(),
+  // Sin validar aca: un contacto raro no debe tumbar el eco (sharedContactText lo valida).
+  contacts: z.unknown().optional(),
 })
 
 export const stateSyncItemSchema = z.looseObject({
@@ -50,11 +53,11 @@ const PLACEHOLDER: Record<string, string> = {
   audio: 'Audio',
   sticker: 'Sticker',
   location: 'Ubicación',
-  contacts: 'Contacto',
 }
 
 function echoContent(echo: MessageEcho): string {
   if (echo.type === 'text') return echo.text?.body ?? ''
+  if (echo.type === 'contacts') return sharedContactText(echo.contacts)
   if (echo.type === 'document') {
     const doc = echo.document
     return `[Documento: ${doc?.filename ?? 'archivo'}]${doc?.caption ? ` ${doc.caption}` : ''}`

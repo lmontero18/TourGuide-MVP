@@ -9,6 +9,43 @@
 // node --test. Lo que se guarda esta en lib/whatsapp/history.ts.
 import { z } from 'zod'
 
+// Tarjeta de contacto compartida por WhatsApp (type 'contacts'). Llega igual
+// en los mensajes del cliente, en los ecos del celular (coexistencia) y en el
+// historial importado. Antes se guardaba como "[Contacto]" sin datos: visto en
+// Cocos Tours el 10/12, el dueño compartio el numero de Olger desde la app y
+// en el panel no se veia a quien. Sin dependencias de servidor: se testea en
+// tests/sharedContact.test.mjs. Vive aca (y no en su propio archivo) porque
+// los tests corren con node y este modulo no puede importar otros .ts.
+
+export const sharedContactsSchema = z
+  .array(
+    z.looseObject({
+      name: z
+        .looseObject({
+          formatted_name: z.string().max(512).optional(),
+          first_name: z.string().max(512).optional(),
+        })
+        .optional(),
+      phones: z.array(z.looseObject({ phone: z.string().max(64).optional(), wa_id: z.string().max(32).optional() })).max(10).optional(),
+    })
+  )
+  .max(20)
+
+type SharedContact = z.infer<typeof sharedContactsSchema>[number]
+
+function one(c: SharedContact): string {
+  const name = (c.name?.formatted_name || c.name?.first_name || '').trim()
+  const phone = (c.phones ?? []).map((p) => (p.phone || (p.wa_id ? `+${p.wa_id}` : '')).trim()).find(Boolean)
+  return [name, phone].filter(Boolean).join(' · ')
+}
+
+// "[Contacto: Olger · +506 8389 3336]". Sin datos validos: "[Contacto]".
+export function sharedContactText(raw: unknown): string {
+  const parsed = sharedContactsSchema.safeParse(raw)
+  const parts = parsed.success ? parsed.data.map(one).filter(Boolean) : []
+  return parts.length ? `[Contacto: ${parts.join(', ')}]` : '[Contacto]'
+}
+
 const digits = z.string().regex(/^\d{6,20}$/)
 
 const historyMessageSchema = z.looseObject({
@@ -22,6 +59,8 @@ const historyMessageSchema = z.looseObject({
   document: z
     .looseObject({ filename: z.string().max(512).optional(), caption: z.string().max(4096).optional() })
     .optional(),
+  // Sin validar aca: un contacto raro no debe tumbar el mensaje (sharedContactText lo valida).
+  contacts: z.unknown().optional(),
 })
 
 const historyThreadSchema = z.looseObject({
@@ -72,13 +111,13 @@ const LABEL: Record<string, string> = {
   audio: 'Audio',
   sticker: 'Sticker',
   location: 'Ubicación',
-  contacts: 'Contacto',
   // Meta manda la foto/archivo despues en otro webhook; no la descargamos.
   media_placeholder: 'Archivo',
 }
 
 function messageContent(m: z.infer<typeof historyMessageSchema>): string {
   if (m.type === 'text') return m.text?.body ?? ''
+  if (m.type === 'contacts') return sharedContactText(m.contacts)
   if (m.type === 'document') {
     return `[Documento: ${m.document?.filename ?? 'archivo'}]${m.document?.caption ? ` ${m.document.caption}` : ''}`
   }
