@@ -263,3 +263,27 @@ button.tf-chip:hover, .tf-chip.is-hover { box-shadow: inset 0 0 0 1px currentCol
 .tf-focusable:focus-visible, .tf-btn:focus-visible, .tf-input:focus-visible, .tf-tab:focus-visible, .tf-seg button:focus-visible, .tf-nav-item:focus-visible, .tf-card:focus-visible, .tf-tr:focus-visible, .is-focus, .tf-tab.is-focus, .tf-nav-item.is-focus {
   outline: 2px solid var(--focus); outline-offset: 2px;
 }
+
+/* Nota de voz en el chat (components/chat/AudioPlayer.tsx) */
+.tf-audio { display: flex; align-items: center; gap: var(--space-2); width: 280px; max-width: 100%; padding: 2px 0; }
+.tf-audio-play { flex: none; width: 36px; height: 36px; border-radius: var(--radius-full); border: 0; display: inline-flex; align-items: center; justify-content: center; background: var(--accent); color: var(--on-accent); cursor: pointer; }
+.tf-audio-play:hover { background: var(--accent-hover); }
+.tf-audio-play:focus-visible, .tf-audio-speed:focus-visible, .tf-contact-card-copy:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tf-audio-bar { flex: 1; min-width: 0; height: 4px; margin: 0; appearance: none; -webkit-appearance: none; border-radius: var(--radius-full); cursor: pointer; background: linear-gradient(to right, var(--accent) var(--p, 0%), color-mix(in srgb, var(--text-3) 35%, transparent) var(--p, 0%)); }
+.tf-audio-bar:disabled { cursor: default; }
+.tf-audio-bar::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; border-radius: var(--radius-full); background: var(--accent); border: 0; }
+.tf-audio-bar::-moz-range-thumb { width: 12px; height: 12px; border-radius: var(--radius-full); background: var(--accent); border: 0; }
+.tf-audio-time { flex: none; min-width: 32px; font: 400 12px/16px var(--font-sans); color: var(--text-2); }
+.tf-audio-speed { flex: none; padding: 2px 6px; border-radius: var(--radius-full); border: 0; background: color-mix(in srgb, var(--text-3) 18%, transparent); color: var(--text-2); font: 500 11px/16px var(--font-sans); cursor: pointer; }
+.tf-audio-transcript { margin: 6px 0 0; padding-top: 6px; border-top: 1px solid color-mix(in srgb, var(--text-3) 20%, transparent); color: var(--text-2); white-space: pre-wrap; overflow-wrap: anywhere; }
+.tf-audio-transcript-label { display: block; font: 500 11px/16px var(--font-sans); color: var(--text-3); margin-bottom: 2px; }
+
+/* Contacto compartido (components/chat/SharedContactCard.tsx) */
+.tf-contact-card { display: flex; flex-direction: column; gap: 6px; min-width: 220px; max-width: 100%; }
+.tf-contact-card-label { font: 500 11px/16px var(--font-sans); color: var(--text-3); }
+.tf-contact-card-row { display: flex; align-items: center; gap: var(--space-2); padding: 8px 10px; border-radius: var(--radius-md); background: var(--surface-2); }
+.tf-contact-card-avatar { flex: none; width: 32px; height: 32px; border-radius: var(--radius-full); display: inline-flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
+.tf-contact-card-name { display: block; font: 500 13px/18px var(--font-sans); color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tf-contact-card-phone { display: block; font: 400 12px/16px var(--font-sans); color: var(--text-2); }
+.tf-contact-card-copy { flex: none; width: 28px; height: 28px; border-radius: var(--radius-full); border: 0; display: inline-flex; align-items: center; justify-content: center; background: transparent; color: var(--text-2); cursor: pointer; }
+.tf-contact-card-copy:hover { background: color-mix(in srgb, var(--text-3) 18%, transparent); color: var(--text); }
