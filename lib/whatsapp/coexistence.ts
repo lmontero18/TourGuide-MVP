@@ -37,6 +37,7 @@ export const messageEchoSchema = z.looseObject({
     })
     .optional(),
   sticker: z.looseObject({ id: z.string().max(256).optional() }).optional(),
+  audio: z.looseObject({ id: z.string().max(256).optional(), mime_type: z.string().max(128).optional() }).optional(),
   // Sin validar aca: un contacto raro no debe tumbar el eco (sharedContactText lo valida).
   contacts: z.unknown().optional(),
 })
@@ -179,16 +180,17 @@ export async function applyMessageEchoes(
 interface EchoMedia {
   content: string
   mediaPath: string
-  mediaType: 'image' | 'document'
+  mediaType: 'image' | 'document' | 'audio'
 }
 
-// Foto, sticker o PDF que la agencia manda desde el celular: se guarda para
+// Foto, sticker, audio o PDF que la agencia manda desde el celular: se guarda para
 // verlo en el chat, igual que lo que manda el cliente. Visto en Cocos el
 // 10/12: en el panel solo se veia "[Imagen]". Si algo falla queda el marcador.
 async function echoMedia(service: SupabaseClient, orgId: string, echo: MessageEcho, log: Logger): Promise<EchoMedia | null> {
   const imageId = echo.type === 'image' ? echo.image?.id : echo.type === 'sticker' ? echo.sticker?.id : undefined
   const doc = echo.type === 'document' ? echo.document : undefined
-  if (!imageId && !doc?.id) return null
+  const audio = echo.type === 'audio' ? echo.audio : undefined
+  if (!imageId && !doc?.id && !audio?.id) return null
   try {
     const { getMessagingToken } = await import('@/lib/whatsapp/token')
     const tok = getMessagingToken()
@@ -198,6 +200,13 @@ async function echoMedia(service: SupabaseClient, orgId: string, echo: MessageEc
       const mediaPath = await storeChatPhoto(service, orgId, imageId, tok)
       // "[image]": el chat muestra solo la foto (mismo marcador que las que manda un agente).
       return mediaPath ? { content: echo.image?.caption?.trim() || '[image]', mediaPath, mediaType: 'image' } : null
+    }
+    if (audio?.id) {
+      if (!(await orgHasFeature(service, orgId, 'chatAudio'))) return null
+      const { storeChatAudio } = await import('@/lib/whatsapp/media')
+      const mediaPath = await storeChatAudio(service, orgId, audio.id, audio.mime_type, tok)
+      // "[audio]": el chat muestra solo el reproductor.
+      return mediaPath ? { content: '[audio]', mediaPath, mediaType: 'audio' } : null
     }
     if (doc?.id && isPdf(doc.mime_type, doc.filename)) {
       const mediaPath = await storeChatPdf(service, orgId, doc.id, tok)

@@ -17,6 +17,20 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: 'chat-audio',
+    date: '2026-12-11T06:00:00Z',
+    href: '/conversations',
+    feature: 'chatAudio',
+    es: {
+      title: 'Escucha los audios en el chat',
+      body: 'Las notas de voz de tus clientes y las que mandas desde el celular ahora se pueden escuchar en la conversación. En las del cliente, la transcripción sigue debajo.',
+    },
+    en: {
+      title: 'Listen to voice notes in the chat',
+      body: 'Voice notes from your customers and the ones you send from your phone can now be played in the conversation. For customer notes, the transcript stays below.',
+    },
+  },
+  {
     id: 'known-contacts',
     date: '2026-12-10T23:59:00Z',
     href: '/conversations/business',
