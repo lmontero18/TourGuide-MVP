@@ -23,3 +23,25 @@ export function parseReaction(content: string): { emoji: string | null; removed:
   if (content.startsWith(REACTION_PREFIX)) return { emoji: content.slice(REACTION_PREFIX.length), removed: false }
   return null
 }
+
+// Contacto compartido (sharedContactText en historyParse.ts):
+// "[Contacto: Olger · +506 8389 3336, Ana]" -> [{ name, phone }]. null = no es
+// un contacto. "[Contacto]" (sin datos) -> [].
+export interface SharedContact {
+  name: string | null
+  phone: string | null
+}
+
+const CONTACT = /^\[Contacto(?:: ([^\n]+))?\]$/
+
+export function parseSharedContacts(content: string): SharedContact[] | null {
+  const match = CONTACT.exec(content)
+  if (!match) return null
+  if (!match[1]) return []
+  return match[1].split(', ').map((part) => {
+    const [first, second] = part.split(' · ')
+    if (second !== undefined) return { name: first.trim() || null, phone: second.trim() || null }
+    const phoneOnly = /^\+?[\d\s()-]{6,}$/.test(first.trim())
+    return phoneOnly ? { name: null, phone: first.trim() } : { name: first.trim() || null, phone: null }
+  })
+}

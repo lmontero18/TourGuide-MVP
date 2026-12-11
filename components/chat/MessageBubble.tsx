@@ -7,7 +7,9 @@ import type { DeliveryStatus, MessageRole } from "@/types";
 import { useAuth } from "@/hooks/useAuth";
 import { deliveryReason } from "@/lib/whatsapp/deliveryReasons";
 import { useChatMediaUrl } from "@/hooks/useChatMediaUrl";
-import { parseReaction } from "@/lib/whatsapp/placeholders";
+import { parseReaction, parseSharedContacts } from "@/lib/whatsapp/placeholders";
+import AudioPlayer from "@/components/chat/AudioPlayer";
+import SharedContactCard from "@/components/chat/SharedContactCard";
 import { parseDocumentContent } from "@/lib/whatsapp/outboundMedia";
 import { Bot, CircleAlert, Clock, FileText } from "lucide-react";
 import { Button, ButtonLink, Icon } from "@/components/ui/tourfy";
@@ -78,6 +80,7 @@ export default function MessageBubble({ content, role, createdAt, mediaPath, med
   const [imgFailed, setImgFailed] = useState(false);
   const isMediaPlaceholder = /^\[[a-z_]+\]$/.test(content);
   const reaction = parseReaction(content);
+  const sharedContacts = parseSharedContacts(content);
   // PDF que mando un agente (CODE-194): tarjeta con el nombre + su texto.
   const doc = mediaType === "document" ? parseDocumentContent(content) : null;
   // Audio de WhatsApp: reproductor, y debajo la transcripcion si la hay (la
@@ -118,13 +121,7 @@ export default function MessageBubble({ content, role, createdAt, mediaPath, med
             {pending && <span style={{ marginLeft: "auto" }}><Spinner /></span>}
           </a>
         ) : audio ? (
-          <audio
-            controls
-            preload="metadata"
-            src={mediaUrl}
-            onError={() => setAudioFailed(true)}
-            style={{ display: "block", width: 260, maxWidth: "100%", marginBottom: audioPlaceholder ? 0 : 6 }}
-          />
+          <AudioPlayer src={mediaUrl} onError={() => setAudioFailed(true)} />
         ) : (
           mediaUrl && mediaType !== "audio" && (
             <a href={mediaUrl} target="_blank" rel="noopener noreferrer" style={{ position: "relative", display: "block", marginBottom: 6 }}>
@@ -153,7 +150,14 @@ export default function MessageBubble({ content, role, createdAt, mediaPath, med
         ) : doc && (mediaUrl || pending) ? (
           doc.caption && <p style={textStyle}>{doc.caption}</p>
         ) : audio ? (
-          !audioPlaceholder && <p style={{ ...textStyle, color: "var(--text-2)" }}>{content}</p>
+          !audioPlaceholder && (
+            <p className="tf-audio-transcript">
+              {role === "user" && <span className="tf-audio-transcript-label">{t("transcript")}</span>}
+              {content}
+            </p>
+          )
+        ) : sharedContacts ? (
+          <SharedContactCard contacts={sharedContacts} />
         ) : (
           !(mediaUrl && !imgFailed && isMediaPlaceholder && mediaType !== "audio") && <p style={textStyle}>{content}</p>
         )}
