@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { ArrowLeft, Mail, MailCheck } from "lucide-react";
 import { requestPasswordReset } from "./actions";
 
 export default function ForgotPasswordPage() {
@@ -14,47 +15,24 @@ export default function ForgotPasswordPage() {
 
   if (sent) {
     return (
-      <div className="text-center">
-        {/* Check icon */}
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 border border-blue-100">
-          <svg
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="text-blue-500"
-          >
-            <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
-          </svg>
+      <div style={{ textAlign: "center" }}>
+        <div className="au-icon-badge au-icon-badge--info" aria-hidden>
+          <MailCheck className="tf-ic" style={{ width: 24, height: 24 }} />
         </div>
-        <h1 className="mt-5 font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-navy-950">
+        <h1 className="au-title" style={{ marginTop: 20 }}>
           {t("sentTitle")}
         </h1>
-        <p className="mt-3 text-sm text-slate-500 leading-relaxed max-w-xs mx-auto">
-          {t("sentSub")}
+        <p className="au-sub">{t("sentSub")}</p>
+
+        <p style={{ marginTop: 24 }}>
+          <button type="button" className="au-text-btn" onClick={() => setSent(false)}>
+            {t("resend")}
+          </button>
         </p>
 
-        <button
-          type="button"
-          onClick={() => setSent(false)}
-          className="mt-6 text-sm font-medium text-blue-500 hover:text-blue-600 transition-colors"
-        >
-          {t("resend")}
-        </button>
-
-        <p className="mt-8 text-sm text-slate-500">
-          <Link
-            href="/login"
-            className="font-semibold text-navy-900 hover:text-navy-700 transition-colors inline-flex items-center gap-1.5"
-          >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M19 12H5" />
-              <path d="M12 19l-7-7 7-7" />
-            </svg>
+        <p style={{ marginTop: 32 }}>
+          <Link href="/login" className="au-back" style={{ marginBottom: 0 }}>
+            <ArrowLeft className="tf-ic-sm" aria-hidden />
             {t("back")}
           </Link>
         </p>
@@ -64,24 +42,16 @@ export default function ForgotPasswordPage() {
 
   return (
     <div>
-      <Link
-        href="/login"
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-navy-900 transition-colors mb-8"
-      >
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M19 12H5" />
-          <path d="M12 19l-7-7 7-7" />
-        </svg>
+      <Link href="/login" className="au-back">
+        <ArrowLeft className="tf-ic-sm" aria-hidden />
         {t("back")}
       </Link>
 
-      <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-navy-950">
-        {t("title")}
-      </h1>
-      <p className="mt-2 text-sm text-slate-500">{t("sub")}</p>
+      <h1 className="au-title">{t("title")}</h1>
+      <p className="au-sub">{t("sub")}</p>
 
       <form
-        className="mt-8 space-y-4"
+        className="au-form"
         onSubmit={(e) => {
           e.preventDefault();
           startTransition(async () => {
@@ -91,33 +61,30 @@ export default function ForgotPasswordPage() {
           });
         }}
       >
-        {/* Email */}
-        <div>
-          <label
-            htmlFor="email"
-            className="block text-sm font-medium text-navy-900 mb-1.5"
-          >
+        <div className="tf-field">
+          <label htmlFor="email" className="tf-field-label">
             {t("email")}
           </label>
-          <input
-            id="email"
-            type="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            autoComplete="email"
-            placeholder={t("emailPlaceholder")}
-            className="w-full h-11 rounded-xl border border-slate-200 bg-white px-4 text-sm text-navy-900 placeholder:text-slate-400 outline-none transition-all focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
-          />
+          <div className="tf-input">
+            <Mail className="tf-ic" aria-hidden />
+            <input
+              id="email"
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              autoComplete="email"
+              placeholder={t("emailPlaceholder")}
+            />
+          </div>
         </div>
 
-        {/* Submit */}
         <button
           type="submit"
-          disabled={pending}
-          className="w-full h-11 rounded-xl bg-navy-900 text-sm font-bold text-white shadow-lg shadow-navy-900/20 transition-all hover:bg-navy-800 hover:shadow-xl hover:shadow-navy-900/25 hover:-translate-y-0.5 active:translate-y-0 active:shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
+          aria-busy={pending}
+          className={`tf-btn tf-btn--primary au-submit${pending ? " is-loading" : ""}`}
         >
-          {pending ? `${t("submit")}...` : t("submit")}
+          {t("submit")}
         </button>
       </form>
     </div>
