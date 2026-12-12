@@ -33,9 +33,14 @@ interface InboxItem {
   initials: string;
   name: string;
   time: string;
-  preview: string;
+  /** El tour del lead: la bandeja lo muestra en lugar del ultimo mensaje */
+  tour: string;
   stage: Stage;
   temp: Temperature;
+  /** Lo atiende el bot (chip "Bot") */
+  bot?: boolean;
+  /** Le toca al equipo: chip "Esperando X" */
+  waiting?: string;
   selected?: boolean;
 }
 
@@ -95,9 +100,8 @@ export interface LandingContent {
   };
   mockup: {
     label: string;
-    agency: { initials: string; name: string; city: string };
-    search: string;
-    nav: { work: string; conversations: string; leads: string; business: string; metrics: string; bot: string; tours: string; templates: string; account: string; agents: string; settings: string };
+    agency: { initials: string; name: string };
+    nav: { work: string; conversations: string; businessConversations: string; leads: string; business: string; metrics: string; bot: string; tours: string; templates: string; account: string; agents: string; settings: string };
     user: { initials: string; name: string };
     powered: string;
     inbox: {
@@ -111,8 +115,9 @@ export interface LandingContent {
     temps: Record<Temperature, string>;
     chat: {
       contact: { initials: string; name: string; phone: string };
-      botActive: string;
-      takeChat: string;
+      takeControl: string;
+      assign: string;
+      resolve: string;
       day: string;
       bot: string;
       messages: { from: "client" | "bot"; text: string; meta: string }[];
@@ -126,7 +131,7 @@ export interface LandingContent {
       nextLabel: string;
       next: string;
       tripTitle: string;
-      trip: { tour: [string, string]; date: [string, string]; group: [string, string]; pickup: [string, string]; language: [string, string]; quoted: [string, string] };
+      trip: { tour: [string, string]; date: [string, string]; group: [string, string]; pickup: [string, string]; language: [string, string]; quoted: [string, string]; total: [string, string, string] };
       markBooked: string;
       updated: string;
     };
@@ -239,11 +244,11 @@ const es: LandingContent = {
   },
   mockup: {
     label: "Vista del producto: bandeja de WhatsApp de Tourfy",
-    agency: { initials: "AA", name: "Agencia Arenal", city: "La Fortuna" },
-    search: "Buscar",
+    agency: { initials: "AA", name: "Agencia Arenal" },
     nav: {
       work: "Trabajo",
-      conversations: "Conversaciones",
+      conversations: "Conversaciones de clientes",
+      businessConversations: "Conversaciones de negocios",
       leads: "Leads",
       business: "Negocio",
       metrics: "Métricas",
@@ -258,27 +263,27 @@ const es: LandingContent = {
     powered: "Powered by Tourfy",
     inbox: {
       title: "Bandeja",
-      waiting: "1 espera respuesta",
+      waiting: "1 por responder",
       tiles: [
         { label: "Por responder", count: 1, attention: true },
-        { label: "Míos", count: 0 },
-        { label: "Negocios" },
+        { label: "Asignadas a mí", count: 0 },
         { label: "Todas", count: 48, active: true },
       ],
       search: "Buscar cliente, tour o mensaje",
       items: [
-        { initials: "SR", name: "Sofía Ramírez", time: "11:49", preview: "Lomas del Volcán. Can we pay when we arrive?", stage: "listo", temp: "caliente", selected: true },
-        { initials: "PL", name: "Peter L.", time: "10:52", preview: "Río Celeste for 2 on Saturday", stage: "cotizando", temp: "tibio" },
-        { initials: "MG", name: "María G.", time: "10:30", preview: "¿Recogen en Hotel Arenal Kioro?", stage: "cotizando", temp: "tibio" },
-        { initials: "JO", name: "James O.", time: "ayer", preview: "Night walk tonight?", stage: "nuevo", temp: "frio" },
+        { initials: "SR", name: "Sofía Ramírez", time: "11:49", tour: "Volcán Arenal", stage: "listo", temp: "caliente", bot: true, selected: true },
+        { initials: "MG", name: "María G.", time: "11:41", tour: "Puentes colgantes", stage: "cotizando", temp: "tibio", waiting: "Esperando 8 min" },
+        { initials: "PL", name: "Peter L.", time: "10:52", tour: "Río Celeste", stage: "cotizando", temp: "tibio", bot: true },
+        { initials: "JO", name: "James O.", time: "Ayer", tour: "Caminata nocturna", stage: "nuevo", temp: "frio", bot: true },
       ],
     },
     stages: { nuevo: "Nuevo", cotizando: "Cotizando", listo: "Listo para cerrar", reservado: "Reservado", perdido: "Perdido" },
     temps: { frio: "Frío", tibio: "Tibio", caliente: "Caliente" },
     chat: {
       contact: { initials: "SR", name: "Sofía Ramírez", phone: "+1 512 555 0148" },
-      botActive: "Bot activo",
-      takeChat: "Tomar chat",
+      takeControl: "Tomar el control",
+      assign: "Asignar a…",
+      resolve: "Resolver",
       day: "Hoy, 11:47 p. m.",
       bot: "Bot",
       messages: [
@@ -302,7 +307,8 @@ const es: LandingContent = {
         group: ["Grupo", "4 adultos"],
         pickup: ["Recogida", "Lomas del Volcán"],
         language: ["Idioma", "Inglés"],
-        quoted: ["Cotizado", "$260"],
+        quoted: ["Cotizado", "$65 por persona"],
+        total: ["Total", "$260", "$65 × 4"],
       },
       markBooked: "Marcar reservado",
       updated: "Actualizado hace 1 min",
@@ -582,11 +588,11 @@ const en: LandingContent = {
   },
   mockup: {
     label: "Product view: Tourfy's WhatsApp inbox",
-    agency: { initials: "AA", name: "Agencia Arenal", city: "La Fortuna" },
-    search: "Search",
+    agency: { initials: "AA", name: "Agencia Arenal" },
     nav: {
       work: "Work",
-      conversations: "Conversations",
+      conversations: "Customer conversations",
+      businessConversations: "Business conversations",
       leads: "Leads",
       business: "Business",
       metrics: "Metrics",
@@ -601,27 +607,27 @@ const en: LandingContent = {
     powered: "Powered by Tourfy",
     inbox: {
       title: "Inbox",
-      waiting: "1 awaiting reply",
+      waiting: "1 to answer",
       tiles: [
-        { label: "To reply", count: 1, attention: true },
-        { label: "Mine", count: 0 },
-        { label: "Business" },
+        { label: "To answer", count: 1, attention: true },
+        { label: "Assigned to me", count: 0 },
         { label: "All", count: 48, active: true },
       ],
       search: "Search customer, tour or message",
       items: [
-        { initials: "SR", name: "Sofía Ramírez", time: "11:49", preview: "Lomas del Volcán. Can we pay when we arrive?", stage: "listo", temp: "caliente", selected: true },
-        { initials: "PL", name: "Peter L.", time: "10:52", preview: "Río Celeste for 2 on Saturday", stage: "cotizando", temp: "tibio" },
-        { initials: "MG", name: "María G.", time: "10:30", preview: "¿Recogen en Hotel Arenal Kioro?", stage: "cotizando", temp: "tibio" },
-        { initials: "JO", name: "James O.", time: "yesterday", preview: "Night walk tonight?", stage: "nuevo", temp: "frio" },
+        { initials: "SR", name: "Sofía Ramírez", time: "11:49", tour: "Arenal Volcano", stage: "listo", temp: "caliente", bot: true, selected: true },
+        { initials: "MG", name: "María G.", time: "11:41", tour: "Hanging bridges", stage: "cotizando", temp: "tibio", waiting: "Waiting 8 min" },
+        { initials: "PL", name: "Peter L.", time: "10:52", tour: "Río Celeste", stage: "cotizando", temp: "tibio", bot: true },
+        { initials: "JO", name: "James O.", time: "Yesterday", tour: "Night walk", stage: "nuevo", temp: "frio", bot: true },
       ],
     },
     stages: { nuevo: "New", cotizando: "Quoting", listo: "Ready to close", reservado: "Booked", perdido: "Lost" },
     temps: { frio: "Cold", tibio: "Warm", caliente: "Hot" },
     chat: {
       contact: { initials: "SR", name: "Sofía Ramírez", phone: "+1 512 555 0148" },
-      botActive: "Bot active",
-      takeChat: "Take chat",
+      takeControl: "Take control",
+      assign: "Assign to…",
+      resolve: "Resolve",
       day: "Today, 11:47 p.m.",
       bot: "Bot",
       messages: [
@@ -645,7 +651,8 @@ const en: LandingContent = {
         group: ["Group", "4 adults"],
         pickup: ["Pickup", "Lomas del Volcán"],
         language: ["Language", "English"],
-        quoted: ["Quoted", "$260"],
+        quoted: ["Quoted", "$65 per person"],
+        total: ["Total", "$260", "$65 × 4"],
       },
       markBooked: "Mark as booked",
       updated: "Updated 1 min ago",
