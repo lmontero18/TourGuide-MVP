@@ -21,6 +21,8 @@ const bodySchema = z.object({
   mime: z.string().max(100),
   filename: z.string().trim().min(1).max(200),
   caption: z.string().trim().max(1024).default(''),
+  // Quien esta atendiendo (flag attendants): lo chequea prepareAgentSend.
+  attendantId: z.string().uuid().nullish(),
 })
 
 // Paso 2 de mandar un archivo (CODE-194): el archivo ya esta en chat-media
@@ -35,7 +37,7 @@ export async function POST(
 
   const parsed = bodySchema.safeParse(await request.json().catch(() => null))
   if (!parsed.success) return NextResponse.json({ error: t('invalidInput') }, { status: 400 })
-  const { path, mime, filename, caption } = parsed.data
+  const { path, mime, filename, caption, attendantId: requestedAttendant } = parsed.data
 
   const spec = outboundMediaSpec(mime)
   if (!spec || !path.endsWith(`.${spec.ext}`)) {
@@ -54,9 +56,9 @@ export async function POST(
     return NextResponse.json({ error: t('invalidInput') }, { status: 400 })
   }
 
-  const prep = await prepareAgentSend(id, t)
+  const prep = await prepareAgentSend(id, t, requestedAttendant)
   if (!prep.ok) return prep.response
-  const { supabase, userId, orgId, conversationId, to, phoneNumberId, token } = prep.ctx
+  const { supabase, userId, orgId, conversationId, to, phoneNumberId, token, attendantId } = prep.ctx
 
   const service = await createServiceClient()
   const { data: link, error: linkError } = await service.storage
@@ -88,6 +90,7 @@ export async function POST(
       wa_message_id: wamid,
       delivery_status: wamid ? 'sent' : null,
       sender_id: userId,
+      attendant_id: attendantId,
     })
     .select('id, conversation_id, role, content, from_bot, channel, media_url, media_type, created_at, delivery_status')
     .single()

@@ -1832,6 +1832,22 @@
     "theme": {
       "dark": "Switch to dark theme",
       "light": "Switch to light theme"
+    },
+    "attendant": {
+      "title": "Who is answering?",
+      "description": "Tap your name so everyone knows who answered each chat. This device remembers it.",
+      "close": "Close",
+      "notListed": "I'm not on the list",
+      "nameLabel": "Your name",
+      "namePlaceholder": "e.g. Meybelline",
+      "save": "Save",
+      "addError": "Couldn't save the name. Try again.",
+      "remove": "Remove {name} from the list",
+      "removeConfirm": "Remove {name} from the list? Their past messages keep their name.",
+      "removeError": "Couldn't remove the name. Try again.",
+      "answeringAs": "Answering: {name}",
+      "change": "Change",
+      "required": "Choose who is answering to type"
     }
   },
   "blog": {
@@ -1888,6 +1904,7 @@
     "conversationNotFound": "We couldn't find this conversation.",
     "conversationUpdateFailed": "We couldn't update the conversation. Please try again.",
     "notAssigneeReturn": "Only the assigned agent or an admin can hand this conversation back to the bot.",
+    "attendantRequired": "Choose who is answering before sending the message.",
     "takenByOther": "Another agent is handling this conversation.",
     "deleteAdminOnly": "Only admins can delete conversations.",
     "conversationDeleteFailed": "We couldn't delete the conversation. Please try again.",

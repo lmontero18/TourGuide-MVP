@@ -8,6 +8,7 @@ import TemplatePreview from "@/components/templates/TemplatePreview";
 import { useTemplates } from "@/hooks/useTemplates";
 import type { WhatsAppTemplate } from "@/types";
 import { useQueryClient } from "@tanstack/react-query";
+import { useAttendant } from "@/hooks/useAttendant";
 
 interface TemplatePickerProps {
   conversationId: string;
@@ -20,6 +21,8 @@ export default function TemplatePicker({ conversationId, contactName, onClose }:
   const t = useTranslations("dashboard.chat.templates");
   const { templates, error } = useTemplates();
   const queryClient = useQueryClient();
+  // Quien esta atendiendo (flag attendants): sin nombre no se manda.
+  const attendant = useAttendant();
   const [selected, setSelected] = useState<WhatsAppTemplate | null>(null);
   const [values, setValues] = useState<Record<string, string>>({});
   const [sending, setSending] = useState(false);
@@ -34,11 +37,15 @@ export default function TemplatePicker({ conversationId, contactName, onClose }:
 
   async function send() {
     if (!selected) return;
+    if (attendant.enabled && !attendant.current) {
+      attendant.openPicker();
+      return;
+    }
     setSending(true);
     const res = await fetch(`/api/conversations/${conversationId}/template`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: selected.name, language: selected.language, values }),
+      body: JSON.stringify({ name: selected.name, language: selected.language, values, attendantId: attendant.current?.id ?? null }),
     });
     const body = await res.json().catch(() => ({}));
     setSending(false);
@@ -48,6 +55,7 @@ export default function TemplatePicker({ conversationId, contactName, onClose }:
       toast.success(t("sent"));
       onClose();
     } else {
+      if (body.code === "attendant_required") attendant.forget();
       toast.error(body.error ?? t("error"));
     }
   }

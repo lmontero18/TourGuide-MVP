@@ -11,6 +11,7 @@ import NewVersionNotice from "@/components/providers/NewVersionNotice";
 import { HtmlTheme } from "@/components/layout/ThemeToggle";
 import type { AppTheme } from "@/components/layout/theme";
 import UsageTracker from "@/components/usage/UsageTracker";
+import AttendantPicker from "@/components/team/AttendantPicker";
 
 interface DashboardShellProps {
   theme: AppTheme;
@@ -44,6 +45,8 @@ export default function DashboardShell({ theme, children }: DashboardShellProps)
           </main>
           {!inChat && <MobileNav theme={theme} />}
           <NewVersionNotice />
+          {/* Flag attendants: sin el flag no muestra nada. */}
+          <AttendantPicker />
         </div>
       </ConversationsProvider>
     </AuthProvider>

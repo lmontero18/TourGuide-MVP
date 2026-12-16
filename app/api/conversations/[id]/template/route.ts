@@ -8,6 +8,7 @@ import { GraphError, listTemplates, renderTemplate, sendTemplate } from '@/lib/w
 import { isPaymentError, markPaymentFailed } from '@/lib/whatsapp/billing'
 import { createLogger } from '@/lib/logger'
 import { trackUsage } from '@/lib/usage/server'
+import { checkAttendant } from '@/lib/conversations/attendant'
 
 const log = createLogger({ route: 'conversations/[id]/template' })
 
@@ -15,6 +16,8 @@ const schema = z.object({
   name: z.string().regex(/^[a-z0-9_]{1,512}$/),
   language: z.string().max(10),
   values: z.record(z.string(), z.string().trim().min(1).max(500)).default({}),
+  // Quien esta atendiendo (flag attendants).
+  attendantId: z.string().uuid().nullish(),
 })
 
 // Envia una plantilla aprobada (CODE-174). Es la forma de retomar una
@@ -33,6 +36,10 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 
   const parsed = schema.safeParse(await request.json().catch(() => null))
   if (!parsed.success) return NextResponse.json({ error: t('invalidInput') }, { status: 400 })
+
+  // Sin nombre de quien atiende no sale (flag attendants).
+  const attendant = await checkAttendant(supabase, profile.org_id, parsed.data.attendantId)
+  if (!attendant.ok) return NextResponse.json({ error: t('attendantRequired'), code: attendant.code }, { status: 400 })
 
   const { data: conv } = await supabase
     .from('conversations')
@@ -103,6 +110,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     delivery_status: wamid ? 'sent' : null,
     // Historial de plantillas: cual se mando y quien la mando.
     sender_id: user.id,
+    attendant_id: attendant.attendantId,
     template_name: template.name,
     template_language: template.language,
     template_category: ['UTILITY', 'MARKETING', 'AUTHENTICATION'].includes(template.category) ? template.category : null,

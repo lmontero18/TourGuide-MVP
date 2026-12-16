@@ -6,18 +6,23 @@ import { createClient } from '@/lib/supabase/client'
 import { queryKeys } from '@/lib/query/keys'
 import type { Message } from '@/types'
 
+const COLUMNS = 'id, conversation_id, role, content, from_bot, channel, media_url, media_type, created_at, delivery_status, delivery_error_code, sender_id, template_name, sender:users!messages_sender_id_fkey(full_name, email)'
+
 // Mensajes de una conversacion: carga inicial con TanStack Query (volver a
 // una conversacion ya abierta es instantaneo) + los nuevos por Realtime.
-export function useMessages(conversationId: string) {
+// withAttendant (flag attendants): trae tambien quien estaba atendiendo. Solo
+// con el flag, para que el resto de las orgs no dependa de la tabla nueva. Va
+// en la clave: los flags llegan despues del primer render y hay que recargar.
+export function useMessages(conversationId: string, { withAttendant = false } = {}) {
   const queryClient = useQueryClient()
-  const key = queryKeys.messages(conversationId)
+  const key = [...queryKeys.messages(conversationId), withAttendant] as const
 
   const { data, isPending } = useQuery({
     queryKey: key,
     queryFn: async () => {
       const { data, error } = await createClient()
         .from('messages')
-        .select('id, conversation_id, role, content, from_bot, channel, media_url, media_type, created_at, delivery_status, delivery_error_code, sender_id, template_name, sender:users!messages_sender_id_fkey(full_name, email)')
+        .select(withAttendant ? `${COLUMNS}, attendant:attendants(name)` : COLUMNS)
         .eq('conversation_id', conversationId)
         .order('created_at', { ascending: true })
       if (error) throw error
@@ -28,6 +33,7 @@ export function useMessages(conversationId: string) {
   })
 
   useEffect(() => {
+    const cacheKey = [...queryKeys.messages(conversationId), withAttendant]
     const supabase = createClient()
     const channel = supabase
       .channel(`messages:${conversationId}`)
@@ -36,7 +42,7 @@ export function useMessages(conversationId: string) {
         { event: 'INSERT', schema: 'public', table: 'messages', filter: `conversation_id=eq.${conversationId}` },
         (payload) => {
           const msg = payload.new as Message
-          queryClient.setQueryData<Message[]>(queryKeys.messages(conversationId), (prev) =>
+          queryClient.setQueryData<Message[]>(cacheKey, (prev) =>
             prev?.some((m) => m.id === msg.id) ? prev : [...(prev ?? []), msg]
           )
           // Realtime no trae el join del remitente: si lo escribio un agente,
@@ -51,7 +57,7 @@ export function useMessages(conversationId: string) {
         { event: 'UPDATE', schema: 'public', table: 'messages', filter: `conversation_id=eq.${conversationId}` },
         (payload) => {
           const msg = payload.new as Message
-          queryClient.setQueryData<Message[]>(queryKeys.messages(conversationId), (prev) =>
+          queryClient.setQueryData<Message[]>(cacheKey, (prev) =>
             prev?.map((m) => (m.id === msg.id ? { ...m, ...msg } : m))
           )
         }
@@ -60,7 +66,7 @@ export function useMessages(conversationId: string) {
     return () => {
       supabase.removeChannel(channel)
     }
-  }, [conversationId, queryClient])
+  }, [conversationId, queryClient, withAttendant])
 
   return { messages: data ?? [], loading: isPending }
 }

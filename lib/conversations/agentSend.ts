@@ -4,12 +4,14 @@ import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { getMessagingToken } from '@/lib/whatsapp/token'
 import { isPaymentError, markPaymentFailed } from '@/lib/whatsapp/billing'
 import type { Logger } from '@/lib/logger'
+import { checkAttendant } from './attendant'
 
 // Chequeos compartidos antes de que un agente le mande algo al cliente desde
 // el panel (texto o archivo): sesion, org, conversacion, bot pausado, ventana
 // de 24h, quien la atiende (y tomarla si no tiene dueño), numero conectado y
-// token. Los routes validan su body ANTES de llamar a esto: el claim de la
-// conversacion es una escritura y no debe pasar si el pedido es invalido.
+// token, y quien esta atendiendo (flag attendants). Los routes validan su body
+// ANTES de llamar a esto: el claim de la conversacion es una escritura y no
+// debe pasar si el pedido es invalido.
 
 type T = Awaited<ReturnType<typeof getTranslations<'apiErrors'>>>
 type Supabase = Awaited<ReturnType<typeof createClient>>
@@ -25,6 +27,8 @@ export interface AgentSendContext {
   to: string
   phoneNumberId: string
   token: string
+  // Quien esta atendiendo (flag attendants); null sin el flag.
+  attendantId: string | null
 }
 
 export type AgentSendResult = { ok: true; ctx: AgentSendContext } | { ok: false; response: NextResponse }
@@ -43,7 +47,7 @@ export async function getAgentOrg(supabase: Supabase): Promise<{ userId: string;
   return { userId: user.id, orgId: profile.org_id }
 }
 
-export async function prepareAgentSend(conversationId: string, t: T): Promise<AgentSendResult> {
+export async function prepareAgentSend(conversationId: string, t: T, attendantId?: string | null): Promise<AgentSendResult> {
   const supabase = await createClient()
 
   const { data: { user } } = await supabase.auth.getUser()
@@ -57,6 +61,10 @@ export async function prepareAgentSend(conversationId: string, t: T): Promise<Ag
 
   // El owner (dueño) no escribe: solo mira Metricas.
   if (!profile?.org_id || profile.role === 'owner') return fail({ error: t('forbidden') }, 403)
+
+  // Sin nombre de quien atiende no sale (flag attendants). Antes del claim.
+  const attendant = await checkAttendant(supabase, profile.org_id, attendantId)
+  if (!attendant.ok) return fail({ error: t('attendantRequired'), code: attendant.code }, 400)
 
   const { data: conv } = await supabase
     .from('conversations')
@@ -137,6 +145,7 @@ export async function prepareAgentSend(conversationId: string, t: T): Promise<Ag
       to: conv.contact.phone,
       phoneNumberId: wa.phone_number_id,
       token,
+      attendantId: attendant.attendantId,
     },
   }
 }

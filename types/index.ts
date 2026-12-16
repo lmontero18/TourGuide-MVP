@@ -229,8 +229,18 @@ export interface Message {
   // Quien lo envio (agente) y si fue plantilla; sin dato en mensajes viejos.
   sender_id?: string | null
   sender?: { full_name: string | null; email: string } | null
+  // Quien estaba atendiendo con esa cuenta (flag attendants).
+  attendant_id?: string | null
+  attendant?: { name: string } | null
   template_name?: string | null
   created_at: string
+}
+
+// Nombre de alguien del equipo que atiende con la cuenta compartida (flag
+// attendants). archived_at: el admin lo saco de la lista.
+export interface Attendant {
+  id: string
+  name: string
 }
 
 export type DeliveryStatus = 'sent' | 'delivered' | 'read' | 'failed'
