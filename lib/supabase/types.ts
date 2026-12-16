@@ -34,6 +34,38 @@ export type Database = {
   }
   public: {
     Tables: {
+      attendants: {
+        Row: {
+          archived_at: string | null
+          created_at: string
+          id: string
+          name: string
+          org_id: string
+        }
+        Insert: {
+          archived_at?: string | null
+          created_at?: string
+          id?: string
+          name: string
+          org_id: string
+        }
+        Update: {
+          archived_at?: string | null
+          created_at?: string
+          id?: string
+          name?: string
+          org_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "attendants_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       bookings: {
         Row: {
           created_at: string
@@ -528,6 +560,7 @@ export type Database = {
       }
       messages: {
         Row: {
+          attendant_id: string | null
           channel: string
           content: string
           conversation_id: string
@@ -548,6 +581,7 @@ export type Database = {
           wa_message_id: string | null
         }
         Insert: {
+          attendant_id?: string | null
           channel?: string
           content: string
           conversation_id: string
@@ -568,6 +602,7 @@ export type Database = {
           wa_message_id?: string | null
         }
         Update: {
+          attendant_id?: string | null
           channel?: string
           content?: string
           conversation_id?: string
@@ -588,6 +623,13 @@ export type Database = {
           wa_message_id?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "messages_attendant_id_fkey"
+            columns: ["attendant_id"]
+            isOneToOne: false
+            referencedRelation: "attendants"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "messages_conversation_id_fkey"
             columns: ["conversation_id"]
