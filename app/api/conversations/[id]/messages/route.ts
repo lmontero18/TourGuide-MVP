@@ -12,6 +12,8 @@ const log = createLogger({ route: 'conversations/[id]/messages' })
 
 const sendSchema = z.object({
   content: z.string().trim().min(1).max(4096),
+  // Quien esta atendiendo (flag attendants): lo chequea prepareAgentSend.
+  attendantId: z.string().uuid().nullish(),
 })
 
 export async function POST(
@@ -26,9 +28,9 @@ export async function POST(
     return NextResponse.json({ error: t('invalidInput') }, { status: 400 })
   }
 
-  const prep = await prepareAgentSend(id, t)
+  const prep = await prepareAgentSend(id, t, parsed.data.attendantId)
   if (!prep.ok) return prep.response
-  const { supabase, userId, orgId, to, phoneNumberId, token } = prep.ctx
+  const { supabase, userId, orgId, to, phoneNumberId, token, attendantId } = prep.ctx
 
   // wamid de Meta: el webhook lo usa para marcar entregado / leido / fallido.
   let wamid: string | null = null
@@ -51,6 +53,7 @@ export async function POST(
       wa_message_id: wamid,
       delivery_status: wamid ? 'sent' : null,
       sender_id: userId,
+      attendant_id: attendantId,
     })
     .select('id, conversation_id, role, content, from_bot, channel, created_at, delivery_status')
     .single()

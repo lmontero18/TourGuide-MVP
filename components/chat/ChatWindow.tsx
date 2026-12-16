@@ -18,7 +18,9 @@ import { Alert, Avatar, Button, Chip, Icon, SystemMessage, WindowNotice, buttonC
 import { useMessages } from "@/hooks/useMessages";
 import { useConversationControl } from "@/hooks/useConversationControl";
 import { useAuth } from "@/hooks/useAuth";
-import { useSendChatFile } from "@/hooks/useSendChatFile";
+import { AttendantRequiredError, useSendChatFile } from "@/hooks/useSendChatFile";
+import { useAttendant } from "@/hooks/useAttendant";
+import { AttendantBar } from "@/components/team/AttendantPicker";
 import { hasFeature } from "@/lib/features";
 import { outboundMediaContent, outboundMediaSpec, type OutboundMediaKind } from "@/lib/whatsapp/outboundMedia";
 import type { Assignee, ContactKind, ConversationStatus, MessageRole } from "@/types";
@@ -104,13 +106,17 @@ export default function ChatWindow({
 }: ChatWindowProps) {
   const router = useRouter();
   const t = useTranslations("dashboard.chat");
+  const tA = useTranslations("dashboard.attendant");
   const locale = useLocale();
   const { user, featureFlags } = useAuth();
   const chatFile = useSendChatFile(conversationId, {
     compressPhotos: hasFeature(featureFlags, "compressAgentPhotos"),
   });
   const canAttach = hasFeature(featureFlags, "attachments");
-  const { messages, loading } = useMessages(conversationId);
+  // Quien esta atendiendo (flag attendants): sin nombre no se escribe.
+  const attendant = useAttendant();
+  const needsAttendant = attendant.enabled && !attendant.current;
+  const { messages, loading } = useMessages(conversationId, { withAttendant: attendant.enabled });
   const { botActive, assignee, status, setState: setControl, refresh: refreshControl } = useConversationControl(
     conversationId,
     { botActive: initialBotActive, assignee: initialAssignee, status: initialStatus }
@@ -175,6 +181,7 @@ export default function ChatWindow({
       errorCode: m.delivery_error_code ?? null,
       senderId: m.sender_id ?? null,
       senderName: m.sender?.full_name || m.sender?.email || null,
+      attendantName: m.attendant?.name ?? null,
       templateName: m.template_name ?? null,
     }));
     const opt = pendingOptimistic.map((o) => ({
@@ -192,6 +199,7 @@ export default function ChatWindow({
       errorCode: null,
       senderId: null as string | null,
       senderName: null as string | null,
+      attendantName: null as string | null,
       templateName: null as string | null,
     }));
     return [...real, ...opt].sort((a, b) => a.sortAt - b.sortAt);
@@ -234,10 +242,12 @@ export default function ChatWindow({
       const res = await fetch(`/api/conversations/${conversationId}/messages`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ content }),
+        body: JSON.stringify({ content, attendantId: attendant.current?.id ?? null }),
       });
       const result = await res.json();
       if (res.status === 409 && result.code === "window_closed") throw new Error(t("windowClosedToast"));
+      // El admin lo saco de la lista (o nunca eligio): se vuelve a pedir.
+      if (result.code === "attendant_required") attendant.forget();
       if (!res.ok) throw new Error(result.error ?? t("errors.send"));
       // success: realtime will deliver the persisted message and dedupe removes the optimistic one
     } catch (err) {
@@ -282,9 +292,10 @@ export default function ChatWindow({
     for (const [i, it] of items.entries()) {
       try {
         const { path, file } = await uploads[i];
-        await chatFile.send(path, file, it.caption);
+        await chatFile.send(path, file, it.caption, attendant.current?.id ?? null);
         patch(it.opt.id, { path });
       } catch (err) {
+        if (err instanceof AttendantRequiredError) attendant.forget();
         patch(it.opt.id, { status: "failed" });
         toast.error(err instanceof Error && err.message ? err.message : t("errors.upload"));
       }
@@ -532,6 +543,7 @@ export default function ChatWindow({
                 errorCode={msg.errorCode}
                 senderId={msg.senderId}
                 senderName={msg.senderName}
+                attendantName={msg.attendantName}
                 templateName={msg.templateName}
               />
             </Fragment>
@@ -572,12 +584,15 @@ export default function ChatWindow({
               {t("windowClosing", { left: t("timeLeft", splitLeft(windowLeftMs)) })}
             </p>
           )}
+          {!botActive && !heldByOther && <AttendantBar />}
           <ChatInput
             onSend={handleSend}
             onSendFiles={canAttach ? handleSendFiles : undefined}
-            disabled={botActive || heldByOther}
+            disabled={botActive || heldByOther || needsAttendant}
             placeholder={
-              botActive
+              needsAttendant && !botActive && !heldByOther
+                ? tA("required")
+                : botActive
                 ? t("takeControlPlaceholder")
                 : heldByOther && assignee
                   ? t("heldByOtherPlaceholder", { name: assignee.name })

@@ -29,6 +29,9 @@ interface MessageBubbleProps {
   errorCode?: number | null;
   senderId?: string | null;
   senderName?: string | null;
+  // Quien estaba atendiendo con la cuenta (flag attendants): va en vez de
+  // "Tú" o el nombre de la cuenta, que con la cuenta compartida es la misma.
+  attendantName?: string | null;
   templateName?: string | null;
 }
 
@@ -58,7 +61,7 @@ function Ticks({ status, label }: { status: DeliveryStatus; label: string }) {
 
 // Burbuja del chat (ChatBubble del design system): el cliente a la izquierda;
 // el bot y el equipo a la derecha, con quien lo escribio arriba.
-export default function MessageBubble({ content, role, createdAt, mediaPath, mediaType, previewUrl, pending, failed, delivery, errorCode, senderId, senderName, templateName }: MessageBubbleProps) {
+export default function MessageBubble({ content, role, createdAt, mediaPath, mediaType, previewUrl, pending, failed, delivery, errorCode, senderId, senderName, attendantName, templateName }: MessageBubbleProps) {
   const t = useTranslations("dashboard.chat");
   const tD = useTranslations("dashboard.chat.delivery");
   const { role: userRole, user } = useAuth();
@@ -70,8 +73,8 @@ export default function MessageBubble({ content, role, createdAt, mediaPath, med
   const author =
     role === "assistant"
       ? t("roleBot")
-      : role === "agent" && senderId
-        ? [senderId === user?.id ? t("roleYou") : senderName ?? "", templateName ? t("templateTag", { name: templateName }) : ""]
+      : role === "agent" && (senderId || attendantName)
+        ? [attendantName || (senderId === user?.id ? t("roleYou") : senderName ?? ""), templateName ? t("templateTag", { name: templateName }) : ""]
             .filter(Boolean)
             .join(" · ")
         : null;

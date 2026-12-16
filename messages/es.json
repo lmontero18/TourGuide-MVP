@@ -1832,6 +1832,22 @@
     "theme": {
       "dark": "Cambiar a tema oscuro",
       "light": "Cambiar a tema claro"
+    },
+    "attendant": {
+      "title": "¿Quién está atendiendo?",
+      "description": "Toca tu nombre. Así se sabe quién contesta cada chat. Este aparato lo recuerda.",
+      "close": "Cerrar",
+      "notListed": "No estoy en la lista",
+      "nameLabel": "Tu nombre",
+      "namePlaceholder": "Ej. Meybelline",
+      "save": "Guardar",
+      "addError": "No se pudo guardar el nombre. Intenta de nuevo.",
+      "remove": "Sacar a {name} de la lista",
+      "removeConfirm": "¿Sacar a {name} de la lista? Sus mensajes viejos siguen con su nombre.",
+      "removeError": "No se pudo sacar el nombre. Intenta de nuevo.",
+      "answeringAs": "Atendiendo: {name}",
+      "change": "Cambiar",
+      "required": "Elige quién está atendiendo para escribir"
     }
   },
   "blog": {
@@ -1888,6 +1904,7 @@
     "conversationNotFound": "No encontramos esta conversación.",
     "conversationUpdateFailed": "No pudimos actualizar la conversación. Intenta de nuevo.",
     "notAssigneeReturn": "Solo el agente asignado o un administrador puede devolver esta conversación al bot.",
+    "attendantRequired": "Elige quién está atendiendo antes de mandar el mensaje.",
     "takenByOther": "Otro agente está atendiendo esta conversación.",
     "deleteAdminOnly": "Solo los administradores pueden eliminar conversaciones.",
     "conversationDeleteFailed": "No pudimos eliminar la conversación. Intenta de nuevo.",

@@ -14,6 +14,10 @@ import { compressPhoto } from '@/lib/whatsapp/compressPhoto'
 //   send(path, file) → envio por WhatsApp con ese mismo archivo (server, que
 //                  guarda el mensaje; llega al chat por realtime).
 // Los dos tiran Error con el texto para el toast.
+// El servidor no acepto el nombre de quien atiende (flag attendants): el chat
+// lo borra de este aparato y vuelve a pedirlo.
+export class AttendantRequiredError extends Error {}
+
 export function useSendChatFile(conversationId: string, { compressPhotos = false } = {}) {
   const t = useTranslations('dashboard.chat')
 
@@ -38,14 +42,15 @@ export function useSendChatFile(conversationId: string, { compressPhotos = false
   )
 
   const send = useCallback(
-    async (path: string, file: File, caption: string): Promise<void> => {
+    async (path: string, file: File, caption: string, attendantId?: string | null): Promise<void> => {
       const res = await fetch(`/api/conversations/${conversationId}/media`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ path, mime: file.type, filename: file.name, caption }),
+        body: JSON.stringify({ path, mime: file.type, filename: file.name, caption, attendantId }),
       })
       const result = await res.json().catch(() => ({}))
       if (res.status === 409 && result.code === 'window_closed') throw new Error(t('windowClosedToast'))
+      if (result.code === 'attendant_required') throw new AttendantRequiredError(result.error)
       if (!res.ok) throw new Error(result.error ?? t('errors.upload'))
     },
     [conversationId, t]

@@ -1,0 +1,29 @@
+import type { SupabaseClient } from '@supabase/supabase-js'
+import { orgHasFeature } from '@/lib/features'
+
+// Quien esta atendiendo (flag attendants). Con la cuenta compartida del equipo
+// cada mensaje que sale del panel lleva el nombre de quien lo manda; sin
+// nombre no sale. Se chequea ANTES de tomar la conversacion y de llamar a Meta.
+//
+// Sin el flag se ignora lo que mande el navegador (null). Con el flag, el
+// nombre tiene que ser de la lista de la org y no estar archivado: si el admin
+// lo saco, el panel vuelve a pedir el nombre (code attendant_required).
+
+export type AttendantCheck = { ok: true; attendantId: string | null } | { ok: false; code: 'attendant_required' }
+
+export async function checkAttendant(
+  supabase: SupabaseClient,
+  orgId: string,
+  attendantId: string | null | undefined,
+): Promise<AttendantCheck> {
+  if (!(await orgHasFeature(supabase, orgId, 'attendants'))) return { ok: true, attendantId: null }
+  if (!attendantId) return { ok: false, code: 'attendant_required' }
+  const { data } = await supabase
+    .from('attendants')
+    .select('id')
+    .eq('id', attendantId)
+    .eq('org_id', orgId)
+    .is('archived_at', null)
+    .maybeSingle()
+  return data ? { ok: true, attendantId: data.id } : { ok: false, code: 'attendant_required' }
+}

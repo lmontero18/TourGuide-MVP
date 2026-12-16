@@ -78,6 +78,11 @@ export const FEATURES = {
   // desde el celular se guardan en chat-media y se escuchan en el panel (antes
   // solo "[Audio]" o la transcripcion). Para dejar de depender de la app.
   chatAudio: 'beta',
+  // Quien esta atendiendo: varias agencias usan una sola cuenta para todo el
+  // equipo. Al abrir el panel cada uno toca su nombre (se recuerda en ese
+  // aparato) y sin nombre no se puede mandar un mensaje. Cada mensaje lleva
+  // quien lo mando (messages.attendant_id). Ver lib/conversations/attendant.ts.
+  attendants: 'beta',
 } as const satisfies Record<string, FeatureStage>
 
 export type FeatureKey = keyof typeof FEATURES
