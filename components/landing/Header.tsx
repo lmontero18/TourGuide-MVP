@@ -6,6 +6,7 @@ import { localizedPath } from "@/i18n/routing";
 import { BLOG_PATH, LOGIN_PATH, whatsappLink, type LandingContent } from "@/lib/landing/content";
 import { LocaleLink } from "./LocaleLink";
 import { MobileMenu } from "./MobileMenu";
+import { SHOW_PRICING } from "./Pricing";
 import { ThemeToggle } from "./ThemeToggle";
 import type { LandingTheme } from "./theme";
 
@@ -50,7 +51,7 @@ export function Header({ c, locale, theme, anchorBase = "" }: HeaderProps) {
   const links = [
     { href: `${anchorBase}#caracteristicas`, label: c.nav.features },
     { href: `${anchorBase}#como-funciona`, label: c.nav.how },
-    { href: `${anchorBase}#precios`, label: c.nav.pricing },
+    ...(SHOW_PRICING ? [{ href: `${anchorBase}#precios`, label: c.nav.pricing }] : []),
     { href: `${anchorBase}#preguntas`, label: c.nav.faq },
   ];
 

@@ -20,7 +20,7 @@ import { Testimonials } from "@/components/landing/Testimonials";
 import { HowItWorks } from "@/components/landing/HowItWorks";
 import { Stats } from "@/components/landing/Stats";
 import { Origin } from "@/components/landing/Origin";
-import { Pricing } from "@/components/landing/Pricing";
+import { Pricing, SHOW_PRICING } from "@/components/landing/Pricing";
 import { Faq } from "@/components/landing/Faq";
 import { FinalCta } from "@/components/landing/FinalCta";
 import { Footer } from "@/components/landing/Footer";
@@ -96,7 +96,7 @@ export default async function LandingPage() {
             <HowItWorks c={c} />
             <Stats c={c} locale={locale} botMessages={botMessages} />
             <Origin c={c} />
-            <Pricing c={c} />
+            {SHOW_PRICING && <Pricing c={c} />}
             <Faq c={c} />
             <FinalCta c={c} />
           </main>
