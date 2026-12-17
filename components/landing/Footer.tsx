@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import { localizedPath } from "@/i18n/routing";
 import { WHATSAPP_URL, type LandingContent } from "@/lib/landing/content";
+import { SHOW_PRICING } from "./Pricing";
 
 const linkStyle = { textDecoration: "none", color: "var(--text-2)" } as const;
 const columnStyle = { display: "flex", flexDirection: "column", gap: 8 } as const;
@@ -38,9 +39,11 @@ export function Footer({ c, locale, anchorBase = "" }: FooterProps) {
             <a href={`${anchorBase}#como-funciona`} className="body lp-text-link" style={linkStyle}>
               {c.nav.how}
             </a>
-            <a href={`${anchorBase}#precios`} className="body lp-text-link" style={linkStyle}>
-              {c.nav.pricing}
-            </a>
+            {SHOW_PRICING && (
+              <a href={`${anchorBase}#precios`} className="body lp-text-link" style={linkStyle}>
+                {c.nav.pricing}
+              </a>
+            )}
             <a href={`${anchorBase}#preguntas`} className="body lp-text-link" style={linkStyle}>
               {c.nav.faq}
             </a>
