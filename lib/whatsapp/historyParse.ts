@@ -61,6 +61,8 @@ const historyMessageSchema = z.looseObject({
     .optional(),
   // Sin validar aca: un contacto raro no debe tumbar el mensaje (sharedContactText lo valida).
   contacts: z.unknown().optional(),
+  // Botones o lista que mando la agencia: solo interesa el texto (interactiveText).
+  interactive: z.unknown().optional(),
 })
 
 const historyThreadSchema = z.looseObject({
@@ -113,10 +115,29 @@ const LABEL: Record<string, string> = {
   location: 'Ubicación',
   // Meta manda la foto/archivo despues en otro webhook; no la descargamos.
   media_placeholder: 'Archivo',
+  order: 'Pedido',
+}
+
+// Tipos que no son un mensaje para leer: no se importan.
+//   errors → Meta no lo puede exportar (encuestas, "ver una vez"...)
+//   edit   → aviso de que se edito otro mensaje (el original ya se importa)
+const SKIP = new Set(['errors', 'edit', 'unsupported'])
+
+const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '')
+const obj = (v: unknown): Record<string, unknown> => (v && typeof v === 'object' ? (v as Record<string, unknown>) : {})
+
+// Texto de un mensaje con botones/lista: el cuerpo y, si es una respuesta, el
+// boton que se toco. Sin texto se salta.
+function interactiveText(raw: unknown): string {
+  const i = obj(raw)
+  const parts = [str(obj(i.header).text), str(obj(i.body).text), str(obj(i.button_reply).title), str(obj(i.list_reply).title)]
+  return parts.filter(Boolean).join('\n')
 }
 
 function messageContent(m: z.infer<typeof historyMessageSchema>): string {
+  if (SKIP.has(m.type)) return ''
   if (m.type === 'text') return m.text?.body ?? ''
+  if (m.type === 'interactive') return interactiveText(m.interactive)
   if (m.type === 'contacts') return sharedContactText(m.contacts)
   if (m.type === 'document') {
     return `[Documento: ${m.document?.filename ?? 'archivo'}]${m.document?.caption ? ` ${m.document.caption}` : ''}`
