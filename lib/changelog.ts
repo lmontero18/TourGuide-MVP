@@ -17,6 +17,19 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: 'inbox-newest-first',
+    date: '2026-12-30T23:00:00Z',
+    href: '/conversations',
+    es: {
+      title: 'Lo más nuevo, arriba',
+      body: 'En "Por responder", el chat con el mensaje más reciente ahora sale primero. Además, en WhatsApp solo se marcan como leídos los chats que contestó el bot: los que le tocan a tu equipo quedan sin leer.',
+    },
+    en: {
+      title: 'Newest chats on top',
+      body: 'In "To answer", the chat with the most recent message now comes first. Also, only chats the bot answered are marked as read in WhatsApp: the ones your team needs to answer stay unread.',
+    },
+  },
+  {
     id: 'chat-audio',
     date: '2026-12-11T06:00:00Z',
     href: '/conversations',

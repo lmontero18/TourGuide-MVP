@@ -143,15 +143,12 @@ export default function InboxList({ activeId }: { activeId?: string }) {
         (lead?.tour_interest?.toLowerCase().includes(q) ?? false)
       );
     });
-    // Por responder: primero el que mas lleva esperando. Negocios: primero
-    // los que esperan (el que mas lleva), despues el resto por fecha.
-    if (tab === "toAnswer") return [...list].sort((a, b) => waitedMs(b, now) - waitedMs(a, now));
-    if (tab === "business") {
-      const waiting = list.filter(isWaiting).sort((a, b) => waitedMs(b, now) - waitedMs(a, now));
-      return [...waiting, ...list.filter((c) => !isWaiting(c))];
-    }
+    // La lista ya viene del mensaje mas reciente al mas viejo (useConversations)
+    // y asi se muestra en todas las pestañas (pedido de Luis, 30/12). Negocios:
+    // primero los que esperan respuesta, porque no tiene pestaña "Por responder".
+    if (tab === "business") return [...list.filter(isWaiting), ...list.filter((c) => !isWaiting(c))];
     return list;
-  }, [conversations, tab, search, leadByConversation, now, inTab]);
+  }, [conversations, tab, search, leadByConversation, inTab]);
 
   const isLoading = authLoading || loading;
   const tTemp = useTranslations("dashboard.leads.temperature");

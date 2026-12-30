@@ -7,6 +7,7 @@ import { checkRateLimit } from '@/lib/ratelimit'
 import { refreshLead } from '@/lib/leads/sync'
 import { promisesTeam } from '@/lib/bot/promisesTeam'
 import { handOffToTeam } from '@/lib/bot/handOff'
+import { markReadAfterReply } from '@/lib/whatsapp/readAfterReply'
 
 function getServiceClient() {
   return createClient(
@@ -134,6 +135,10 @@ export async function POST(request: NextRequest) {
 
     // Ficha del lead: se actualiza despues de responder a N8N.
     after(() => refreshLead(supabase, conversation_id))
+    // El bot contesto y sigue a cargo: recien aca se marca leido en WhatsApp.
+    if (conversation.bot_active && !promisesTeam(content)) {
+      after(() => markReadAfterReply(supabase, conversation.org_id, conversation_id, orgLog))
+    }
 
     return NextResponse.json({ ok: true })
   } catch (error) {
