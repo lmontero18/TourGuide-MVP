@@ -170,11 +170,11 @@ async function callN8nBot(
     callback_base_url: string
   },
   log: Logger
-): Promise<boolean> {
+) {
   const url = process.env.N8N_WEBHOOK_URL
   if (!url) {
     log.warn('N8N_WEBHOOK_URL not set — bot call skipped')
-    return false
+    return
   }
   try {
     const res = await fetch(url, {
@@ -198,16 +198,14 @@ async function callN8nBot(
         extra: { status: res.status },
       })
     }
-    return res.ok
   } catch (error) {
     // El bot no respondera este mensaje — critico para el producto, pero no
-    // se relanza: el lote puede traer mas mensajes. Devuelve false para que
-    // el chat quede sin leer en el celular de la agencia.
+    // se relanza: el lote puede traer mas mensajes. El chat queda sin
+    // leer en el celular de la agencia (solo save-bot-reply lo marca).
     log.error('callN8nBot failed', { error, conversation_id: params.conversation_id })
     Sentry.captureException(error, {
       tags: { route: 'webhooks/whatsapp', org_id: params.org_id },
     })
-    return false
   }
 }
 
@@ -786,7 +784,6 @@ async function processWebhook(body: WebhookPayload) {
           }
         }
 
-        let sentToBot = false
         if (conversation.bot_active && content && !placeholder && !brake && !teamHours) {
           const [{ data: org }, { data: lead }, { data: recent }, { count: pickupTours }] = await Promise.all([
             supabase
@@ -901,7 +898,7 @@ async function processWebhook(body: WebhookPayload) {
             mediaNote,
           })
 
-          sentToBot = await callN8nBot(
+          await callN8nBot(
             {
               org_id: waAccount.org_id,
               conversation_id: conversation.id,
@@ -917,22 +914,8 @@ async function processWebhook(body: WebhookPayload) {
           )
         }
 
-        // Doble check azul solo si el mensaje le llego al bot. Con coexistencia,
-        // marcarlo leido tambien lo abre en el celular de la agencia: si el bot
-        // no contesta (en horario, traspaso, negocio, foto), el equipo no
-        // distinguia que le faltaba responder (Arenal, 30/12).
-        if (messageId && sentToBot) {
-          const { markAsRead } = await import('@/lib/whatsapp/client')
-          const { getMessagingToken } = await import('@/lib/whatsapp/token')
-          const token = getMessagingToken()
-          if (token) {
-            await markAsRead(metadata.phone_number_id, token, messageId).catch((error) => {
-              // No critico (el doble check azul), pero un fallo sostenido
-              // delata token vencido — dejar rastro.
-              log.warn('markAsRead failed', { error, wamid: messageId })
-            })
-          }
-        }
+        // Aca no se marca como leido: lo hace save-bot-reply cuando el bot ya
+        // contesto (lib/whatsapp/readAfterReply.ts).
       }
     }
   }
