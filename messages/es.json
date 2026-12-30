@@ -502,7 +502,9 @@
         "heroManual": "Armar la tabla a mano",
         "emptyReadOnly": "Todavía no hay recogidas cargadas.",
         "uploadCta": "Subir Excel (.xlsx)",
+        "uploadCtaPdf": "Subir Excel o PDF",
         "importExcel": "Importar Excel",
+        "importExcelPdf": "Importar Excel o PDF",
         "uploading": "Leyendo…",
         "uploadError": "No pudimos leer el archivo. Intenta de nuevo.",
         "pickTitle": "Tours que recogen en hotel",
@@ -1967,9 +1969,10 @@
     "pickupsLoadFailed": "No pudimos cargar las recogidas. Intenta de nuevo.",
     "pickupsSaveFailed": "No pudimos guardar las recogidas. Intenta de nuevo.",
     "pickupsXlsxOnly": "Sube el archivo en formato .xlsx (Excel).",
+    "pickupsFileType": "Sube el archivo en Excel (.xlsx) o PDF.",
     "pickupsFileTooBig": "El archivo pesa más de 5 MB.",
-    "pickupsNothingFound": "No encontramos hoteles con horas en ese Excel. Revisa que los hoteles estén en la primera columna y los tours arriba.",
-    "pickupsUnreadable": "No pudimos abrir ese Excel. Si tiene clave, quítasela y vuelve a subirlo.",
+    "pickupsNothingFound": "No encontramos hoteles con horas en ese archivo. Revisa que los hoteles estén en la primera columna y los tours arriba.",
+    "pickupsUnreadable": "No pudimos leer ese archivo. Si tiene clave, quítasela y vuelve a subirlo.",
     "bookingSaveFailed": "No pudimos guardar la reserva. Intenta de nuevo.",
     "bookingNotFound": "No encontramos esa reserva."
   }
