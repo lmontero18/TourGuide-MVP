@@ -75,6 +75,11 @@ function toItem(c: ConversationRow): ConversationListItem {
   }
 }
 
+// El bot tiene la conversacion y el ultimo mensaje es suyo.
+function answeredByBot(c: ConversationListItem): boolean {
+  return c.botActive && c.lastRole === 'assistant'
+}
+
 function sortByRecent(list: ConversationListItem[]): ConversationListItem[] {
   return [...list].sort((a, b) => {
     if (!a.lastMessageIso) return 1
@@ -328,8 +333,10 @@ export function useConversations(
   }, [orgId, commit, fetchOne, upsert, markRead])
 
   // La abierta siempre cuenta 0 (se marca leida al abrir, sin esperar la DB).
+  // Lo que el bot ya contesto tampoco es nuevo mientras siga a cargo; si pasa
+  // la conversacion al equipo, vuelve a salir sin leer (pedido de Luis, 30/12).
   const withUnread = useMemo(
-    () => conversations.map((c) => ({ ...c, unreadCount: c.id === activeId ? 0 : unread[c.id] ?? 0 })),
+    () => conversations.map((c) => ({ ...c, unreadCount: c.id === activeId || answeredByBot(c) ? 0 : unread[c.id] ?? 0 })),
     [conversations, unread, activeId]
   )
   // Aviso del menu y del titulo: conversaciones con algo nuevo, sin contar las

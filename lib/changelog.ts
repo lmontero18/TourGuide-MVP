@@ -22,11 +22,11 @@ export const CHANGELOG: ChangelogEntry[] = [
     href: '/conversations',
     es: {
       title: 'Lo más nuevo, arriba',
-      body: 'En "Por responder", el chat con el mensaje más reciente ahora sale primero. Además, en WhatsApp solo se marcan como leídos los chats que contestó el bot: los que le tocan a tu equipo quedan sin leer.',
+      body: 'En "Por responder", el chat con el mensaje más reciente ahora sale primero. Además, lo que ya contestó el bot no aparece como mensaje nuevo: solo lo que le toca a tu equipo.',
     },
     en: {
       title: 'Newest chats on top',
-      body: 'In "To answer", the chat with the most recent message now comes first. Also, only chats the bot answered are marked as read in WhatsApp: the ones your team needs to answer stay unread.',
+      body: 'In "To answer", the chat with the most recent message now comes first. Also, chats the bot already answered no longer show as new messages: only the ones your team needs to answer do.',
     },
   },
   {
