@@ -1,22 +1,25 @@
 import {
+  Banknote,
   Bell,
   BookOpen,
   Bot,
   Calendar,
   ChartColumn,
+  ChartNoAxesColumn,
   Check,
-  CircleDollarSign,
+  Clock,
   Copy,
   Ellipsis,
   FileText,
   Hand,
-  Kanban,
+  Handshake,
   Languages,
   Map,
   MapPin,
   MessageSquare,
   Settings,
   Sparkles,
+  UserPlus,
   Users,
 } from "lucide-react";
 import {
@@ -58,21 +61,23 @@ export function HeroMockup({ c }: { c: LandingContent }) {
     >
       <div
         className="lp-mock-grid"
-        style={{ display: "grid", gridTemplateColumns: "184px 280px minmax(0, 1fr) 288px", height: 640, borderRadius: "var(--radius-xl)", overflow: "hidden", border: "1px solid var(--border)", background: "var(--bg)", textAlign: "left" }}
+        style={{ display: "grid", gridTemplateColumns: "212px 272px minmax(0, 1fr) 280px", height: 640, borderRadius: "var(--radius-xl)", overflow: "hidden", border: "1px solid var(--border)", background: "var(--bg)", textAlign: "left" }}
       >
         {/* Menu lateral */}
         <div
           className="lp-mock-side"
           style={{ background: "var(--surface-1)", borderRight: "1px solid var(--border)", padding: "12px 10px", display: "flex", flexDirection: "column", gap: 10, minWidth: 0 }}
         >
-          <SidebarBrand logo={m.agency.initials} name={m.agency.name} city={m.agency.city} style={{ padding: 4 }} />
-          <SearchPreview placeholder={m.search} shortcut="⌘K" style={{ height: 32 }} />
+          <SidebarBrand logo={m.agency.initials} name={m.agency.name} style={{ padding: 4 }} />
           <NavGroup>
             <NavLabel>{m.nav.work}</NavLabel>
             <NavItem icon={MessageSquare} current>
-              {m.nav.conversations}
+              <span style={ellipsis}>{m.nav.conversations}</span>
             </NavItem>
-            <NavItem icon={Kanban}>{m.nav.leads}</NavItem>
+            <NavItem icon={Handshake}>
+              <span style={ellipsis}>{m.nav.businessConversations}</span>
+            </NavItem>
+            <NavItem icon={ChartNoAxesColumn}>{m.nav.leads}</NavItem>
             <NavLabel>{m.nav.business}</NavLabel>
             <NavItem icon={ChartColumn}>{m.nav.metrics}</NavItem>
             <NavLabel>{m.nav.bot}</NavLabel>
@@ -105,7 +110,7 @@ export function HeroMockup({ c }: { c: LandingContent }) {
             <span className="page-title" style={{ fontSize: 20, lineHeight: "28px" }}>
               {m.inbox.title}
             </span>
-            <span className="caption" style={{ color: "var(--text-2)" }}>
+            <span className="caption" style={{ color: "var(--text-3)", whiteSpace: "nowrap" }}>
               {m.inbox.waiting}
             </span>
           </div>
@@ -129,7 +134,7 @@ export function HeroMockup({ c }: { c: LandingContent }) {
                   boxShadow: tile.active ? "0 0 0 1px var(--accent)" : undefined,
                 }}
               >
-                {tile.label}
+                <span style={ellipsis}>{tile.label}</span>
                 {tile.count != null && <Badge attention={tile.attention}>{tile.count}</Badge>}
               </div>
             ))}
@@ -159,10 +164,21 @@ export function HeroMockup({ c }: { c: LandingContent }) {
                     </span>
                   </div>
                   <span className="caption" style={{ color: "var(--text-2)", ...ellipsis }}>
-                    {item.preview}
+                    {item.tour}
                   </span>
                   <span className="tf-row" style={{ gap: 6, flexWrap: "wrap" }}>
+                    {item.waiting && (
+                      <Chip tone="neutral" icon={Clock}>
+                        {item.waiting}
+                      </Chip>
+                    )}
                     <StageChip stage={item.stage}>{m.stages[item.stage]}</StageChip>
+                    <TempChip temp={item.temp}>{m.temps[item.temp]}</TempChip>
+                    {item.bot && (
+                      <Chip tone="bot" icon={Bot}>
+                        {m.chat.bot}
+                      </Chip>
+                    )}
                   </span>
                 </div>
               </div>
@@ -182,13 +198,14 @@ export function HeroMockup({ c }: { c: LandingContent }) {
                 {m.chat.contact.phone}
               </span>
             </div>
-            <span className="lp-hide-md" style={{ display: "inline-flex" }}>
-              <Chip tone="bot" icon={Bot}>
-                {m.chat.botActive}
-              </Chip>
+            <ButtonPreview variant="primary" size="sm" icon={Hand} className="lp-hide-sm">
+              {m.chat.takeControl}
+            </ButtonPreview>
+            <span title={m.chat.assign} style={{ display: "inline-flex" }} className="lp-hide-sm">
+              <ButtonPreview variant="secondary" size="sm" icon={UserPlus} iconOnly />
             </span>
-            <ButtonPreview variant="secondary" size="sm" icon={Hand} className="lp-hide-sm">
-              {m.chat.takeChat}
+            <ButtonPreview variant="secondary" size="sm" icon={Check} className="lp-hide-md">
+              {m.chat.resolve}
             </ButtonPreview>
             <span style={{ color: "var(--text-3)", display: "inline-flex" }} className="lp-hide-sm">
               <Icon icon={Ellipsis} />
@@ -245,9 +262,19 @@ export function HeroMockup({ c }: { c: LandingContent }) {
                 { icon: Users, label: t.group[0], value: t.group[1] },
                 { icon: MapPin, label: t.pickup[0], value: t.pickup[1] },
                 { icon: Languages, label: t.language[0], value: t.language[1] },
-                { icon: CircleDollarSign, label: t.quoted[0], value: t.quoted[1], numeric: true },
+                { icon: Banknote, label: t.quoted[0], value: t.quoted[1] },
               ]}
             />
+            {/* Precio por persona x grupo, como en la ficha real */}
+            <div style={{ display: "grid", gridTemplateColumns: "84px 1fr", fontSize: 12, lineHeight: "18px", columnGap: 12 }}>
+              <span style={{ color: "var(--text-2)", paddingLeft: 22 }}>{t.total[0]}</span>
+              <span>
+                <span className="tf-amount">{t.total[1]}</span>
+                <span className="caption tf-num" style={{ marginLeft: 6, color: "var(--text-3)" }}>
+                  {t.total[2]}
+                </span>
+              </span>
+            </div>
           </PanelSection>
           <PanelSection style={{ padding: "14px 16px", marginTop: "auto", alignItems: "stretch", gap: 8 }}>
             <ButtonPreview variant="success" icon={Check}>
