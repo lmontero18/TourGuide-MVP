@@ -70,3 +70,22 @@ test('la agencia no quiso compartir el historial', () => {
 test('payload raro no rompe', () => {
   assert.doesNotThrow(() => parseHistory([null, 'x', { threads: 'no' }, { threads: [{ id: 5 }] }]))
 })
+
+test('tipos sin contenido para leer: errors y edit no se importan; interactive saca el texto; order es Pedido', () => {
+  const out = parseHistory(
+    chunk([
+      {
+        id: CLIENT,
+        messages: [
+          { from: CLIENT, id: 'e1', timestamp: '1764000000', type: 'errors', errors: [{ code: 131051 }] },
+          { from: CLIENT, id: 'e2', timestamp: '1764000001', type: 'edit' },
+          { from: BUSINESS, id: 'i1', timestamp: '1764000002', type: 'interactive', interactive: { type: 'button', body: { text: '¿Qué tour te interesa?' } } },
+          { from: BUSINESS, id: 'i2', timestamp: '1764000003', type: 'interactive', interactive: { type: 'button' } },
+          { from: CLIENT, id: 'o1', timestamp: '1764000004', type: 'order' },
+        ],
+      },
+    ])
+  )
+  assert.deepEqual(out.threads[0].messages.map((m) => m.content), ['¿Qué tour te interesa?', '[Pedido]'])
+  assert.equal(out.skippedMessages, 3)
+})
