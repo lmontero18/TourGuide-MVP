@@ -6,7 +6,7 @@ export const CONTACT_EMAIL = 'naia@naiaautomate.com'
 
 // Fecha de ultima edicion de cada pagina legal (yyyy-mm-dd). Es la que se
 // muestra en la pagina y el `lastmod` del sitemap: al editar el texto, subirla.
-export const TERMS_UPDATED = '2026-11-07'
+export const TERMS_UPDATED = '2026-12-03'
 export const PRIVACY_UPDATED = '2026-10-07'
 export const DATA_DELETION_UPDATED = '2026-10-07'
 

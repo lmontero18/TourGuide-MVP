@@ -1,158 +1,81 @@
-"use client";
-
+import Image from "next/image";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import { useTranslations } from "next-intl";
+import { cookies } from "next/headers";
+import { getTranslations } from "next-intl/server";
+import { Bell, MapPin } from "lucide-react";
+import { TourfyTheme } from "@/components/ui/tourfy/TourfyTheme";
+import { LANDING_THEME_COOKIE, parseLandingTheme } from "@/components/landing/theme";
+import { WHATSAPP_URL } from "@/lib/landing/content";
+import "./auth.css";
 
-export default function AuthLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  const t = useTranslations("auth.panel");
-  const quoteName = t("quoteName");
+// Login, recuperar y crear contraseña. Mismo tema que la landing (cookie del
+// boton de la landing, oscuro por defecto): de noche la ilustracion con luna,
+// de dia la de atardecer, cada una con su texto.
+export default async function AuthLayout({ children }: { children: React.ReactNode }) {
+  const theme = parseLandingTheme((await cookies()).get(LANDING_THEME_COOKIE)?.value);
+  const night = theme === "dark";
+  const t = await getTranslations("auth.panel");
 
   return (
-    <div className="flex min-h-screen">
-      {/* Left panel — branding */}
-      <div className="hidden lg:flex lg:w-[45%] xl:w-[48%] relative bg-navy-950 overflow-hidden">
-        {/* Gradient mesh */}
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              "radial-gradient(ellipse 70% 50% at 30% 50%, rgba(59,130,246,0.15) 0%, transparent 70%), radial-gradient(ellipse 50% 60% at 80% 30%, rgba(59,130,246,0.08) 0%, transparent 60%)",
-          }}
-          aria-hidden
-        />
-        {/* Grid */}
-        <div
-          className="absolute inset-0 opacity-[0.04]"
-          style={{
-            backgroundImage:
-              "linear-gradient(rgba(255,255,255,0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.3) 1px, transparent 1px)",
-            backgroundSize: "64px 64px",
-          }}
-          aria-hidden
-        />
-
-        <div className="relative z-10 flex flex-col justify-between p-10 xl:p-14 w-full">
-          {/* Logo */}
-          <Link href="/" className="flex items-center gap-2.5 group">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 backdrop-blur-sm border border-white/10 transition-transform group-hover:scale-105">
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="white"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-                <circle cx="12" cy="10" r="3" />
-              </svg>
-            </div>
-            <span className="font-display text-lg font-bold tracking-tight text-white">
-              Tourfy
+    <TourfyTheme theme={theme}>
+      <div className="au-root">
+        <div className="au-main">
+          <Link href="/" className="au-logo">
+            <span className="au-logo-mark" aria-hidden>
+              <MapPin className="tf-ic" />
             </span>
+            Tourfy
           </Link>
 
-          {/* Middle — testimonial */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
-            className="max-w-sm"
-          >
-            <div className="flex items-center gap-2 mb-6">
-              <div className="h-px flex-1 bg-white/10" />
-              <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/40">
-                {t("badge")}
-              </span>
-              <div className="h-px flex-1 bg-white/10" />
-            </div>
+          <main className="au-center">
+            <div className="au-form-wrap">{children}</div>
+          </main>
 
-            <blockquote className="font-display text-2xl xl:text-3xl font-bold text-white leading-snug tracking-tight">
-              {t("quote")}
-            </blockquote>
-            <div className="mt-6 flex items-center gap-3">
-              <div className="h-10 w-10 rounded-full bg-white/10 border border-white/10 flex items-center justify-center">
-                <span className="text-xs font-bold text-white/60">
-                  {quoteName.charAt(0)}
+          <footer className="au-footer">
+            <span>{t("copyright", { year: new Date().getFullYear() })}</span>
+            <nav>
+              <Link href="/terms">{t("terms")}</Link>
+              <Link href="/privacy">{t("privacy")}</Link>
+              <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
+                {t("support")}
+              </a>
+            </nav>
+          </footer>
+        </div>
+
+        <aside className="au-aside" aria-hidden>
+          <Image
+            src={night ? "/auth/login-noche.jpg" : "/auth/login-dia.jpg"}
+            alt=""
+            fill
+            priority
+            sizes="(min-width: 1024px) 48vw, 0px"
+            className="au-aside-img"
+          />
+          <div className="au-aside-shade" />
+          <div className="au-aside-body">
+            <div className="au-card">
+              <div className="au-card-head">
+                <span className="au-avatar">SR</span>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div className="au-card-name">{t("cardName")}</div>
+                  <div className="au-card-time">{night ? t("cardTimeDark") : t("cardTimeLight")}</div>
+                </div>
+                <span className="tf-chip tf-chip--listo">
+                  <span className="tf-chip-dot" />
+                  {t("cardStage")}
                 </span>
               </div>
-              <div>
-                <p className="text-sm font-semibold text-white/90">
-                  {quoteName}
-                </p>
-                <p className="text-sm text-white/40">
-                  {t("quoteRole")}
-                </p>
+              <div className="au-card-note">
+                <Bell className="tf-ic-sm" />
+                {t("cardText")}
               </div>
             </div>
-          </motion.div>
-
-          {/* Bottom stats */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.5, delay: 0.6 }}
-            className="flex gap-8"
-          >
-            {[
-              { value: "<1 min", label: t("statReplyTime") },
-              { value: "24/7", label: t("statAvailability") },
-            ].map((stat) => (
-              <div key={stat.label}>
-                <p className="font-display text-2xl font-extrabold text-white tracking-tight">
-                  {stat.value}
-                </p>
-                <p className="text-xs text-white/40 mt-0.5">{stat.label}</p>
-              </div>
-            ))}
-          </motion.div>
-        </div>
+            <p className="au-aside-title">{night ? t("titleDark") : t("titleLight")}</p>
+            <p className="au-aside-sub">{t("sub")}</p>
+          </div>
+        </aside>
       </div>
-
-      {/* Right panel — form */}
-      <div className="flex-1 flex flex-col">
-        {/* Mobile header */}
-        <div className="lg:hidden flex items-center justify-between px-5 py-4 border-b border-slate-100">
-          <Link href="/" className="flex items-center gap-2">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-navy-900">
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="white"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-                <circle cx="12" cy="10" r="3" />
-              </svg>
-            </div>
-            <span className="font-display text-base font-bold tracking-tight text-navy-900">
-              Tourfy
-            </span>
-          </Link>
-        </div>
-
-        <div className="flex-1 flex items-center justify-center px-5 sm:px-8 py-8 sm:py-12">
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-            className="w-full max-w-[400px]"
-          >
-            {children}
-          </motion.div>
-        </div>
-      </div>
-    </div>
+    </TourfyTheme>
   );
 }
