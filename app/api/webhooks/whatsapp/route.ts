@@ -170,11 +170,11 @@ async function callN8nBot(
     callback_base_url: string
   },
   log: Logger
-) {
+): Promise<boolean> {
   const url = process.env.N8N_WEBHOOK_URL
   if (!url) {
     log.warn('N8N_WEBHOOK_URL not set — bot call skipped')
-    return
+    return false
   }
   try {
     const res = await fetch(url, {
@@ -198,13 +198,16 @@ async function callN8nBot(
         extra: { status: res.status },
       })
     }
+    return res.ok
   } catch (error) {
     // El bot no respondera este mensaje — critico para el producto, pero no
-    // se relanza: el resto del procesamiento (markAsRead) debe continuar.
+    // se relanza: el lote puede traer mas mensajes. Devuelve false para que
+    // el chat quede sin leer en el celular de la agencia.
     log.error('callN8nBot failed', { error, conversation_id: params.conversation_id })
     Sentry.captureException(error, {
       tags: { route: 'webhooks/whatsapp', org_id: params.org_id },
     })
+    return false
   }
 }
 
@@ -783,6 +786,7 @@ async function processWebhook(body: WebhookPayload) {
           }
         }
 
+        let sentToBot = false
         if (conversation.bot_active && content && !placeholder && !brake && !teamHours) {
           const [{ data: org }, { data: lead }, { data: recent }, { count: pickupTours }] = await Promise.all([
             supabase
@@ -897,7 +901,7 @@ async function processWebhook(body: WebhookPayload) {
             mediaNote,
           })
 
-          await callN8nBot(
+          sentToBot = await callN8nBot(
             {
               org_id: waAccount.org_id,
               conversation_id: conversation.id,
@@ -913,8 +917,11 @@ async function processWebhook(body: WebhookPayload) {
           )
         }
 
-        // Mark as read in WhatsApp
-        if (messageId) {
+        // Doble check azul solo si el mensaje le llego al bot. Con coexistencia,
+        // marcarlo leido tambien lo abre en el celular de la agencia: si el bot
+        // no contesta (en horario, traspaso, negocio, foto), el equipo no
+        // distinguia que le faltaba responder (Arenal, 30/12).
+        if (messageId && sentToBot) {
           const { markAsRead } = await import('@/lib/whatsapp/client')
           const { getMessagingToken } = await import('@/lib/whatsapp/token')
           const token = getMessagingToken()
