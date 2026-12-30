@@ -97,21 +97,42 @@ function slotKind(times: string[]): SlotKind | null {
   return 'night'
 }
 
+// Una hoja ya leida como texto: filas de celdas, la primera columna son los
+// hoteles. Sale del Excel (abajo) o de un PDF leido con IA (lib/ai/pickupTable.ts).
+export interface SheetGrid {
+  name: string
+  rows: string[][]
+}
+
 export async function parsePickupWorkbook(buffer: ArrayBuffer): Promise<PickupDraft> {
   const workbook = new ExcelJS.Workbook()
   await workbook.xlsx.load(buffer)
+  const sheets = workbook.worksheets.filter((sheet) => sheet.state === 'visible' || !sheet.state)
+  const grids: SheetGrid[] = sheets.map((sheet) => {
+    const rows: string[][] = []
+    for (let r = 1; r <= sheet.rowCount; r++) {
+      const values = sheet.getRow(r).values as ExcelJS.CellValue[]
+      // values[0] no existe en exceljs: las columnas arrancan en 1.
+      rows.push(Array.from({ length: Math.max(values.length - 1, 0) }, (_, i) => cellText(values[i + 1])))
+    }
+    return { name: sheet.name, rows }
+  })
+  return buildPickupDraft(grids)
+}
 
+// Hojas de texto → borrador. La primera hoja son los tours propios; las demas,
+// un operador cada una (el nombre sale del nombre de la hoja).
+export function buildPickupDraft(sheets: SheetGrid[]): PickupDraft {
   const columns: DraftColumn[] = []
   // hotel (sin tilde ni mayusculas) → nombre lindo + horas por columna
   const hotels = new Map<string, { name: string; times: Map<string, (string | null)[]> }>()
-  const sheets = workbook.worksheets.filter((sheet) => sheet.state === 'visible' || !sheet.state)
+  const cell = (row: string[] | undefined, col: number) => row?.[col - 1] ?? ''
 
   sheets.forEach((sheet, sheetIndex) => {
     // Fila de encabezado: la primera con al menos dos celdas con texto.
     let headerRow = 0
-    for (let r = 1; r <= Math.min(sheet.rowCount, 10); r++) {
-      const values = (sheet.getRow(r).values as ExcelJS.CellValue[]).slice(1).map(cellText).filter((v) => v.trim())
-      if (values.length >= 2) {
+    for (let r = 1; r <= Math.min(sheet.rows.length, 10); r++) {
+      if (sheet.rows[r - 1].filter((v) => v.trim()).length >= 2) {
         headerRow = r
         break
       }
@@ -119,20 +140,21 @@ export async function parsePickupWorkbook(buffer: ArrayBuffer): Promise<PickupDr
     if (!headerRow) return
 
     const operator = sheetIndex === 0 ? null : operatorFromSheet(sheet.name)
-    const header = sheet.getRow(headerRow)
+    const header = sheet.rows[headerRow - 1]
     const sheetColumns: { col: number; column: DraftColumn }[] = []
-    header.eachCell((cell, col) => {
+    header.forEach((value, i) => {
+      const col = i + 1
       if (col === 1) return
-      const label = cellText(cell.value).replace(/\s+/g, ' ').trim()
+      const label = value.replace(/\s+/g, ' ').trim()
       if (!label) return
       const column: DraftColumn = { key: `${sheetIndex}:${col}`, label, operator, slots: [] }
       sheetColumns.push({ col, column })
     })
 
     const slotTimes = new Map<string, string[][]>()
-    for (let r = headerRow + 1; r <= sheet.rowCount; r++) {
-      const row = sheet.getRow(r)
-      const name = cellText(row.getCell(1).value).replace(/\s+/g, ' ').trim()
+    for (let r = headerRow + 1; r <= sheet.rows.length; r++) {
+      const row = sheet.rows[r - 1]
+      const name = cell(row, 1).replace(/\s+/g, ' ').trim()
       if (!name) continue
       const id = fold(name)
       if (!hotels.has(id)) {
@@ -141,7 +163,7 @@ export async function parsePickupWorkbook(buffer: ArrayBuffer): Promise<PickupDr
       }
       const hotel = hotels.get(id)!
       for (const { col, column } of sheetColumns) {
-        const times = parseTimes(cellText(row.getCell(col).value))
+        const times = parseTimes(cell(row, col))
         if (!times.some(Boolean)) continue
         hotel.times.set(column.key, times)
         const bySlot = slotTimes.get(column.key) ?? []

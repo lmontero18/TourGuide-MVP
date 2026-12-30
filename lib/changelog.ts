@@ -17,6 +17,21 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: 'pickups-pdf',
+    date: '2026-12-30T18:00:00Z',
+    href: '/tours',
+    adminOnly: true,
+    feature: 'pickupsPdf',
+    es: {
+      title: 'Sube tu tabla de recogidas en PDF',
+      body: 'En Tours y preguntas → Recogidas ahora también puedes subir la tabla en PDF, no solo en Excel. La leemos, agrupamos los hoteles por zonas y revisas las horas antes de guardar.',
+    },
+    en: {
+      title: 'Upload your pickup table as a PDF',
+      body: 'In Tours & FAQs → Pickups you can now upload the table as a PDF, not just Excel. We read it, group hotels into zones and you check the times before saving.',
+    },
+  },
+  {
     id: 'chat-audio',
     date: '2026-12-11T06:00:00Z',
     href: '/conversations',

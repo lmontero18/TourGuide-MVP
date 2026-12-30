@@ -83,6 +83,9 @@ export const FEATURES = {
   // aparato) y sin nombre no se puede mandar un mensaje. Cada mensaje lleva
   // quien lo mando (messages.attendant_id). Ver lib/conversations/attendant.ts.
   attendants: 'beta',
+  // Recogidas: ademas del Excel se puede subir la tabla en PDF. La IA la pasa
+  // a texto y el resto es igual que el Excel (lib/ai/pickupTable.ts).
+  pickupsPdf: 'beta',
 } as const satisfies Record<string, FeatureStage>
 
 export type FeatureKey = keyof typeof FEATURES

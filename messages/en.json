@@ -502,7 +502,9 @@
         "heroManual": "or build the table by hand",
         "emptyReadOnly": "No pickups loaded yet.",
         "uploadCta": "Upload Excel (.xlsx)",
+        "uploadCtaPdf": "Upload Excel or PDF",
         "importExcel": "Import Excel",
+        "importExcelPdf": "Import Excel or PDF",
         "uploading": "Reading…",
         "uploadError": "We couldn't read the file. Try again.",
         "pickTitle": "Tours with hotel pickup",
@@ -1967,9 +1969,10 @@
     "pickupsLoadFailed": "We couldn't load pickups. Try again.",
     "pickupsSaveFailed": "We couldn't save pickups. Try again.",
     "pickupsXlsxOnly": "Upload the file as .xlsx (Excel).",
+    "pickupsFileType": "Upload the file as Excel (.xlsx) or PDF.",
     "pickupsFileTooBig": "The file is larger than 5 MB.",
-    "pickupsNothingFound": "We couldn't find hotels with times in that spreadsheet. Check that hotels are in the first column and tours across the top.",
-    "pickupsUnreadable": "We couldn't open that spreadsheet. If it has a password, remove it and upload it again.",
+    "pickupsNothingFound": "We couldn't find hotels with times in that file. Check that hotels are in the first column and tours across the top.",
+    "pickupsUnreadable": "We couldn't read that file. If it has a password, remove it and upload it again.",
     "bookingSaveFailed": "We couldn't save the booking. Try again.",
     "bookingNotFound": "We couldn't find that booking."
   }

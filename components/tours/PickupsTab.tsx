@@ -7,6 +7,8 @@ import { Badge, Button, EmptyState, SearchInput } from "@/components/ui/tourfy";
 import type { PickupData, PickupTour, Tour } from "@/types";
 import type { PickupDraft } from "@/lib/pickups/parseSheet";
 import { importPickupsFile, usePickups } from "@/hooks/usePickups";
+import { useAuth } from "@/hooks/useAuth";
+import { hasFeature } from "@/lib/features";
 import { fold, indexTimes, NO_PICKUP, normalizeTime, setTime, timeKey } from "@/lib/pickups/grid";
 import SaveStatus, { type SaveState } from "./SaveStatus";
 import PickupsImport from "./PickupsImport";
@@ -537,6 +539,8 @@ function ImportHero({ onImported, onManual }: { onImported: EditorProps["onImpor
 
 function UploadButton({ onImported, variant }: { onImported: EditorProps["onImported"]; variant: "primary" | "secondary" }) {
   const t = useTranslations("dashboard.tours.pickups");
+  const { featureFlags } = useAuth();
+  const pdf = hasFeature(featureFlags, "pickupsPdf");
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -554,9 +558,9 @@ function UploadButton({ onImported, variant }: { onImported: EditorProps["onImpo
 
   return (
     <span style={{ display: "inline-flex", flexDirection: "column", alignItems: variant === "primary" ? "center" : "flex-end" }}>
-      <input ref={input} type="file" accept=".xlsx" className="tf-sr" tabIndex={-1} aria-hidden="true" onChange={(e) => void upload(e.target.files?.[0])} />
+      <input ref={input} type="file" accept={pdf ? ".xlsx,.pdf" : ".xlsx"} className="tf-sr" tabIndex={-1} aria-hidden="true" onChange={(e) => void upload(e.target.files?.[0])} />
       <Button variant={variant} icon={Upload} onClick={() => input.current?.click()} disabled={busy}>
-        {busy ? t("uploading") : variant === "primary" ? t("uploadCta") : t("importExcel")}
+        {busy ? t("uploading") : variant === "primary" ? t(pdf ? "uploadCtaPdf" : "uploadCta") : t(pdf ? "importExcelPdf" : "importExcel")}
       </Button>
       {error && <span role="alert" className="caption" style={{ marginTop: 4, maxWidth: 320, color: "var(--danger-text)" }}>{error}</span>}
     </span>
