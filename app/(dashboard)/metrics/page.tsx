@@ -15,6 +15,7 @@ import type { MetricsPeriod } from "@/types";
 import MetricsSkeleton from "@/components/skeletons/MetricsSkeleton";
 import TemplatesCard from "@/components/metrics/TemplatesCard";
 import { downloadCsv } from "@/lib/csv";
+import { botCsv, businessCsv, teamCsv } from "@/lib/metrics/csv";
 import TeamMetrics from "@/components/metrics/TeamMetrics";
 import BusinessMetrics from "@/components/metrics/BusinessMetrics";
 import BotOverview from "@/components/metrics/BotOverview";
@@ -90,25 +91,31 @@ export default function MetricsPage() {
   const isEmpty = !!data && active === 0 && data.new_contacts === 0;
   const placeholder = loading && !data;
 
+  // Cada pestaña exporta lo suyo: Negocio, Equipo o Bot.
+  const tCsv = useTranslations("dashboard.metrics.csv");
+  const exportData = activeTab === "business" ? business.data : activeTab === "team" ? team.data : data;
+  const canExport = pro && !!exportData;
+
   function exportCsv() {
-    if (!data) return;
     const label = period.startsWith("month:") ? monthLabel(period.slice(6)) : t(`period.${period}`);
-    const csv = [
-      [t("csv.period"), label],
-      [t("cards.activeConversations"), data.active_conversations],
-      [t("cards.newContacts"), data.new_contacts],
-      [t("csv.clientMessages"), data.messages.client],
-      [t("csv.botMessages"), data.messages.bot],
-      [t("csv.agentMessages"), data.messages.agent],
-      [t("cards.readyToClose"), data.handoff_events],
-      [t("csv.botResponseSeconds"), Math.round(data.response_time.median_seconds ?? 0)],
-      [t("csv.teamPickupSeconds"), Math.round(data.pickup.median_seconds ?? 0)],
-      [t("csv.afterHoursConversations"), data.after_hours.conversations],
-      [],
-      [t("csv.date"), t("csv.conversations")],
-      ...data.daily.map((d) => [d.date, d.conversations]),
-    ];
-    downloadCsv(`${t("csv.filename")}-${period.replace("month:", "")}.csv`, csv);
+    let rows;
+    if (activeTab === "business") {
+      if (!business.data) return;
+      rows = businessCsv(business.data, countries.error ? null : countries.data, tCsv, label);
+    } else if (activeTab === "team") {
+      if (!team.data) return;
+      rows = teamCsv(team.data, tCsv, label, pro);
+    } else {
+      if (!data) return;
+      rows = botCsv(data, tCsv, label, {
+        active: t("cards.activeConversations"),
+        newContacts: t("cards.newContacts"),
+        readyToClose: t("cards.readyToClose"),
+      });
+    }
+    const name = `${tCsv("filename")}-${tCsv(`tab.${activeTab}`)}-${period.replace("month:", "")}.csv`;
+    downloadCsv(name, rows);
+    track("metrics_export", { tab: activeTab });
   }
 
   return (
@@ -132,7 +139,7 @@ export default function MetricsPage() {
                 ))}
               </optgroup>
             </SelectField>
-            <Button icon={pro ? Download : Lock} onClick={exportCsv} disabled={!pro || !data || activeTab !== "bot"} title={pro ? undefined : tLock("exportLocked")}>
+            <Button icon={pro ? Download : Lock} onClick={exportCsv} disabled={!canExport} title={pro ? undefined : tLock("exportLocked")}>
               {t("export")}
             </Button>
           </>

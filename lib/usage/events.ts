@@ -13,6 +13,7 @@ export const CLIENT_EVENTS = [
   'inbox_search',
   'inbox_filter',
   'metrics_tab',
+  'metrics_export',
   'changelog_open',
   'lead_panel_toggle',
 ] as const
