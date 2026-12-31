@@ -7,7 +7,7 @@ import type { DeliveryStatus, MessageRole } from "@/types";
 import { useAuth } from "@/hooks/useAuth";
 import { deliveryReason } from "@/lib/whatsapp/deliveryReasons";
 import { useChatMediaUrl } from "@/hooks/useChatMediaUrl";
-import { isInteractive, parseReaction, parseSharedContacts } from "@/lib/whatsapp/placeholders";
+import { noticeText, parseReaction, parseSharedContacts } from "@/lib/whatsapp/placeholders";
 import AudioPlayer from "@/components/chat/AudioPlayer";
 import SharedContactCard from "@/components/chat/SharedContactCard";
 import { parseDocumentContent } from "@/lib/whatsapp/outboundMedia";
@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
 
 interface MessageBubbleProps {
   content: string;
-  // Cuantos mensajes interactivos seguidos resume esta burbuja (groupInteractive).
+  // Cuantos mensajes interactivos seguidos resume esta burbuja (groupNotices).
   count?: number;
   role: MessageRole;
   createdAt: string;
@@ -85,6 +85,7 @@ export default function MessageBubble({ content, count = 1, role, createdAt, med
   const [imgFailed, setImgFailed] = useState(false);
   const isMediaPlaceholder = /^\[[a-z_]+\]$/.test(content);
   const reaction = parseReaction(content);
+  const notice = noticeText(content, (kind, n) => t(`notices.${kind}`, { count: n }), count);
   const sharedContacts = parseSharedContacts(content);
   // PDF que mando un agente (CODE-194): tarjeta con el nombre + su texto.
   const doc = mediaType === "document" ? parseDocumentContent(content) : null;
@@ -152,8 +153,6 @@ export default function MessageBubble({ content, count = 1, role, createdAt, med
             {reaction.emoji && <span style={{ fontSize: 20, lineHeight: 1 }}>{reaction.emoji}</span>}
             <span style={{ fontStyle: "italic" }}>{t(reaction.removed ? "reactionRemoved" : "reacted")}</span>
           </p>
-        ) : isInteractive(content) ? (
-          <p style={{ ...textStyle, fontStyle: "italic", color: "var(--text-2)" }}>{t("interactive", { count })}</p>
         ) : doc && (mediaUrl || pending) ? (
           doc.caption && <p style={textStyle}>{doc.caption}</p>
         ) : audio ? (
@@ -166,7 +165,9 @@ export default function MessageBubble({ content, count = 1, role, createdAt, med
         ) : sharedContacts ? (
           <SharedContactCard contacts={sharedContacts} />
         ) : (
-          !(mediaUrl && !imgFailed && isMediaPlaceholder && mediaType !== "audio") && <p style={textStyle}>{content}</p>
+          !(mediaUrl && !imgFailed && isMediaPlaceholder && mediaType !== "audio") && (
+            <p style={notice ? { ...textStyle, fontStyle: "italic", color: "var(--text-2)" } : textStyle}>{notice ?? content}</p>
+          )
         )}
       </div>
       <div className={cn("tf-msg-meta", (undelivered || failed) && "tf-msg-meta--error")}>

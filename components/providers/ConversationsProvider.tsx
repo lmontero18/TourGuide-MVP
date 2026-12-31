@@ -9,6 +9,7 @@ import { useConversations, type ConversationEvents, type ConversationListItem } 
 import { useNotificationPrefs } from "@/hooks/useNotificationPrefs";
 import { useMyNotifyPrefs } from "@/hooks/useMyNotifyPrefs";
 import { useDeliveryFailures } from "@/hooks/useDeliveryFailures";
+import { noticeText } from "@/lib/whatsapp/placeholders";
 import { deliveryReason } from "@/lib/whatsapp/deliveryReasons";
 import { isLastFocusedTab, markTabFocused, playChime, showDesktopNotification, type ChimeKind } from "@/lib/notifications/alert";
 
@@ -38,6 +39,7 @@ export function ConversationsProvider({ children }: { children: React.ReactNode 
   const router = useRouter();
   const t = useTranslations("dashboard.notifications");
   const tD = useTranslations("dashboard.chat.delivery");
+  const tChat = useTranslations("dashboard.chat");
   const prefs = useNotificationPrefs();
   // Lo que decidio el admin (CODE-195): si recibe los avisos generales.
   const teamPrefs = useMyNotifyPrefs();
@@ -59,6 +61,8 @@ export function ConversationsProvider({ children }: { children: React.ReactNode 
     if (prefs.sound && isLastFocusedTab()) playChime(kind);
   };
 
+  // Sin marcadores crudos ("[unsupported]") en los avisos.
+  const readable = (content: string) => noticeText(content, (kind, count) => tChat(`notices.${kind}`, { count })) ?? content;
   const nameOf = (item: ConversationListItem) => item.contactName || item.contactPhone;
   const returnedAt = useRef<Record<string, number>>({});
   const me = user?.id ?? null;
@@ -66,13 +70,13 @@ export function ConversationsProvider({ children }: { children: React.ReactNode 
   const events: ConversationEvents = {
     // Todo el equipo: alguien tiene que tomarla. Menos a quien el admin dejo
     // en "solo los suyos".
-    onHandoff: (item) => teamPrefs.scope === "all" && deliver(item, t("handoffTitle", { name: nameOf(item) }), item.lastMessage || t("handoffBody"), "urgent"),
+    onHandoff: (item) => teamPrefs.scope === "all" && deliver(item, t("handoffTitle", { name: nameOf(item) }), readable(item.lastMessage) || t("handoffBody"), "urgent"),
     // Solo quien la atiende. Si recien volvio (onReturned), ese aviso ya
     // cubre el mensaje.
     onCustomerMessage: (item, content) => {
       if (!me || item.assignee?.id !== me || item.status === "resolved") return;
       if (Date.now() - (returnedAt.current[item.id] ?? 0) < RETURNED_QUIET_MS) return;
-      deliver(item, t("messageTitle", { name: nameOf(item) }), content);
+      deliver(item, t("messageTitle", { name: nameOf(item) }), readable(content));
     },
     // La habia resuelto, el cliente volvio a escribir y sigue conmigo: el bot
     // no le contesta, asi que el aviso es urgente.
@@ -87,7 +91,7 @@ export function ConversationsProvider({ children }: { children: React.ReactNode 
       // Me la asignaron (CODE-187). Si me la asigne yo, estoy mirando esa
       // conversacion y deliver() no avisa.
       if (item.assignee?.id === me && previous?.id !== me) {
-        deliver(item, t("assignedTitle", { name: nameOf(item) }), item.lastMessage || t("assignedBody"), "urgent");
+        deliver(item, t("assignedTitle", { name: nameOf(item) }), readable(item.lastMessage) || t("assignedBody"), "urgent");
         return;
       }
       if (previous?.id !== me || !item.assignee || item.assignee.id === me) return;

@@ -13,7 +13,7 @@ import type { ConversationListItem } from "@/hooks/useConversations";
 import { STAGE_KEY, TEMPERATURE, TEMP_KEY, formatMoney, isCurrentLead } from "@/components/leads/leadMeta";
 import { Bot, Clock } from "lucide-react";
 import { Avatar, Badge, Chip, SearchInput, StageChip, TempChip } from "@/components/ui/tourfy";
-import { isInteractive, parseReaction } from "@/lib/whatsapp/placeholders";
+import { noticeText, parseReaction } from "@/lib/whatsapp/placeholders";
 import { track } from "@/lib/usage/client";
 import { hasFeature } from "@/lib/features";
 
@@ -214,9 +214,7 @@ export default function InboxList({ activeId }: { activeId?: string }) {
             const reaction = parseReaction(c.lastMessage);
             const preview = reaction
               ? [reaction.emoji, tChat(reaction.removed ? "reactionRemoved" : "reacted")].filter(Boolean).join(" ")
-              : isInteractive(c.lastMessage)
-                ? tChat("interactive", { count: 1 })
-                : c.lastMessage;
+              : noticeText(c.lastMessage, (kind, count) => tChat(`notices.${kind}`, { count })) ?? c.lastMessage;
             const active = c.id === activeId;
             const unread = c.unreadCount > 0;
             return (

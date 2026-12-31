@@ -4,6 +4,7 @@ import { z } from 'zod'
 import type { Logger } from '@/lib/logger'
 import { orgHasFeature } from '@/lib/features'
 import { isAppAutoReply } from './autoReply'
+import { noticeContent } from './placeholders'
 import { fieldPaths, interactiveText, sharedContactText } from './historyParse'
 
 // Coexistencia (CODE-190): el numero de la agencia sigue en la app WhatsApp
@@ -66,11 +67,27 @@ const PLACEHOLDER: Record<string, string> = {
   location: 'Ubicación',
 }
 
+// Codigo del producto (interactive.action.product_retailer_id, como en los
+// mensajes de un solo producto). Se guarda para poder buscar su nombre despues.
+const productSchema = z.looseObject({ action: z.looseObject({ product_retailer_id: z.string().min(1).max(256) }) })
+
+function productCode(raw: unknown): string | null {
+  const parsed = productSchema.safeParse(raw)
+  return parsed.success ? parsed.data.action.product_retailer_id : null
+}
+
 function echoContent(echo: MessageEcho): string {
   if (echo.type === 'text') return echo.text?.body ?? ''
   if (echo.type === 'contacts') return sharedContactText(echo.contacts)
   // Sin texto queda "[interactive]": el chat lo muestra con palabras y junta los seguidos.
-  if (echo.type === 'interactive') return interactiveText(echo.interactive) || '[interactive]'
+  if (echo.type === 'interactive') {
+    const text = interactiveText(echo.interactive)
+    if (text) return text
+    const sku = productCode(echo.interactive)
+    return sku ? `[product] ${sku}` : '[interactive]'
+  }
+  const notice = noticeContent(echo)
+  if (notice) return notice
   if (echo.type === 'document') {
     const doc = echo.document
     return `[Documento: ${doc?.filename ?? 'archivo'}]${doc?.caption ? `\n${doc.caption}` : ''}`

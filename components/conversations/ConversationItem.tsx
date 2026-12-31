@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import StatusBadge from "./StatusBadge";
 import AssigneeBadge from "./AssigneeBadge";
 import type { Assignee, ConversationStatus } from "@/types";
-import { isInteractive, parseReaction } from "@/lib/whatsapp/placeholders";
+import { noticeText, parseReaction } from "@/lib/whatsapp/placeholders";
 
 interface ConversationItemProps {
   id: string;
@@ -61,9 +61,7 @@ export default function ConversationItem({
   const reaction = parseReaction(lastMessage);
   const preview = reaction
     ? [reaction.emoji, tChat(reaction.removed ? "reactionRemoved" : "reacted")].filter(Boolean).join(" ")
-    : isInteractive(lastMessage)
-      ? tChat("interactive", { count: 1 })
-      : lastMessage;
+    : noticeText(lastMessage, (kind, count) => tChat(`notices.${kind}`, { count })) ?? lastMessage;
   const initials = contactName
     ? contactName.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase()
     : "#";
