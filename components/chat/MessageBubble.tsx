@@ -12,7 +12,7 @@ import AudioPlayer from "@/components/chat/AudioPlayer";
 import DocumentCard from "@/components/chat/DocumentCard";
 import SharedContactCard from "@/components/chat/SharedContactCard";
 import { parseDocumentContent } from "@/lib/whatsapp/outboundMedia";
-import { Bot, CircleAlert, Clock } from "lucide-react";
+import { Bot, Check, CircleAlert, Clock } from "lucide-react";
 import { Button, ButtonLink, Icon } from "@/components/ui/tourfy";
 import { cn } from "@/lib/utils";
 
@@ -40,6 +40,7 @@ interface MessageBubbleProps {
   stickers?: boolean;
   // Si viene, el sticker se puede guardar para mandarlo despues.
   onSaveSticker?: () => void;
+  stickerSave?: "saving" | "saved";
 }
 
 function Spinner({ size = 16 }: { size?: number }) {
@@ -68,7 +69,7 @@ function Ticks({ status, label }: { status: DeliveryStatus; label: string }) {
 
 // Burbuja del chat (ChatBubble del design system): el cliente a la izquierda;
 // el bot y el equipo a la derecha, con quien lo escribio arriba.
-export default function MessageBubble({ content, count = 1, role, createdAt, mediaPath, mediaType, previewUrl, pending, failed, delivery, errorCode, senderId, senderName, attendantName, templateName, stickers, onSaveSticker }: MessageBubbleProps) {
+export default function MessageBubble({ content, count = 1, role, createdAt, mediaPath, mediaType, previewUrl, pending, failed, delivery, errorCode, senderId, senderName, attendantName, templateName, stickers, onSaveSticker, stickerSave }: MessageBubbleProps) {
   const t = useTranslations("dashboard.chat");
   const tD = useTranslations("dashboard.chat.delivery");
   const { role: userRole, user } = useAuth();
@@ -200,9 +201,16 @@ export default function MessageBubble({ content, count = 1, role, createdAt, med
         {sticker && onSaveSticker && (
           <>
             ·
-            <button type="button" className="tf-link-btn" onClick={onSaveSticker}>
-              {t("stickers.save")}
-            </button>
+            {stickerSave ? (
+              <span role="status" style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+                {stickerSave === "saving" ? <Spinner size={10} /> : <Icon icon={Check} small />}
+                {t(stickerSave === "saving" ? "stickers.saving" : "stickers.savedShort")}
+              </span>
+            ) : (
+              <button type="button" className="tf-link-btn" onClick={onSaveSticker}>
+                {t("stickers.save")}
+              </button>
+            )}
           </>
         )}
         {failed && <> · {t("failed")}</>}
