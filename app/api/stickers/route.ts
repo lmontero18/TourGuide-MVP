@@ -77,13 +77,11 @@ export async function POST(request: NextRequest) {
       .maybeSingle()
     return data
   }
-  const existing = await findExisting()
+  const [existing, { count, error: countError }] = await Promise.all([
+    findExisting(),
+    supabase.from('stickers').select('id', { count: 'exact', head: true }).eq('org_id', agent.orgId),
+  ])
   if (existing) return NextResponse.json({ sticker: existing })
-
-  const { count, error: countError } = await supabase
-    .from('stickers')
-    .select('id', { count: 'exact', head: true })
-    .eq('org_id', agent.orgId)
   if (countError) {
     orgLog.error('sticker count failed', { error: countError })
     return NextResponse.json({ error: t('uploadFailed') }, { status: 500 })

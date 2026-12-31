@@ -62,7 +62,19 @@
 .tf-sticker-tile:disabled { opacity: .5; cursor: default; }
 .tf-sticker-tile img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .tf-sticker-tile--add { display: flex; align-items: center; justify-content: center; border: 1px dashed var(--border-strong); color: var(--text-2); }
-.tf-sticker-x { position: absolute; top: 0; right: 0; display: flex; padding: 3px; border-radius: 50%; background: var(--surface-4); color: var(--text); }
+.tf-sticker-tile--saving { display: flex; align-items: center; justify-content: center; background: var(--surface-3); color: var(--text-2); cursor: default; }
+.tf-sticker-spin { width: 18px; height: 18px; border-radius: 50%; border: 2px solid currentColor; border-top-color: transparent; animation: tf-spin .7s linear infinite; }
+.tf-sticker-cell { position: relative; display: block; }
+.tf-sticker-cell .tf-sticker-tile { display: block; width: 100%; }
+.tf-sticker-cell.is-removing .tf-sticker-tile:disabled { opacity: 1; }
+.tf-sticker-x { all: unset; box-sizing: border-box; position: absolute; top: 0; right: 0; display: flex; padding: 4px; border-radius: 50%; background: var(--surface-4); color: var(--text); cursor: pointer; opacity: 0; pointer-events: none; }
+.tf-sticker-x:hover { background: var(--text); color: var(--surface-2); }
+.tf-sticker-cell:hover .tf-sticker-x, .tf-sticker-x:focus-visible, .tf-sticker-cell.is-removing .tf-sticker-x { opacity: 1; pointer-events: auto; }
+.tf-sticker-x:focus-visible { outline: 2px solid var(--focus); }
+/* Tactil: sin "pasar el mouse". La X sale solo con "Quitar", para no borrar uno
+   al querer mandarlo. */
+@media (hover: none) { .tf-sticker-cell:not(.is-removing) .tf-sticker-x { opacity: 0; pointer-events: none; } }
+@media (hover: hover) { .tf-stickers-edit { display: none; } }
 .tf-menu-sep { height: 1px; background: var(--border); margin: var(--space-1) 0; }
 
 /* Select nativo dentro de .tf-input: flecha propia */

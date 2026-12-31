@@ -32,15 +32,18 @@ async function encode(input: Buffer): Promise<Buffer | null> {
 }
 
 // Animado que pesa mas de lo que WhatsApp deja mandar (los que se hacen de un
-// video llegan de 1 MB): baja la calidad y, si no alcanza, tambien los cuadros
-// por segundo. Dura lo mismo. null si ni asi entra.
+// video llegan de ~1 MB): baja la calidad y, si no alcanza, tambien los cuadros
+// por segundo. Dura lo mismo. null si ni asi entra. Cada intento codifica todos
+// los cuadros (lo lento), asi que se arranca por el que deberia entrar segun lo
+// que pesa el original, no por la mejor calidad.
 const ANIMATED_STEPS = [
-  { keep: 1, quality: 60 },
-  { keep: 1, quality: 30 },
-  { keep: 2, quality: 40 },
-  { keep: 3, quality: 25 },
+  { keep: 1, quality: 45 },
+  { keep: 1, quality: 25 },
+  { keep: 2, quality: 30 },
+  { keep: 3, quality: 20 },
   { keep: 4, quality: 10 },
 ]
+const LIGHT_INPUT_BYTES = 800 * 1024
 
 async function encodeAnimated(input: Buffer): Promise<Buffer | null> {
   const { data, info } = await sharp(input, { animated: true })
@@ -51,7 +54,7 @@ async function encodeAnimated(input: Buffer): Promise<Buffer | null> {
   const { delay = [], loop = 0 } = await sharp(input, { animated: true }).metadata()
   const frameBytes = SIZE * SIZE * info.channels
   const frames = data.length / frameBytes
-  for (const { keep, quality } of ANIMATED_STEPS) {
+  for (const { keep, quality } of ANIMATED_STEPS.slice(input.length > LIGHT_INPUT_BYTES ? 1 : 0)) {
     const kept: Buffer[] = []
     const delays: number[] = []
     for (let i = 0; i < frames; i++) {
@@ -67,7 +70,7 @@ async function encodeAnimated(input: Buffer): Promise<Buffer | null> {
     const out = await sharp(Buffer.concat(kept), {
       raw: { width: SIZE, height: SIZE * kept.length, channels: info.channels as 4, pageHeight: SIZE },
     })
-      .webp({ quality, delay: delays, loop, effort: 2 })
+      .webp({ quality, delay: delays, loop, effort: 1 })
       .toBuffer()
     if (out.length <= MAX_ANIMATED_BYTES) return out
   }

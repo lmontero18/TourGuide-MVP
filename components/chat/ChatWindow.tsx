@@ -123,6 +123,7 @@ export default function ChatWindow({
   const canAttach = hasFeature(featureFlags, "attachments");
   const canSticker = hasFeature(featureFlags, "stickers");
   const stickers = useStickers(canSticker);
+  const [stickerSaves, setStickerSaves] = useState<Record<string, "saving" | "saved" | undefined>>({});
   // Quien esta atendiendo (flag attendants): sin nombre no se escribe.
   const attendant = useAttendant();
   const needsAttendant = attendant.enabled && !attendant.current;
@@ -344,11 +345,17 @@ export default function ChatWindow({
     }
   };
 
+  // Un animado pesado tarda unos segundos en convertirse: se ve al instante que
+  // se esta guardando, en el mensaje y en el selector.
   const handleSaveSticker = async (messageId: string) => {
+    const mark = (state?: "saving" | "saved") => setStickerSaves((prev) => ({ ...prev, [messageId]: state }));
+    mark("saving");
     try {
       await stickers.save(messageId);
+      mark("saved");
       toast.success(t("stickers.saved"));
     } catch (err) {
+      mark(undefined);
       toast.error(err instanceof Error ? err.message : t("stickers.saveError"));
     }
   };
@@ -619,6 +626,7 @@ export default function ChatWindow({
                 attendantName={msg.attendantName}
                 templateName={msg.templateName}
                 stickers={canSticker}
+                stickerSave={stickerSaves[msg.key]}
                 // Los que salieron del panel ya estan (o estuvieron) en la lista.
                 onSaveSticker={canSticker && msg.mediaPath && !msg.senderId ? () => void handleSaveSticker(msg.key) : undefined}
               />
@@ -669,6 +677,7 @@ export default function ChatWindow({
                 <StickerPicker
                   stickers={stickers.stickers}
                   loading={stickers.loading}
+                  saving={Object.values(stickerSaves).includes("saving")}
                   error={stickers.error}
                   disabled={botActive || heldByOther || needsAttendant}
                   onSend={(s) => void handleSendSticker(s)}

@@ -7,11 +7,14 @@ import { Plus, Sticker as StickerIcon, X } from "lucide-react";
 import { Button, Icon } from "@/components/ui/tourfy";
 import { useDismiss } from "@/hooks/useDismiss";
 import type { StickerWithUrl } from "@/hooks/useStickers";
+import { cn } from "@/lib/utils";
 import { STICKER_UPLOAD_MAX_BYTES, STICKER_UPLOAD_TYPES } from "@/lib/stickers";
 
 interface StickerPickerProps {
   stickers: StickerWithUrl[];
   loading: boolean;
+  // Se esta guardando uno desde un mensaje del chat.
+  saving?: boolean;
   error: boolean;
   disabled?: boolean;
   onSend: (sticker: StickerWithUrl) => void;
@@ -20,12 +23,14 @@ interface StickerPickerProps {
 }
 
 // Boton Stickers del campo para escribir: abre los de la agencia y un toque lo
-// manda. "+" sube una imagen; "Quitar" muestra una X en cada uno.
-export default function StickerPicker({ stickers, loading, error, disabled, onSend, onUpload, onRemove }: StickerPickerProps) {
+// manda. "+" sube una imagen. Para quitar uno: la X que sale al pasar el
+// mouse; en pantallas tactiles, "Quitar" muestra la X en todos.
+export default function StickerPicker({ stickers, loading, saving, error, disabled, onSend, onUpload, onRemove }: StickerPickerProps) {
   const t = useTranslations("dashboard.chat.stickers");
   const [open, setOpen] = useState(false);
   const [removing, setRemoving] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const close = useCallback(() => {
@@ -48,7 +53,8 @@ export default function StickerPicker({ stickers, loading, error, disabled, onSe
   const handleFile = (file: File) => {
     if (!STICKER_UPLOAD_TYPES.includes(file.type)) return void toast.error(t("typeError"));
     if (file.size > STICKER_UPLOAD_MAX_BYTES) return void toast.error(t("sizeError"));
-    void run(() => onUpload(file));
+    setUploading(true);
+    void run(() => onUpload(file)).finally(() => setUploading(false));
   };
 
   return (
@@ -67,13 +73,16 @@ export default function StickerPicker({ stickers, loading, error, disabled, onSe
         <div className="tf-menu tf-stickers" role="dialog" aria-label={t("title")}>
           <div className="tf-stickers-head">
             <span className="label">{t("title")}</span>
-            {stickers.length > 0 && (
-              <Button variant="ghost" size="sm" onClick={() => setRemoving((v) => !v)}>
-                {removing ? t("done") : t("remove")}
-              </Button>
-            )}
+            <span style={{ display: "flex", alignItems: "center", gap: 4 }}>
+              {stickers.length > 0 && (
+                <Button variant="ghost" size="sm" className="tf-stickers-edit" onClick={() => setRemoving((v) => !v)}>
+                  {removing ? t("done") : t("remove")}
+                </Button>
+              )}
+              <Button variant="ghost" size="sm" iconOnly icon={X} onClick={close} aria-label={t("close")} title={t("close")} />
+            </span>
           </div>
-          {(error || (!loading && stickers.length === 0)) && (
+          {(error || (!loading && !saving && !uploading && stickers.length === 0)) && (
             <p className="caption" style={{ margin: 0, color: "var(--text-2)" }}>{error ? t("loadError") : t("empty")}</p>
           )}
           <div className="tf-stickers-grid" aria-busy={loading || busy}>
@@ -89,27 +98,37 @@ export default function StickerPicker({ stickers, loading, error, disabled, onSe
                 <Icon icon={Plus} />
               </button>
             )}
+            {(saving || uploading) && (
+              <span className="tf-sticker-tile tf-sticker-tile--saving" role="status" aria-label={t("saving")}>
+                <span aria-hidden="true" className="tf-sticker-spin" />
+              </span>
+            )}
             {stickers.map((s, i) => (
-              <button
-                key={s.id}
-                type="button"
-                className="tf-sticker-tile"
-                disabled={busy}
-                aria-label={t(removing ? "removeOne" : "sendOne", { n: i + 1 })}
-                onClick={() => {
-                  if (removing) return void run(() => onRemove(s.id));
-                  close();
-                  onSend(s);
-                }}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element -- signed URL efímera, y next/image quita la animación */}
-                <img src={s.url} alt="" loading="lazy" />
-                {removing && (
-                  <span className="tf-sticker-x">
-                    <Icon icon={X} small />
-                  </span>
-                )}
-              </button>
+              <span key={s.id} className={cn("tf-sticker-cell", removing && "is-removing")}>
+                <button
+                  type="button"
+                  className="tf-sticker-tile"
+                  disabled={busy || removing}
+                  aria-label={t("sendOne", { n: i + 1 })}
+                  onClick={() => {
+                    close();
+                    onSend(s);
+                  }}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element -- signed URL efímera, y next/image quita la animación */}
+                  <img src={s.url} alt="" loading="lazy" />
+                </button>
+                <button
+                  type="button"
+                  className="tf-sticker-x"
+                  disabled={busy}
+                  aria-label={t("removeOne", { n: i + 1 })}
+                  title={t("remove")}
+                  onClick={() => void run(() => onRemove(s.id))}
+                >
+                  <Icon icon={X} small />
+                </button>
+              </span>
             ))}
           </div>
           <input
