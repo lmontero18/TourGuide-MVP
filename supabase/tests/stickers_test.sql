@@ -1,6 +1,6 @@
 -- supabase/tests/stickers_test.sql
 -- =====================================================================
--- Stickers de la agencia (20261231020000_stickers): cada org ve solo los
+-- Stickers de la agencia (20261231030000_stickers): cada org ve solo los
 -- suyos (tabla y archivos) y nadie escribe desde el cliente, ni el admin.
 -- Mismo metodo que rls_isolation_test.sql (set role + request.jwt.claims).
 -- =====================================================================

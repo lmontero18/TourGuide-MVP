@@ -91,8 +91,12 @@ export default function MessageBubble({ content, count = 1, role, createdAt, med
   const reaction = parseReaction(content);
   const notice = noticeText(content, (kind, n) => t(`notices.${kind}`, { count: n }), count);
   const sharedContacts = parseSharedContacts(content);
-  // PDF que mando un agente (CODE-194): tarjeta con el nombre + su texto.
-  const doc = mediaType === "document" ? parseDocumentContent(content) : null;
+  // Documento: tarjeta con el nombre + su texto. Sin archivo guardado (tipo que
+  // no guardamos o ya vencido) la tarjeta no abre y dice donde verlo.
+  const doc = mediaType === "document" || (!mediaType && !mediaPath) ? parseDocumentContent(content) : null;
+  const docMissing = !!doc && !mediaPath && !pending;
+  // El PDF se abre en otra pestaña; Word, Excel y demas se bajan con su nombre.
+  const docUrl = doc && signedUrl && !/\.pdf$/i.test(mediaPath ?? "") ? `${signedUrl}&download=${encodeURIComponent(doc.filename)}` : mediaUrl;
   // Audio de WhatsApp: reproductor, y debajo la transcripcion si la hay (la
   // del cliente es lo que lee el bot). "[audio]" y "[Audio largo]" no se repiten.
   const [audioFailed, setAudioFailed] = useState(false);
@@ -127,17 +131,18 @@ export default function MessageBubble({ content, count = 1, role, createdAt, med
         )}
         style={{ minWidth: 0, opacity: pending ? 0.7 : undefined, whiteSpace: "normal" }}
       >
-        {doc && (mediaUrl || pending) ? (
+        {doc ? (
           <a
-            href={mediaUrl ?? undefined}
+            href={docUrl ?? undefined}
             target="_blank"
             rel="noopener noreferrer"
-            title={t("openDocument")}
+            title={docMissing ? undefined : t("openDocument")}
             className="label"
             style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6, padding: "8px 10px", borderRadius: "var(--radius-md)", background: "var(--surface-2)", color: "var(--text)", textDecoration: "none" }}
           >
             <Icon icon={FileText} />
             <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{doc.filename}</span>
+            {docMissing && <span className="caption" style={{ marginLeft: "auto", flex: "none", color: "var(--text-3)" }}>{t("documentOnPhone")}</span>}
             {pending && <span style={{ marginLeft: "auto" }}><Spinner /></span>}
           </a>
         ) : audio ? (
@@ -167,7 +172,7 @@ export default function MessageBubble({ content, count = 1, role, createdAt, med
             {reaction.emoji && <span style={{ fontSize: 20, lineHeight: 1 }}>{reaction.emoji}</span>}
             <span style={{ fontStyle: "italic" }}>{t(reaction.removed ? "reactionRemoved" : "reacted")}</span>
           </p>
-        ) : doc && (mediaUrl || pending) ? (
+        ) : doc ? (
           doc.caption && <p style={textStyle}>{doc.caption}</p>
         ) : audio ? (
           !audioPlaceholder && (

@@ -24,6 +24,8 @@ export interface ConversationListItem {
   assignee: Assignee | null
   // Mensajes del cliente sin leer por el usuario actual (0 en la abierta).
   unreadCount: number
+  // La marco a mano como no leida (conversation_reads.marked_unread).
+  markedUnread: boolean
 }
 
 interface ConversationRow {
@@ -72,6 +74,7 @@ function toItem(c: ConversationRow): ConversationListItem {
     botActive: c.bot_active,
     assignee: toAssignee(c.assigned_agent),
     unreadCount: 0,
+    markedUnread: false,
   }
 }
 
@@ -102,6 +105,8 @@ export function useConversations(
   const [loading, setLoading] = useState(true)
   // No leidos por conversacion para el usuario actual (conversation_reads).
   const [unread, setUnread] = useState<Record<string, number>>({})
+  // Marcadas a mano como no leidas; se quita al abrirlas.
+  const [marked, setMarked] = useState<Record<string, boolean>>({})
   // activeId leido desde los handlers de realtime sin re-suscribir el canal.
   const activeRef = useRef<string | null>(activeId)
   // Callbacks frescos sin re-suscribir el canal.
@@ -153,7 +158,19 @@ export function useConversations(
       .then(({ error }) => {
         if (error) console.error('Error marking conversation read:', error)
         setUnread((prev) => (prev[id] ? { ...prev, [id]: 0 } : prev))
+        setMarked((prev) => (prev[id] ? { ...prev, [id]: false } : prev))
       })
+  }, [])
+
+  // Deja el chat pendiente para el usuario actual. false = no se pudo guardar.
+  const markUnread = useCallback(async (id: string): Promise<boolean> => {
+    const { error } = await createClient().rpc('mark_conversation_unread', { p_conversation_id: id })
+    if (error) {
+      console.error('Error marking conversation unread:', error)
+      return false
+    }
+    setMarked((prev) => ({ ...prev, [id]: true }))
+    return true
   }, [])
 
   useEffect(() => {
@@ -200,6 +217,20 @@ export function useConversations(
         const rows = (data ?? []) as { conversation_id: string; unread: number }[]
         setUnread(Object.fromEntries(rows.map((r) => [r.conversation_id, Number(r.unread)])))
       })
+
+      // RLS: solo las filas del usuario actual.
+      supabase
+        .from('conversation_reads')
+        .select('conversation_id')
+        .eq('marked_unread', true)
+        .then(({ data, error }) => {
+          if (cancelled) return
+          if (error) {
+            console.error('Error loading conversations marked unread:', error)
+            return
+          }
+          setMarked(Object.fromEntries((data ?? []).map((r) => [r.conversation_id, true])))
+        })
     }
     load()
 
@@ -335,12 +366,19 @@ export function useConversations(
   // La abierta siempre cuenta 0 (se marca leida al abrir, sin esperar la DB).
   // Lo que el bot ya contesto tampoco es nuevo mientras siga a cargo; si pasa
   // la conversacion al equipo, vuelve a salir sin leer (pedido de Luis, 30/12).
+  // La marcada a mano sale sin leer siempre, la haya contestado quien sea.
   const withUnread = useMemo(
-    () => conversations.map((c) => ({ ...c, unreadCount: c.id === activeId || answeredByBot(c) ? 0 : unread[c.id] ?? 0 })),
-    [conversations, unread, activeId]
+    () =>
+      conversations.map((c) => {
+        if (c.id === activeId) return { ...c, unreadCount: 0, markedUnread: false }
+        const count = answeredByBot(c) ? 0 : unread[c.id] ?? 0
+        const markedUnread = !!marked[c.id]
+        return { ...c, unreadCount: markedUnread ? Math.max(1, count) : count, markedUnread }
+      }),
+    [conversations, unread, marked, activeId]
   )
 
   // Sin org (usuario sin onboarding) no hay nada que cargar.
-  if (!orgId) return { conversations: [] as ConversationListItem[], loading: false }
-  return { conversations: withUnread, loading }
+  if (!orgId) return { conversations: [] as ConversationListItem[], loading: false, markUnread }
+  return { conversations: withUnread, loading, markUnread }
 }

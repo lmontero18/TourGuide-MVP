@@ -90,6 +90,8 @@ export const FEATURES = {
   // movimiento, y el equipo manda los suyos desde el panel: guardados de un chat
   // o subidos como imagen (tabla y bucket `stickers`).
   stickers: 'beta',
+  // Menu del chat: "Marcar como no leido" (conversation_reads.marked_unread).
+  markUnread: 'beta',
   // Configuracion > Bot: "Datos para reservar". El bot pide esos datos por el
   // chat y pasa con el equipo cuando estan completos (botLimitsWithForm).
   bookingForm: 'beta',
