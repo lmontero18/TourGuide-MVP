@@ -89,6 +89,9 @@ export const FEATURES = {
   // Configuracion > Bot: "Datos para reservar". El bot pide esos datos por el
   // chat y pasa con el equipo cuando estan completos (botLimitsWithForm).
   bookingForm: 'beta',
+  // Chat en pausa: si el cliente vuelve a escribir y hace 24 h que el equipo no
+  // lo atiende, contesta el bot (lib/bot/resumeBot.ts).
+  resumeBot: 'beta',
 } as const satisfies Record<string, FeatureStage>
 
 export type FeatureKey = keyof typeof FEATURES

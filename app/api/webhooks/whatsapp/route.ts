@@ -27,6 +27,7 @@ import type { BotConfig } from '@/types'
 import { hasFeature, orgHasFeature, type OrgFeatureFlags } from '@/lib/features'
 import { isPlaceholder, noticeContent, orderContent, reactionContent } from '@/lib/whatsapp/placeholders'
 import { askBot } from '@/lib/bot/askBot'
+import { resumeBot, type ResumedChat } from '@/lib/bot/resumeBot'
 
 function getServiceClient() {
   return createClient(
@@ -587,7 +588,7 @@ async function processWebhook(body: WebhookPayload) {
           conversation = reopened ?? conversation
         } else {
           // open / pending: el estado no cambia. Una conversacion "esperando
-          // agente" sigue esperando aunque el cliente insista.
+          // agente" sigue esperando aunque el cliente insista (hasta 24 h: resumeBot).
           await supabase
             .from('conversations')
             .update({ last_message_at: nowTs })
@@ -654,6 +655,12 @@ async function processWebhook(body: WebhookPayload) {
         // Placeholders tipo [image]/[video]/[sticker] no van al bot — solo
         // texto real (incluye transcripciones de audio y descripciones de imagen).
         const placeholder = isPlaceholder(content)
+        // En pausa y el equipo no lo atiende hace 24 h: vuelve al bot.
+        let resumed: ResumedChat | null = null
+        if (!conversation.bot_active && content && !placeholder && !business) {
+          resumed = await resumeBot(supabase, waAccount.org_id, conversation.id, log)
+          if (resumed) conversation = { ...conversation, bot_active: true, status: 'open' }
+        }
         // Frenos de abuso (troll o bucle contra otro bot): en vez de seguir
         // respondiendo, la conversacion pasa a un agente. Nunca corta a un
         // cliente real: los limites estan muy por encima de una charla normal.
@@ -742,8 +749,9 @@ async function processWebhook(body: WebhookPayload) {
               contactPhone: from,
               phoneNumberId: metadata.phone_number_id,
               contactName: existing?.name ?? profileName ?? null,
-              content,
-              mediaNote,
+              content: resumed?.content ?? content,
+              mediaNote: mediaNote ?? resumed?.mediaNote,
+              chatNote: resumed?.chatNote,
             },
             log
           )
