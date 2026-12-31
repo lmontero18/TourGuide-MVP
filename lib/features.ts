@@ -101,6 +101,9 @@ export const FEATURES = {
   // Ficha del cliente: nombre completo, correo, pais y hora del tour, que la IA
   // saca del chat cuando el cliente los manda (pedido de Arenal).
   leadContact: 'beta',
+  // Vista previa antes de mandar un archivo, como en WhatsApp (primera pagina
+  // del PDF, foto en grande) y Word/Excel desde el panel (components/chat/FilePreview).
+  filePreview: 'beta',
 } as const satisfies Record<string, FeatureStage>
 
 export type FeatureKey = keyof typeof FEATURES

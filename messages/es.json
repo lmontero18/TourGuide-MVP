@@ -741,6 +741,8 @@
         "load": "No pudimos cargar la conversación.",
         "fileType": "Solo se pueden enviar fotos (JPG o PNG) y PDFs.",
         "fileTooLarge": "El archivo es muy grande: fotos hasta 5 MB y PDFs hasta 16 MB.",
+        "fileTypeOffice": "Solo se pueden enviar fotos (JPG o PNG), PDF, Word y Excel.",
+        "fileTooLargeOffice": "El archivo es muy grande: fotos hasta 5 MB y documentos hasta 16 MB.",
         "upload": "No pudimos enviar el archivo. Intenta de nuevo."
       },
       "deleteConfirm": "¿Eliminar esta conversación? Se ocultará de la bandeja. Si el cliente vuelve a escribir, reaparece.",
@@ -797,6 +799,17 @@
       "attach": "Adjuntar fotos o PDFs",
       "removeAttachment": "Quitar archivo",
       "captionPlaceholder": "Agrega un mensaje (opcional)…",
+      "filePreview": {
+        "title": "Vista previa del archivo",
+        "attach": "Adjuntar fotos o documentos",
+        "drop": "Suelta aquí tus fotos o documentos",
+        "close": "Quitar archivos",
+        "remove": "Quitar {name}",
+        "comment": "Añade un comentario…",
+        "loading": "Cargando vista previa…",
+        "position": "{n} de {total}",
+        "pages": "{count, plural, one {# página} other {# páginas}}"
+      },
       "sendingFile": "Enviando archivo…",
       "audioPlay": "Reproducir audio",
       "audioPause": "Pausar audio",

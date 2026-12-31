@@ -29,7 +29,7 @@ export async function POST(
   const parsed = bodySchema.safeParse(await request.json().catch(() => null))
   if (!parsed.success) return NextResponse.json({ error: t('invalidInput') }, { status: 400 })
 
-  const spec = outboundMediaSpec(parsed.data.mime)
+  const spec = outboundMediaSpec(parsed.data.mime, true)
   if (!spec) return NextResponse.json({ error: t('fileTypeNotAllowed'), code: 'file_type' }, { status: 400 })
   if (parsed.data.size > spec.maxBytes) {
     return NextResponse.json({ error: t('fileTooLarge'), code: 'file_too_large' }, { status: 413 })
@@ -39,8 +39,13 @@ export async function POST(
   const agent = await getAgentOrg(supabase)
   if (!agent) return NextResponse.json({ error: t('unauthorized') }, { status: 401 })
 
-  if (!hasFeature(await getOrgFeatureFlags(agent.orgId), 'attachments')) {
+  const flags = await getOrgFeatureFlags(agent.orgId)
+  if (!hasFeature(flags, 'attachments')) {
     return NextResponse.json({ error: t('forbidden') }, { status: 403 })
+  }
+  // Word y Excel: solo con el flag.
+  if (!outboundMediaSpec(parsed.data.mime, hasFeature(flags, 'filePreview'))) {
+    return NextResponse.json({ error: t('fileTypeNotAllowed'), code: 'file_type' }, { status: 400 })
   }
 
   // RLS: solo encuentra conversaciones de su org.

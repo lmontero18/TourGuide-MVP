@@ -39,7 +39,7 @@ export async function POST(
   if (!parsed.success) return NextResponse.json({ error: t('invalidInput') }, { status: 400 })
   const { path, mime, filename, caption, attendantId: requestedAttendant } = parsed.data
 
-  const spec = outboundMediaSpec(mime)
+  const spec = outboundMediaSpec(mime, true)
   if (!spec || !path.endsWith(`.${spec.ext}`)) {
     return NextResponse.json({ error: t('fileTypeNotAllowed'), code: 'file_type' }, { status: 400 })
   }
@@ -47,8 +47,13 @@ export async function POST(
   // Flag y path antes de prepareAgentSend: ese paso toma la conversacion.
   const agent = await getAgentOrg(await createClient())
   if (!agent) return NextResponse.json({ error: t('unauthorized') }, { status: 401 })
-  if (!hasFeature(await getOrgFeatureFlags(agent.orgId), 'attachments')) {
+  const flags = await getOrgFeatureFlags(agent.orgId)
+  if (!hasFeature(flags, 'attachments')) {
     return NextResponse.json({ error: t('forbidden') }, { status: 403 })
+  }
+  // Word y Excel: solo con el flag.
+  if (!outboundMediaSpec(mime, hasFeature(flags, 'filePreview'))) {
+    return NextResponse.json({ error: t('fileTypeNotAllowed'), code: 'file_type' }, { status: 400 })
   }
 
   // Solo archivos subidos para ESTA conversacion de SU org (paso 1).
