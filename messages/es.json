@@ -724,6 +724,20 @@
         "typeError": "El sticker tiene que ser una imagen JPG, PNG, WebP o GIF.",
         "sizeError": "La imagen es muy grande: máximo 4 MB."
       },
+      "order": {
+        "title": "Pedido del catálogo",
+        "unnamed": "Producto sin nombre",
+        "which": "¿Qué tour es?",
+        "placeholder": "Elige o escribe el tour",
+        "save": "Guardar",
+        "saving": "Guardando…",
+        "cancel": "Cancelar",
+        "change": "Cambiar el tour: {name}",
+        "changeShort": "Cambiar el tour",
+        "total": "Total del pedido",
+        "qty": "{count, plural, one {# unidad} other {# unidades}}",
+        "error": "No pudimos guardar el tour. Intenta de nuevo."
+      },
       "reactions": {
         "react": "Reaccionar",
         "more": "Más emojis",
@@ -2103,6 +2117,7 @@
     "stickerType": "El sticker tiene que ser una imagen JPG, PNG, WebP o GIF.",
     "stickerTooLarge": "La imagen es muy grande: máximo 4 MB.",
     "stickerGone": "Ese sticker ya no está disponible.",
+    "productNotSaved": "No pudimos guardar el tour. Intenta de nuevo.",
     "notReactable": "WhatsApp no deja reaccionar a este mensaje.",
     "stickerLimit": "Ya tienes {max} stickers. Quita alguno para guardar otro.",
     "stickerDeleteFailed": "No pudimos quitar el sticker. Intenta de nuevo.",
