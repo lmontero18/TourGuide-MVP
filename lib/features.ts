@@ -117,7 +117,7 @@ export const FEATURES = {
   messageReactions: 'beta',
   // Pedido del catalogo de WhatsApp como tarjeta: productos, cantidad, precio y
   // total (messages.order_data). El equipo dice una vez que tour es cada codigo.
-  catalogOrders: 'beta',
+  catalogOrders: 'live',
 } as const satisfies Record<string, FeatureStage>
 
 export type FeatureKey = keyof typeof FEATURES
