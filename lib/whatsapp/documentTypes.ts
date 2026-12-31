@@ -50,6 +50,11 @@ export function documentType(mime: string | undefined, filename: string | undefi
 }
 
 export function matchesType(file: Uint8Array, type: DocumentType): boolean {
+  const starts = (magic: number[]) => magic.every((byte, i) => file[i] === byte)
   const magic = MAGIC[type.ext]
-  return !magic || magic.every((byte, i) => file[i] === byte)
+  if (!magic) return true
+  // Office: uno con contraseña es OLE aunque diga .docx, y un .doc puede ser un
+  // .docx renombrado. Se descargan (no se abren en el navegador), valen los dos.
+  if (magic === ZIP || magic === OLE) return starts(ZIP) || starts(OLE)
+  return starts(magic)
 }

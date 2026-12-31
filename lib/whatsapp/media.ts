@@ -21,6 +21,8 @@ const WEBP_QUALITY = 75
 // Si Graph API se cuelga no podemos bloquear el procesamiento del webhook.
 const LOOKUP_TIMEOUT_MS = 10_000
 const DOWNLOAD_TIMEOUT_MS = 20_000
+// Un documento de hasta 50 MB tarda mas que una foto.
+const DOCUMENT_TIMEOUT_MS = 60_000
 
 // La descarga desde lookaside.fbsbx.com puede devolver error/HTML si la
 // request no trae User-Agent (gotcha conocido de la Cloud API desde Node).
@@ -30,11 +32,11 @@ const MEDIA_HEADERS = (accessToken: string) => ({
 })
 
 // maxBytes: si Meta dice que el archivo es mas grande, no se descarga (un
-// documento puede pesar 100 MB y el bucket corta en 16).
+// documento puede pesar 100 MB y el bucket corta en 50).
 export async function downloadMedia(
   mediaId: string,
   accessToken: string,
-  opts: { maxBytes?: number } = {}
+  opts: { maxBytes?: number; timeoutMs?: number } = {}
 ): Promise<Buffer | null> {
   try {
     const metaRes = await fetch(`${GRAPH_API_BASE}/${mediaId}`, {
@@ -57,14 +59,14 @@ export async function downloadMedia(
       return null
     }
     if (opts.maxBytes && Number(file_size) > opts.maxBytes) {
-      log.info('media too large, not downloaded', { media_id: mediaId, file_size })
+      log.warn('media too large, not downloaded', { media_id: mediaId, file_size })
       return null
     }
 
     // La URL de descarga de Meta expira en ~5 minutos — descargar de inmediato.
     const fileRes = await fetch(url, {
       headers: MEDIA_HEADERS(accessToken),
-      signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS),
+      signal: AbortSignal.timeout(opts.timeoutMs ?? DOWNLOAD_TIMEOUT_MS),
     })
     if (!fileRes.ok) {
       log.error('media download failed', {
@@ -145,9 +147,9 @@ export async function storeChatImage(
 
 // Documento que llega por WhatsApp (del cliente o del celular de la agencia): se
 // guarda tal cual en chat-media para abrirlo desde el chat. Tipos en
-// documentTypes.ts; el bucket corta en 16 MB. Otro tipo, o uno mas grande, queda
+// documentTypes.ts; el bucket corta en 50 MB. Otro tipo, o uno mas grande, queda
 // solo con su nombre.
-const MAX_DOCUMENT_BYTES = 16 * 1024 * 1024
+const MAX_DOCUMENT_BYTES = 50 * 1024 * 1024
 
 export async function storeChatDocument(
   supabase: SupabaseClient,
@@ -157,7 +159,10 @@ export async function storeChatDocument(
 ): Promise<string | null> {
   const type = documentType(doc.mime_type, doc.filename)
   if (!doc.id || !type) return null
-  const file = await downloadMedia(doc.id, accessToken, { maxBytes: MAX_DOCUMENT_BYTES })
+  const file = await downloadMedia(doc.id, accessToken, {
+    maxBytes: MAX_DOCUMENT_BYTES,
+    timeoutMs: DOCUMENT_TIMEOUT_MS,
+  })
   if (!file || file.length > MAX_DOCUMENT_BYTES) return null
   if (!matchesType(file, type)) {
     log.warn('document content does not match its type, not stored', { org_id: orgId, media_id: doc.id, ext: type.ext })
