@@ -120,7 +120,12 @@ export async function describeImage(webp: Buffer): Promise<string | null> {
         },
       ],
     })
-    return res.choices[0]?.message?.content?.trim() || null
+    const message = res.choices[0]?.message
+    const text = message?.content?.trim()
+    // El modelo a veces se niega (caras de personas): "Lo siento, no puedo
+    // ayudar con eso." no es una descripcion y el bot la leia como si lo fuera.
+    if (!text || message?.refusal || /^lo siento\b.*\bno puedo\b/i.test(text)) return null
+    return text
   } catch {
     return null
   }
@@ -198,7 +203,11 @@ export async function storeChatStickerFile(
   original: Buffer
 ): Promise<string | null> {
   const { originalSticker } = await import('@/lib/whatsapp/stickerFile')
-  return storeChatImage(supabase, orgId, (await originalSticker(original)) ?? (await compressImage(original)))
+  const kept = await originalSticker(original)
+  // Si un animado se ve quieto, esto dice si ya llego asi de WhatsApp.
+  const { pages, format } = await sharp(original).metadata()
+  log.info('sticker received', { org_id: orgId, bytes: original.length, format, frames: pages ?? 1, kept: !!kept })
+  return storeChatImage(supabase, orgId, kept ?? (await compressImage(original)))
 }
 
 export async function storeChatSticker(
