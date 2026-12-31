@@ -1,12 +1,14 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useCallback, useEffect } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { createClient } from '@/lib/supabase/client'
 import { queryKeys } from '@/lib/query/keys'
 import type { Message } from '@/types'
 
 const COLUMNS = 'id, conversation_id, role, content, from_bot, channel, media_url, media_type, created_at, delivery_status, delivery_error_code, sender_id, template_name, sender:users!messages_sender_id_fkey(full_name, email)'
+
+const REACTION_COLUMNS = 'wa_message_id, client_reaction, agent_reaction'
 
 // Supabase devuelve como mucho 1000 filas por consulta (max_rows). Se piden los
 // mas recientes: del mas viejo al mas nuevo, un chat con mas de 1000 mensajes
@@ -19,16 +21,17 @@ const MAX_MESSAGES = 1000
 // withAttendant (flag attendants): trae tambien quien estaba atendiendo. Solo
 // con el flag, para que el resto de las orgs no dependa de la tabla nueva. Va
 // en la clave: los flags llegan despues del primer render y hay que recargar.
-export function useMessages(conversationId: string, { withAttendant = false } = {}) {
+// withReactions (flag messageReactions): igual, trae las reacciones.
+export function useMessages(conversationId: string, { withAttendant = false, withReactions = false } = {}) {
   const queryClient = useQueryClient()
-  const key = [...queryKeys.messages(conversationId), withAttendant] as const
+  const key = [...queryKeys.messages(conversationId), withAttendant, withReactions] as const
 
   const { data, isPending } = useQuery({
     queryKey: key,
     queryFn: async () => {
       const { data, error } = await createClient()
         .from('messages')
-        .select(withAttendant ? `${COLUMNS}, attendant:attendants(name)` : COLUMNS)
+        .select([COLUMNS, withAttendant && 'attendant:attendants(name)', withReactions && REACTION_COLUMNS].filter(Boolean).join(', '))
         .eq('conversation_id', conversationId)
         .order('created_at', { ascending: false })
         .limit(MAX_MESSAGES)
@@ -40,7 +43,7 @@ export function useMessages(conversationId: string, { withAttendant = false } = 
   })
 
   useEffect(() => {
-    const cacheKey = [...queryKeys.messages(conversationId), withAttendant]
+    const cacheKey = [...queryKeys.messages(conversationId), withAttendant, withReactions]
     const supabase = createClient()
     const channel = supabase
       .channel(`messages:${conversationId}`)
@@ -73,7 +76,17 @@ export function useMessages(conversationId: string, { withAttendant = false } = 
     return () => {
       supabase.removeChannel(channel)
     }
-  }, [conversationId, queryClient, withAttendant])
+  }, [conversationId, queryClient, withAttendant, withReactions])
 
-  return { messages: data ?? [], loading: isPending }
+  // Reaccion propia: se ve al instante y despues la confirma Realtime.
+  const setAgentReaction = useCallback(
+    (messageId: string, emoji: string | null) => {
+      queryClient.setQueryData<Message[]>([...queryKeys.messages(conversationId), withAttendant, withReactions], (prev) =>
+        prev?.map((m) => (m.id === messageId ? { ...m, agent_reaction: emoji } : m))
+      )
+    },
+    [conversationId, queryClient, withAttendant, withReactions]
+  )
+
+  return { messages: data ?? [], loading: isPending, setAgentReaction }
 }
