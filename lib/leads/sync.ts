@@ -3,6 +3,7 @@ import * as Sentry from '@sentry/nextjs'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { createLogger } from '@/lib/logger'
 import { isBusinessContact } from '@/lib/contacts/business'
+import { hasFeature, type OrgFeatureFlags } from '@/lib/features'
 import { extractLead, type ExtractedLead, type TranscriptLine } from '@/lib/leads/extract'
 import type { LeadDetails, LeadField, LeadStatus } from '@/types'
 
@@ -13,6 +14,9 @@ const THROTTLE_MS = 30 * 1000
 const TRANSCRIPT_MESSAGES = 40
 
 const DETAIL_KEYS: (keyof LeadDetails)[] = ['travel_date', 'group_size', 'quote', 'pickup', 'needs', 'language']
+// Flag leadContact. Los tres primeros son de la persona, no del viaje.
+const PERSON_KEYS: (keyof LeadDetails)[] = ['full_name', 'email', 'country']
+const CONTACT_KEYS: (keyof LeadDetails)[] = [...PERSON_KEYS, 'travel_time']
 // La IA solo avanza por estas etapas; reservado/perdido los marca una persona.
 const AUTO_ORDER: Partial<Record<LeadStatus, number>> = { new: 0, contacted: 1, qualified: 2 }
 
@@ -96,7 +100,7 @@ async function maybeReopen(
 ) {
   const { data: closed } = await service
     .from('leads')
-    .select('id, closed_at, extracted_at')
+    .select('id, closed_at, extracted_at, metadata')
     .eq('conversation_id', conv.id)
     .order('created_at', { ascending: false })
     .limit(1)
@@ -118,7 +122,7 @@ async function maybeReopen(
       .gt('created_at', closed.closed_at)
       .order('created_at', { ascending: true })
       .limit(TRANSCRIPT_MESSAGES),
-    service.from('organizations').select('tours, bot_config').eq('id', conv.org_id).single(),
+    service.from('organizations').select('tours, bot_config, is_beta, features').eq('id', conv.org_id).single(),
   ])
   const transcript = (msgs ?? []) as TranscriptLine[]
   if (!transcript.some((m) => m.role === 'user')) return
@@ -126,7 +130,8 @@ async function maybeReopen(
   const timezone = (org?.bot_config as { timezone?: string } | null)?.timezone || 'America/Managua'
   const today = new Intl.DateTimeFormat('es', { timeZone: timezone, dateStyle: 'full' }).format(new Date())
   const tourNames = ((org?.tours ?? []) as { name?: string }[]).map((t) => t.name?.trim()).filter((n): n is string => !!n)
-  const extracted = await extractLead({ transcript, tourNames, today, timezone, note: REOPEN_NOTE })
+  const contact = hasFeature(org as OrgFeatureFlags | null, 'leadContact')
+  const extracted = await extractLead({ transcript, tourNames, today, timezone, note: REOPEN_NOTE, contact })
 
   // Marca el chequeo en el lead cerrado para no releer lo mismo.
   await service.from('leads').update({ extracted_at: new Date().toISOString() }).eq('id', closed.id)
@@ -136,6 +141,12 @@ async function maybeReopen(
 
   const metadata: LeadDetails = {}
   for (const key of DETAIL_KEYS) metadata[key] = extracted[key] ?? null
+  if (contact) {
+    // El viaje es nuevo, la persona es la misma: no hay que pedirle todo otra vez.
+    const before = (closed.metadata ?? {}) as LeadDetails
+    for (const key of PERSON_KEYS) metadata[key] = extracted[key] ?? before[key] ?? null
+    metadata.travel_time = extracted.travel_time ?? null
+  }
   const { error } = await service.from('leads').insert({
     org_id: conv.org_id,
     contact_id: conv.contact_id,
@@ -204,7 +215,7 @@ export async function refreshLead(
 
     const [{ data: msgs }, { data: org }] = await Promise.all([
       msgQuery.order('created_at', { ascending: false }).limit(TRANSCRIPT_MESSAGES),
-      service.from('organizations').select('tours, bot_config').eq('id', conv.org_id).single(),
+      service.from('organizations').select('tours, bot_config, is_beta, features').eq('id', conv.org_id).single(),
     ])
     const transcript = ((msgs ?? []) as TranscriptLine[]).reverse()
     if (!transcript.some((m) => m.role === 'user')) return
@@ -213,7 +224,8 @@ export async function refreshLead(
     const today = new Intl.DateTimeFormat('es', { timeZone: timezone, dateStyle: 'full' }).format(new Date())
     const tourNames = ((org?.tours ?? []) as { name?: string }[]).map((t) => t.name?.trim()).filter((n): n is string => !!n)
 
-    const extracted = await extractLead({ transcript, tourNames, today, timezone })
+    const contactOn = hasFeature(org as OrgFeatureFlags | null, 'leadContact')
+    const extracted = await extractLead({ transcript, tourNames, today, timezone, contact: contactOn })
 
     // Lo que edito una persona manda: la IA no pisa campos bloqueados. En la
     // actualizacion automatica un null de la IA no borra un dato que ya
@@ -226,6 +238,14 @@ export async function refreshLead(
 
     const metadata: LeadDetails = { ...(lead.metadata ?? {}) }
     for (const key of DETAIL_KEYS) metadata[key] = keep(key, lead.metadata?.[key], extracted[key] ?? null)
+    if (contactOn) {
+      for (const key of CONTACT_KEYS) {
+        // Los de la persona pueden venir de una reserva anterior, que la IA no
+        // lee: "Actualizar con IA" no los borra.
+        const prev = lead.metadata?.[key]
+        metadata[key] = keep(key, prev, extracted[key] ?? (PERSON_KEYS.includes(key) ? (prev ?? null) : null))
+      }
+    }
 
     const { error } = await service
       .from('leads')

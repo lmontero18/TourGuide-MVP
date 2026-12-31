@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { fetchLeadsForExport } from "@/hooks/useLeads";
+import { useAuth } from "@/hooks/useAuth";
+import { hasFeature } from "@/lib/features";
 import { downloadCsv } from "@/lib/csv";
 import { Download } from "lucide-react";
 import { Button } from "@/components/ui/tourfy";
@@ -28,6 +30,7 @@ export default function LeadsExport() {
   const t = useTranslations("dashboard.leads.export");
   const tL = useTranslations("dashboard.leads");
   const locale = useLocale();
+  const { featureFlags } = useAuth();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -51,11 +54,13 @@ export default function LeadsExport() {
         return;
       }
       const date = (iso: string | null) => (iso ? new Date(iso).toLocaleString(locale, { dateStyle: "short", timeStyle: "short" }) : "");
+      const extra = hasFeature(featureFlags, "leadContact") ? (["travel_time", "full_name", "email", "country"] as const) : [];
       const header = [
         t("cols.created"), t("cols.name"), t("cols.phone"), t("cols.stage"), t("cols.temperature"),
         tL("fields.tour_interest"), tL("fields.travel_date"), tL("fields.group_size"), tL("fields.quote"),
         tL("fields.pickup"), tL("fields.needs"), tL("fields.language"), tL("summary"), tL("fields.next_step"),
         t("cols.amount"), t("cols.currency"), t("cols.closed"), t("cols.agent"),
+        ...extra.map((k) => tL(`fields.${k}`)),
       ];
       const temp = { browsing: "cold", quoting: "warm", ready: "hot" } as const;
       const body = rows.map((l) => [
@@ -77,6 +82,7 @@ export default function LeadsExport() {
         l.amount != null ? (l.currency ?? "USD") : "",
         date(l.closed_at),
         l.conversation?.assigned_agent?.full_name || l.conversation?.assigned_agent?.email || "",
+        ...extra.map((k) => l.metadata?.[k] ?? ""),
       ]);
       const stamp = new Date().toISOString().slice(0, 10);
       downloadCsv(`${t("filename")}-${period.key}-${stamp}.csv`, [header, ...body]);

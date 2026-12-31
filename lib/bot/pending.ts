@@ -88,3 +88,14 @@ export function waitingSince(messageAt: string, last: BotReturn | null): number 
   if (!last || back <= at) return at
   return last.type === 'reopened' ? null : back
 }
+
+const TEAM_WINDOW_MS = 24 * 60 * 60_000
+
+/**
+ * Si un chat en pausa sigue siendo del equipo: en las ultimas 24 h alguien le
+ * escribio al cliente, lo tomo, o el bot se lo paso. `times`: lo ultimo de cada
+ * cosa, o null si nunca paso.
+ */
+export function teamIsAttending(times: (string | null | undefined)[], now: number = Date.now()): boolean {
+  return times.some((t) => !!t && now - Date.parse(t) < TEAM_WINDOW_MS)
+}
