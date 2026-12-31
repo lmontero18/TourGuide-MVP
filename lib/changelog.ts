@@ -31,6 +31,19 @@ export const CHANGELOG: ChangelogEntry[] = [
     },
   },
   {
+    id: 'chat-documents',
+    date: '2026-12-31T15:50:00Z',
+    href: '/conversations',
+    es: {
+      title: 'Abre Word y Excel desde el chat',
+      body: 'Los documentos que te mandan por WhatsApp (Word, Excel, PowerPoint y más) ahora se pueden descargar desde la conversación. Antes solo se abrían los PDF.',
+    },
+    en: {
+      title: 'Open Word and Excel files from the chat',
+      body: 'Documents you get on WhatsApp (Word, Excel, PowerPoint and more) can now be downloaded from the conversation. Before, only PDFs could be opened.',
+    },
+  },
+  {
     id: 'inbox-newest-first',
     date: '2026-12-30T23:00:00Z',
     href: '/conversations',

@@ -10,6 +10,7 @@ import 'server-only'
 import sharp from 'sharp'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { createLogger } from '@/lib/logger'
+import { documentType, matchesType } from './documentTypes'
 
 const log = createLogger({ module: 'whatsapp/media' })
 
@@ -142,34 +143,30 @@ export async function storeChatImage(
   return path
 }
 
-// PDF que llega por WhatsApp (del cliente o del celular de la agencia): se
-// guarda tal cual en chat-media para abrirlo desde el chat, como los que manda
-// un agente (CODE-194). El bucket solo acepta PDF entre los documentos y corta
-// en 16 MB: otro tipo o un PDF mas grande queda como "[Documento: x]".
-const MAX_PDF_BYTES = 16 * 1024 * 1024
+// Documento que llega por WhatsApp (del cliente o del celular de la agencia): se
+// guarda tal cual en chat-media para abrirlo desde el chat. Tipos en
+// documentTypes.ts; el bucket corta en 16 MB. Otro tipo, o uno mas grande, queda
+// solo con su nombre.
+const MAX_DOCUMENT_BYTES = 16 * 1024 * 1024
 
-export function isPdf(mime: string | undefined, filename: string | undefined): boolean {
-  return mime === 'application/pdf' || /\.pdf$/i.test(filename ?? '')
-}
-
-export async function storeChatPdf(
+export async function storeChatDocument(
   supabase: SupabaseClient,
   orgId: string,
-  mediaId: string,
+  doc: { id?: string; mime_type?: string; filename?: string },
   accessToken: string
 ): Promise<string | null> {
-  const file = await downloadMedia(mediaId, accessToken, { maxBytes: MAX_PDF_BYTES })
-  if (!file || file.length > MAX_PDF_BYTES) return null
-  if (file.subarray(0, 5).toString('latin1') !== '%PDF-') {
-    log.warn('document is not a pdf, not stored', { org_id: orgId, media_id: mediaId })
+  const type = documentType(doc.mime_type, doc.filename)
+  if (!doc.id || !type) return null
+  const file = await downloadMedia(doc.id, accessToken, { maxBytes: MAX_DOCUMENT_BYTES })
+  if (!file || file.length > MAX_DOCUMENT_BYTES) return null
+  if (!matchesType(file, type)) {
+    log.warn('document content does not match its type, not stored', { org_id: orgId, media_id: doc.id, ext: type.ext })
     return null
   }
-  const path = `${orgId}/${crypto.randomUUID()}.pdf`
-  const { error } = await supabase.storage
-    .from('chat-media')
-    .upload(path, file, { contentType: 'application/pdf' })
+  const path = `${orgId}/${crypto.randomUUID()}.${type.ext}`
+  const { error } = await supabase.storage.from('chat-media').upload(path, file, { contentType: type.mime })
   if (error) {
-    log.error('chat-media pdf upload failed', { error, org_id: orgId })
+    log.error('chat-media document upload failed', { error, org_id: orgId, ext: type.ext })
     return null
   }
   return path
