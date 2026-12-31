@@ -5,85 +5,82 @@ import { Button } from "@/components/ui/tourfy";
 import { useLayoutEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { OUTBOUND_ACCEPT, outboundMediaSpec } from "@/lib/whatsapp/outboundMedia";
+import FilePreview from "./FilePreview";
+import { MAX_FILES, useAttachments } from "@/hooks/useAttachments";
+import { outboundAccept } from "@/lib/whatsapp/outboundMedia";
 
 // ~8 lineas de text-sm (20px) + padding.
 const MAX_HEIGHT = 180;
-// Tope por envio, como WhatsApp Web.
-const MAX_FILES = 10;
-
-interface Attachment {
-  id: string;
-  file: File;
-  // Miniatura (solo imagenes); se libera al quitarla.
-  url: string | null;
-}
 
 interface ChatInputProps {
   onSend: (message: string) => void;
   // Si viene, se pueden adjuntar fotos y PDFs (CODE-194): clip, arrastrar o
   // pegar. Al enviar la bandeja se vacia y el chat muestra el envio.
   onSendFiles?: (files: File[], caption: string) => void;
+  // Flag filePreview: los archivos se ven en grande antes de mandarlos y se
+  // aceptan Word y Excel. Sin el flag, miniaturas arriba de la caja.
+  filePreview?: boolean;
   disabled?: boolean;
   placeholder?: string;
   // Otro boton al lado del clip (stickers).
   extraAction?: React.ReactNode;
 }
 
-export default function ChatInput({ onSend, onSendFiles, disabled, placeholder, extraAction }: ChatInputProps) {
+export default function ChatInput({ onSend, onSendFiles, filePreview = false, disabled, placeholder, extraAction }: ChatInputProps) {
   const t = useTranslations("dashboard.chat");
   const [value, setValue] = useState("");
-  const [files, setFiles] = useState<Attachment[]>([]);
+  const { files, add, remove: removeFile, clear } = useAttachments(filePreview);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
   const ref = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const canAttach = !!onSendFiles && !disabled;
+  const previewing = filePreview && files.length > 0;
 
   // Crece con el texto hasta MAX_HEIGHT y despues scrollea adentro (CODE-192).
-  // Al enviar, value vuelve a "" y la altura vuelve a la minima.
+  // Al enviar, value vuelve a "" y la altura vuelve a la minima. Al cerrar la
+  // vista previa la caja se monta de nuevo y hay que medirla otra vez.
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
     el.style.height = "auto";
     el.style.height = `${Math.min(el.scrollHeight, MAX_HEIGHT)}px`;
-  }, [value]);
+  }, [value, previewing]);
 
   const addFiles = (list: FileList | File[]) => {
-    const all = Array.from(list);
-    // Tipo o tamaño invalido: se avisa al agregarlo, no al enviar.
-    const picked = all.filter((f) => {
-      const spec = outboundMediaSpec(f.type);
-      return spec && f.size <= spec.maxBytes;
-    });
-    if (picked.length < all.length) {
-      toast.error(all.some((f) => !outboundMediaSpec(f.type)) ? t("errors.fileType") : t("errors.fileTooLarge"));
-    }
-    if (!picked.length) return;
-    setFiles((prev) => [
-      ...prev,
-      ...picked.slice(0, MAX_FILES - prev.length).map((file) => ({
-        id: crypto.randomUUID(),
-        file,
-        url: file.type.startsWith("image/") ? URL.createObjectURL(file) : null,
-      })),
-    ]);
+    const { added, rejected } = add(list);
+    if (rejected === "type") toast.error(t(filePreview ? "errors.fileTypeOffice" : "errors.fileType"));
+    if (rejected === "size") toast.error(t(filePreview ? "errors.fileTooLargeOffice" : "errors.fileTooLarge"));
+    if (added.length) setSelectedId(added[0].id);
   };
 
-  const removeFile = (id: string) =>
-    setFiles((prev) => {
-      const gone = prev.find((a) => a.id === id);
-      if (gone?.url) URL.revokeObjectURL(gone.url);
-      return prev.filter((a) => a.id !== id);
-    });
+  const pasteFiles = (e: React.ClipboardEvent) => {
+    if (!canAttach || !e.clipboardData.files.length) return;
+    e.preventDefault();
+    addFiles(e.clipboardData.files);
+  };
+
+  // Al quitar el que se esta viendo queda el de al lado.
+  const removeFromPreview = (id: string) => {
+    const i = files.findIndex((a) => a.id === id);
+    if (id === selectedId) setSelectedId((files[i + 1] ?? files[i - 1])?.id ?? null);
+    removeFile(id);
+  };
+
+  // Cierra la vista previa: el texto escrito queda en la caja.
+  const closePreview = () => {
+    clear();
+    requestAnimationFrame(() => ref.current?.focus());
+  };
 
   const handleSend = () => {
     if (disabled) return;
     if (files.length && onSendFiles) {
       // Las miniaturas de la bandeja se liberan: el chat usa sus propias.
-      files.forEach((a) => a.url && URL.revokeObjectURL(a.url));
       onSendFiles(files.map((a) => a.file), value.trim());
-      setFiles([]);
+      clear();
       setValue("");
+      if (filePreview) requestAnimationFrame(() => ref.current?.focus());
       return;
     }
     if (!value.trim()) return;
@@ -93,7 +90,8 @@ export default function ChatInput({ onSend, onSendFiles, disabled, placeholder, 
 
   return (
     <div
-      className="relative"
+      // Con la vista previa abierta, ella se ubica sobre todo el chat (ChatWindow).
+      className={previewing ? undefined : "relative"}
       style={{ padding: "12px 20px 20px", boxShadow: dragging ? "inset 0 0 0 2px var(--focus)" : undefined }}
       onDragOver={(e) => {
         if (!canAttach || !e.dataTransfer.types.includes("Files")) return;
@@ -112,11 +110,11 @@ export default function ChatInput({ onSend, onSendFiles, disabled, placeholder, 
     >
       {dragging && (
         <div className="label pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-surface-3/95 text-fg">
-          {t("dropFiles")}
+          {t(filePreview ? "filePreview.drop" : "dropFiles")}
         </div>
       )}
 
-      {files.length > 0 && (
+      {!filePreview && files.length > 0 && (
         <div className="mb-2 flex gap-2 overflow-x-auto pb-1">
           {files.map((a) => (
             <div
@@ -157,63 +155,76 @@ export default function ChatInput({ onSend, onSendFiles, disabled, placeholder, 
         </div>
       )}
 
-      <div className="tf-input tf-composer">
-        {onSendFiles && (
-          <>
-            <input
-              ref={fileRef}
-              type="file"
-              multiple
-              accept={OUTBOUND_ACCEPT}
-              hidden
-              onChange={(e) => {
-                if (e.target.files) addFiles(e.target.files);
-                e.target.value = "";
-              }}
-            />
+      {onSendFiles && (
+        <input
+          ref={fileRef}
+          type="file"
+          multiple
+          accept={outboundAccept(filePreview)}
+          hidden
+          onChange={(e) => {
+            if (e.target.files) addFiles(e.target.files);
+            e.target.value = "";
+          }}
+        />
+      )}
+
+      {previewing ? (
+        <FilePreview
+          files={files}
+          selectedId={selectedId}
+          onSelect={setSelectedId}
+          onRemove={removeFromPreview}
+          onAdd={() => fileRef.current?.click()}
+          onClose={closePreview}
+          onSend={handleSend}
+          caption={value}
+          onCaptionChange={setValue}
+          onPaste={pasteFiles}
+          disabled={disabled}
+        />
+      ) : (
+        <div className="tf-input tf-composer">
+          {onSendFiles && (
             <Button
               variant="ghost"
               iconOnly
               icon={Paperclip}
               onClick={() => fileRef.current?.click()}
               disabled={disabled || files.length >= MAX_FILES}
-              aria-label={t("attach")}
-              title={t("attach")}
+              aria-label={t(filePreview ? "filePreview.attach" : "attach")}
+              title={t(filePreview ? "filePreview.attach" : "attach")}
             />
-          </>
-        )}
-        {extraAction}
-        <textarea
-          ref={ref}
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && !e.shiftKey) {
-              e.preventDefault();
-              handleSend();
-            }
-          }}
-          onPaste={(e) => {
-            if (!canAttach || !e.clipboardData.files.length) return;
-            e.preventDefault();
-            addFiles(e.clipboardData.files);
-          }}
-          placeholder={files.length ? t("captionPlaceholder") : placeholder || t("typePlaceholder")}
-          disabled={disabled}
-          rows={1}
-          aria-label={t("messageLabel")}
-          className="tf-composer-text"
-        />
-        <Button
-          variant="primary"
-          iconOnly
-          icon={Send}
-          onClick={handleSend}
-          disabled={disabled || (!value.trim() && !files.length)}
-          aria-label={t("send")}
-          title={t("send")}
-        />
-      </div>
+          )}
+          {extraAction}
+          <textarea
+            ref={ref}
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                handleSend();
+              }
+            }}
+            onPaste={pasteFiles}
+            placeholder={files.length ? t("captionPlaceholder") : placeholder || t("typePlaceholder")}
+            disabled={disabled}
+            rows={1}
+            aria-label={t("messageLabel")}
+            className="tf-composer-text"
+          />
+          <Button
+            variant="primary"
+            iconOnly
+            icon={Send}
+            onClick={handleSend}
+            disabled={disabled || (!value.trim() && !files.length)}
+            aria-label={t("send")}
+            title={t("send")}
+          />
+        </div>
+      )}
     </div>
   );
 }

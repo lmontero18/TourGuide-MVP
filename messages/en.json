@@ -738,6 +738,8 @@
         "load": "We couldn't load the conversation.",
         "fileType": "You can only send photos (JPG or PNG) and PDFs.",
         "fileTooLarge": "The file is too large: photos up to 5 MB and PDFs up to 16 MB.",
+        "fileTypeOffice": "You can only send photos (JPG or PNG), PDF, Word and Excel files.",
+        "fileTooLargeOffice": "The file is too large: photos up to 5 MB and documents up to 16 MB.",
         "upload": "We couldn't send the file. Please try again."
       },
       "deleteConfirm": "Delete this conversation? It will be hidden from the inbox. If the customer writes again, it comes back.",
@@ -794,6 +796,17 @@
       "attach": "Attach photos or PDFs",
       "removeAttachment": "Remove file",
       "captionPlaceholder": "Add a message (optional)...",
+      "filePreview": {
+        "title": "File preview",
+        "attach": "Attach photos or documents",
+        "drop": "Drop your photos or documents here",
+        "close": "Remove files",
+        "remove": "Remove {name}",
+        "comment": "Add a comment…",
+        "loading": "Loading preview…",
+        "position": "{n} of {total}",
+        "pages": "{count, plural, one {# page} other {# pages}}"
+      },
       "sendingFile": "Sending file...",
       "audioPlay": "Play voice note",
       "audioPause": "Pause voice note",
