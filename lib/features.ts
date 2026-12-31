@@ -86,6 +86,8 @@ export const FEATURES = {
   // Al devolverle un chat, el bot contesta lo que el cliente dejo pendiente
   // (lib/bot/answerPending.ts). Antes solo contestaba el mensaje siguiente.
   answerOnReturn: 'beta',
+  // Menu del chat: "Marcar como no leido" (conversation_reads.marked_unread).
+  markUnread: 'beta',
 } as const satisfies Record<string, FeatureStage>
 
 export type FeatureKey = keyof typeof FEATURES

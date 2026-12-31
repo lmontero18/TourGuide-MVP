@@ -796,6 +796,8 @@
       "yesterday": "Ayer",
       "businessBadge": "Negocio",
       "businessHint": "Contacto de negocio: el bot no le responde y no se crea lead.",
+      "markUnread": "Marcar como no leído",
+      "markedUnread": "Quedó como no leído.",
       "markBusiness": "Es un negocio (apagar bot)",
       "markCustomer": "Es un cliente",
       "markedBusiness": "Marcado como negocio. El bot no le va a responder.",

@@ -12,6 +12,7 @@ import { HtmlTheme } from "@/components/layout/ThemeToggle";
 import type { AppTheme } from "@/components/layout/theme";
 import UsageTracker from "@/components/usage/UsageTracker";
 import AttendantPicker from "@/components/team/AttendantPicker";
+import { activeConversationId } from "@/lib/conversations/path";
 
 interface DashboardShellProps {
   theme: AppTheme;
@@ -24,7 +25,7 @@ export default function DashboardShell({ theme, children }: DashboardShellProps)
   // En el celular el chat abierto ocupa toda la pantalla (como WhatsApp): sin
   // barra de abajo, que taparia el campo para escribir.
   const pathname = usePathname();
-  const inChat = /^\/conversations\/[^/]+/.test(pathname);
+  const inChat = activeConversationId(pathname) !== null;
   // Conversaciones ocupa toda la altura (bandeja y chat con su propio scroll);
   // el resto de las pantallas scrollea en main.
   const fullHeight = pathname.startsWith("/conversations");
