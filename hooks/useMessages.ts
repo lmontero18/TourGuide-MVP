@@ -8,6 +8,12 @@ import type { Message } from '@/types'
 
 const COLUMNS = 'id, conversation_id, role, content, from_bot, channel, media_url, media_type, created_at, delivery_status, delivery_error_code, sender_id, template_name, sender:users!messages_sender_id_fkey(full_name, email)'
 
+// Supabase devuelve como mucho 1000 filas por consulta (max_rows). Se piden los
+// mas recientes: del mas viejo al mas nuevo, un chat con mas de 1000 mensajes
+// (historial importado) se quedaba sin los de hoy y con la ventana de 24 h
+// cerrada. Los anteriores a estos no se muestran.
+const MAX_MESSAGES = 1000
+
 // Mensajes de una conversacion: carga inicial con TanStack Query (volver a
 // una conversacion ya abierta es instantaneo) + los nuevos por Realtime.
 // withAttendant (flag attendants): trae tambien quien estaba atendiendo. Solo
@@ -24,9 +30,10 @@ export function useMessages(conversationId: string, { withAttendant = false } = 
         .from('messages')
         .select(withAttendant ? `${COLUMNS}, attendant:attendants(name)` : COLUMNS)
         .eq('conversation_id', conversationId)
-        .order('created_at', { ascending: true })
+        .order('created_at', { ascending: false })
+        .limit(MAX_MESSAGES)
       if (error) throw error
-      return (data ?? []) as unknown as Message[]
+      return ((data ?? []) as unknown as Message[]).reverse()
     },
     // Realtime ya trae los nuevos: no refetch al volver a la pestaña.
     refetchOnWindowFocus: false,
