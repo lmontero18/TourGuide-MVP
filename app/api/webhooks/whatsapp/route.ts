@@ -21,14 +21,12 @@ import {
   type WebhookPayload,
 } from '@/lib/whatsapp/schemas'
 import { checkRateLimit } from '@/lib/ratelimit'
-import { createLogger, type Logger } from '@/lib/logger'
-import { DEFAULT_TIMEZONE, handoffTimeNote, isOpenNow } from '@/lib/bot/businessHours'
-import { greetingMoment, greetingNote, type ChatMessage } from '@/lib/bot/greeting'
+import { createLogger } from '@/lib/logger'
+import { DEFAULT_TIMEZONE, isOpenNow } from '@/lib/bot/businessHours'
 import type { BotConfig } from '@/types'
-import { hasFeature, hasProFeature, orgHasFeature, type OrgFeatureFlags } from '@/lib/features'
+import { hasFeature, orgHasFeature, type OrgFeatureFlags } from '@/lib/features'
 import { isPlaceholder, noticeContent, orderContent, reactionContent } from '@/lib/whatsapp/placeholders'
-import { buildSystemPrompt } from '@/lib/bot/systemPrompt'
-import { leadContext, type LeadCard } from '@/lib/bot/leadContext'
+import { askBot } from '@/lib/bot/askBot'
 
 function getServiceClient() {
   return createClient(
@@ -155,58 +153,6 @@ export async function POST(request: NextRequest) {
   })
 
   return NextResponse.json({ status: 'ok' }, { status: 200 })
-}
-
-async function callN8nBot(
-  params: {
-    org_id: string
-    conversation_id: string
-    contact_phone: string
-    phone_number_id: string
-    access_token: string
-    message: string
-    system_prompt: string
-    n8n_secret: string
-    callback_base_url: string
-  },
-  log: Logger
-) {
-  const url = process.env.N8N_WEBHOOK_URL
-  if (!url) {
-    log.warn('N8N_WEBHOOK_URL not set — bot call skipped')
-    return
-  }
-  try {
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Webhook-Secret': process.env.N8N_WEBHOOK_SECRET ?? '',
-      },
-      body: JSON.stringify(params),
-      // Si N8N se cuelga no podemos bloquear el after() del webhook.
-      signal: AbortSignal.timeout(15_000),
-    })
-    if (!res.ok) {
-      log.error('callN8nBot: N8N returned non-2xx', {
-        status: res.status,
-        conversation_id: params.conversation_id,
-      })
-      Sentry.captureMessage('callN8nBot: N8N returned non-2xx', {
-        level: 'error',
-        tags: { route: 'webhooks/whatsapp', org_id: params.org_id },
-        extra: { status: res.status },
-      })
-    }
-  } catch (error) {
-    // El bot no respondera este mensaje — critico para el producto, pero no
-    // se relanza: el lote puede traer mas mensajes. El chat queda sin
-    // leer en el celular de la agencia (solo save-bot-reply lo marca).
-    log.error('callN8nBot failed', { error, conversation_id: params.conversation_id })
-    Sentry.captureException(error, {
-      tags: { route: 'webhooks/whatsapp', org_id: params.org_id },
-    })
-  }
 }
 
 async function processWebhook(body: WebhookPayload) {
@@ -788,130 +734,16 @@ async function processWebhook(body: WebhookPayload) {
         }
 
         if (conversation.bot_active && content && !placeholder && !brake && !teamHours) {
-          const [{ data: org }, { data: lead }, { data: recent }, { count: pickupTours }] = await Promise.all([
-            supabase
-              .from('organizations')
-              .select('prompt, bot_config, is_beta, features, plan')
-              .eq('id', waAccount.org_id)
-              .single(),
-            // Ficha del lead abierto: ver lib/bot/leadContext.ts. Si falla, el
-            // bot responde igual sin ella.
-            supabase
-              .from('leads')
-              .select('tour_interest, metadata')
-              .eq('conversation_id', conversation.id)
-              .not('status', 'in', '(converted,lost)')
-              .order('created_at', { ascending: false })
-              .limit(1)
-              .maybeSingle(),
-            // Saludo inicial / bienvenida de vuelta (flag botGreeting): la
-            // charla de ahora y lo que hubo antes. Ver lib/bot/greeting.ts.
-            supabase
-              .from('messages')
-              .select('role, created_at')
-              .eq('conversation_id', conversation.id)
-              .order('created_at', { ascending: false })
-              .limit(30),
-            // Recogidas cargadas: sin ninguna, el bot no tiene donde buscar la
-            // hora y responde como Starter (el equipo confirma y pasa).
-            supabase
-              .from('pickup_tours')
-              .select('tour_id', { count: 'exact', head: true })
-              .eq('org_id', waAccount.org_id),
-          ])
-          const leadNote = leadContext(lead as LeadCard | null)
-          const greetCfg = org?.bot_config as BotConfig | null
-          const greetNote = hasFeature(org as OrgFeatureFlags | null, 'botGreeting')
-            ? greetingNote({
-                moment: greetingMoment((recent ?? []) as ChatMessage[]),
-                greeting: greetCfg?.greeting,
-                welcomeBack: greetCfg?.welcome_back === true,
-                contactName: existing?.name ?? profileName ?? null,
-              })
-            : ''
-
-          const { getMessagingToken } = await import('@/lib/whatsapp/token')
-          const tok = getMessagingToken()
-
-          // Desde CODE-151 el token central es la UNICA fuente (ya no hay fallback
-          // a whatsapp_accounts.access_token). Si falta el env var, n8n recibe un
-          // Bearer vacio y Graph responde 401: el bot deja de contestar sin que
-          // nada mas lo delate. Que sea ruidoso.
-          if (!tok) {
-            log.error('META_SYSTEM_USER_TOKEN not configured — el bot no puede responder')
-            Sentry.captureMessage('META_SYSTEM_USER_TOKEN missing', {
-              level: 'fatal',
-              tags: { route: 'webhooks/whatsapp', org_id: waAccount.org_id },
-            })
-          }
-
-          // Hora actual en la timezone de la org: se pega al system_prompt
-          // por-request (no se persiste) para que el bot pueda informar
-          // cuando derive a un humano — ver lib/bot/compilePrompt.ts.
-          // timezone es user-configurable y no se valida contra IANA en el
-          // schema del API — un valor invalido no debe tumbar la respuesta
-          // del bot, solo perder el contexto de hora (fallback al default).
-          const orgTimezone = (org?.bot_config as BotConfig | null)?.timezone || DEFAULT_TIMEZONE
-          let nowFormatted: string
-          try {
-            nowFormatted = new Intl.DateTimeFormat('es', {
-              weekday: 'long',
-              hour: '2-digit',
-              minute: '2-digit',
-              hour12: false,
-              timeZone: orgTimezone,
-            }).format(new Date())
-          } catch (error) {
-            log.warn('invalid bot_config.timezone, falling back to default', {
-              timezone: orgTimezone,
-              error,
-            })
-            nowFormatted = new Intl.DateTimeFormat('es', {
-              weekday: 'long',
-              hour: '2-digit',
-              minute: '2-digit',
-              hour12: false,
-              timeZone: DEFAULT_TIMEZONE,
-            }).format(new Date())
-          }
-          // Abierto/cerrado y cuando abre, calculado aca (no por el modelo): el
-          // bot lo usa al pasar con el equipo. Ver lib/bot/businessHours.ts.
-          const businessHours = (org?.bot_config as BotConfig | null)?.business_hours
-          let timeNote: string
-          try {
-            timeNote = handoffTimeNote(businessHours, orgTimezone)
-          } catch {
-            timeNote = handoffTimeNote(businessHours, DEFAULT_TIMEZONE)
-          }
-          // Pro con horas cargadas: get_pickup_times. Sin horas o en Starter: el
-          // equipo confirma la hora y pasa. Visto en Agencia Test (10/12): con
-          // hoteles cargados pero sin horas, el bot buscaba, no encontraba nada y
-          // prometia que el equipo confirmaba sin pasar la conversacion.
-          const pickupsOn = hasFeature(org as OrgFeatureFlags | null, 'pickups')
-          const pickupsLoaded = (pickupTours ?? 0) > 0
-          const systemPrompt = buildSystemPrompt({
-            orgPrompt: org?.prompt ?? null,
-            availabilityReply: hasFeature(org as OrgFeatureFlags | null, 'availabilityReply'),
-            pickups: pickupsOn ? (hasProFeature(org as OrgFeatureFlags | null, 'pickups') && pickupsLoaded ? 'pro' : 'starter') : null,
-            leadNote,
-            greetNote,
-            nowFormatted,
-            timeNote,
-            content,
-            mediaNote,
-          })
-
-          await callN8nBot(
+          await askBot(
+            supabase,
             {
-              org_id: waAccount.org_id,
-              conversation_id: conversation.id,
-              contact_phone: from,
-              phone_number_id: metadata.phone_number_id,
-              access_token: tok,
-              message: content,
-              system_prompt: systemPrompt,
-              n8n_secret: process.env.N8N_INTERNAL_SECRET ?? '',
-              callback_base_url: process.env.TOURGUIDE_API_URL ?? '',
+              orgId: waAccount.org_id,
+              conversationId: conversation.id,
+              contactPhone: from,
+              phoneNumberId: metadata.phone_number_id,
+              contactName: existing?.name ?? profileName ?? null,
+              content,
+              mediaNote,
             },
             log
           )
