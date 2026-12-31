@@ -21,6 +21,7 @@ import { useConversationControl } from "@/hooks/useConversationControl";
 import { useAuth } from "@/hooks/useAuth";
 import { AttendantRequiredError, useSendChatFile } from "@/hooks/useSendChatFile";
 import { useStickers, type StickerWithUrl } from "@/hooks/useStickers";
+import { useQuickReplies } from "@/hooks/useQuickReplies";
 import { useAttendant } from "@/hooks/useAttendant";
 import { AttendantBar } from "@/components/team/AttendantPicker";
 import { useConversationsContext } from "@/components/providers/ConversationsProvider";
@@ -125,6 +126,7 @@ export default function ChatWindow({
   const canSticker = hasFeature(featureFlags, "stickers");
   const stickers = useStickers(canSticker);
   const [stickerSaves, setStickerSaves] = useState<Record<string, "saving" | "saved" | undefined>>({});
+  const quickReplies = useQuickReplies();
   // Quien esta atendiendo (flag attendants): sin nombre no se escribe.
   const attendant = useAttendant();
   const needsAttendant = attendant.enabled && !attendant.current;
@@ -675,6 +677,7 @@ export default function ChatWindow({
           <ChatInput
             onSend={handleSend}
             onSendFiles={canAttach ? handleSendFiles : undefined}
+            quickReplies={quickReplies.enabled ? quickReplies : undefined}
             filePreview={filePreview}
             extraAction={
               canSticker && (
@@ -698,7 +701,7 @@ export default function ChatWindow({
                 ? t("takeControlPlaceholder")
                 : heldByOther && assignee
                   ? t("heldByOtherPlaceholder", { name: assignee.name })
-                  : t("typePlaceholder")
+                  : t(quickReplies.enabled ? "typePlaceholderQuick" : "typePlaceholder")
             }
           />
         </>

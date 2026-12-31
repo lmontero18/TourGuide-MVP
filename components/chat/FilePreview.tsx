@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { FileSpreadsheet, FileText, LoaderCircle, Plus, Send, X } from "lucide-react";
+import { FileSpreadsheet, FileText, LoaderCircle, Plus, Send, TriangleAlert, X } from "lucide-react";
 import { Button, Icon } from "@/components/ui/tourfy";
 import { MAX_FILES, type Attachment } from "@/hooks/useAttachments";
 
@@ -23,6 +23,8 @@ interface FilePreviewProps {
   onCaptionChange: (value: string) => void;
   onPaste: (e: React.ClipboardEvent) => void;
   disabled?: boolean;
+  // Por que no se puede enviar todavia (dato por llenar de una respuesta rapida).
+  notice?: string;
 }
 
 const extension = (name: string) => /\.([a-z0-9]{2,5})$/i.exec(name)?.[1].toLowerCase() ?? "";
@@ -38,7 +40,7 @@ const docIcon = (name: string) => (KIND[extension(name)] === "Excel" ? FileSprea
 
 // Lo que se va a mandar, en grande, antes de mandarlo (como WhatsApp Web). De
 // Word y Excel el navegador no puede mostrar el contenido: va el nombre.
-export default function FilePreview({ files, selectedId, onSelect, onRemove, onAdd, onClose, onSend, caption, onCaptionChange, onPaste, disabled }: FilePreviewProps) {
+export default function FilePreview({ files, selectedId, onSelect, onRemove, onAdd, onClose, onSend, caption, onCaptionChange, onPaste, disabled, notice }: FilePreviewProps) {
   const t = useTranslations("dashboard.chat");
   const locale = useLocale();
   const captionRef = useRef<HTMLTextAreaElement>(null);
@@ -102,6 +104,12 @@ export default function FilePreview({ files, selectedId, onSelect, onRemove, onA
       </div>
 
       <div className="tf-file-preview-bottom">
+        {notice && (
+          <p className="caption tf-quick-gap" role="status">
+            <Icon icon={TriangleAlert} small />
+            {notice}
+          </p>
+        )}
         <div className="tf-input tf-composer">
           <textarea
             ref={captionRef}
@@ -151,7 +159,7 @@ export default function FilePreview({ files, selectedId, onSelect, onRemove, onA
               </div>
             )}
           </div>
-          <Button variant="primary" iconOnly icon={Send} onClick={onSend} disabled={disabled} aria-label={t("send")} title={t("send")} className="tf-file-preview-send" />
+          <Button variant="primary" iconOnly icon={Send} onClick={onSend} disabled={disabled || !!notice} aria-label={t("send")} title={t("send")} className="tf-file-preview-send" />
         </div>
       </div>
     </div>

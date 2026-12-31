@@ -20,7 +20,7 @@ export default function TemplatesCard() {
           <h3 className="tf-card-title">{t("cardTitle")}</h3>
           <p className="mt-0.5 text-xs text-slate-400">{t("cardSub")}</p>
         </div>
-        <Link href="/templates#history" className="text-xs font-semibold text-blue-600 hover:underline">{t("seeHistory")}</Link>
+        <Link href="/templates?tab=meta#history" className="text-xs font-semibold text-blue-600 hover:underline">{t("seeHistory")}</Link>
       </div>
       <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2">
         <p className="font-display text-3xl font-extrabold tabular-nums text-navy-900">{rows ? stats.sent : "—"}</p>
