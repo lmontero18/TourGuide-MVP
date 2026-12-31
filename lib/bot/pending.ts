@@ -25,17 +25,27 @@ export function pendingFromCustomer(recent: PendingMessage[], now: number = Date
   return tail.reverse()
 }
 
+// Guia para el bot segun lo que se sabe del pedido (mediaNote en systemPrompt).
+export function orderNote(content: string): string {
+  const lines = content.split('\n').filter((l) => /^\d+ × /.test(l))
+  const unnamed = lines.filter((l) => l.replace(/^\d+ × /, '').startsWith('producto sin nombre')).length
+  const base = 'un pedido hecho desde el catálogo de WhatsApp'
+  if (!lines.length || unnamed === lines.length) return `${base}, sin los nombres de los productos: pregúntale qué tours eligió`
+  if (unnamed) return `${base}: confirma los tours que tienen nombre y pregúntale cuáles son los otros`
+  return `${base}, con los tours y las cantidades que eligió: no le preguntes qué tours quiere, confírmalos y sigue con lo que falta para reservar`
+}
+
 // El webhook sabe el tipo del mensaje; aca solo queda el texto guardado. Hace
 // falta para que valgan las mismas reglas (ej. no dar por hecho un pago por la
 // foto de un comprobante).
-const MEDIA: [RegExp, string][] = [
+const MEDIA: [RegExp, string | ((content: string) => string)][] = [
   [/\[Imagen(: |\])/, 'una imagen'],
   [/^\[Sticker(: |\])/, 'un sticker'],
   [/^\[Video\]/, 'un video'],
   [/^\[Documento: /, 'un documento'],
   [/^\[Ubicación: /, 'una ubicación'],
   [/^\[Contacto/, 'un contacto'],
-  [/^\[Pedido/, 'un pedido hecho desde el catálogo de WhatsApp, sin los nombres de los productos: pregúntale qué tours eligió'],
+  [/^\[Pedido/, orderNote],
   [/^\[Audio largo\]$/, 'una nota de voz muy larga que no se puede escuchar'],
 ]
 
@@ -43,7 +53,7 @@ export function mediaNoteFor(pending: PendingMessage[]): string | null {
   // Una foto seguida de "listo" sigue siendo una foto por contestar.
   for (const m of [...pending].reverse()) {
     const hit = MEDIA.find(([re]) => re.test(m.content))
-    if (hit) return hit[1]
+    if (hit) return typeof hit[1] === 'string' ? hit[1] : hit[1](m.content)
   }
   return null
 }

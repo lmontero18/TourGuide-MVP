@@ -10,6 +10,8 @@ import { useChatMediaUrl } from "@/hooks/useChatMediaUrl";
 import { noticeText, parseReaction, parseSharedContacts, parseSticker } from "@/lib/whatsapp/placeholders";
 import AudioPlayer from "@/components/chat/AudioPlayer";
 import DocumentCard from "@/components/chat/DocumentCard";
+import OrderCard from "@/components/chat/OrderCard";
+import type { OrderData } from "@/lib/whatsapp/order";
 import SharedContactCard from "@/components/chat/SharedContactCard";
 import MessageReactions, { type MessageReactionsProps } from "@/components/chat/MessageReactions";
 import { parseDocumentContent } from "@/lib/whatsapp/outboundMedia";
@@ -42,6 +44,9 @@ interface MessageBubbleProps {
   // Si viene, el sticker se puede guardar para mandarlo despues.
   onSaveSticker?: () => void;
   stickerSave?: "saving" | "saved";
+  // Flag catalogOrders: pedido hecho desde el catalogo de WhatsApp.
+  order?: OrderData | null;
+  onNameProduct?: (code: string, name: string) => Promise<boolean>;
   // Flag messageReactions: carita al lado del mensaje y reacciones pegadas abajo.
   reactions?: Omit<MessageReactionsProps, "out" | "children">;
 }
@@ -72,7 +77,7 @@ function Ticks({ status, label }: { status: DeliveryStatus; label: string }) {
 
 // Burbuja del chat (ChatBubble del design system): el cliente a la izquierda;
 // el bot y el equipo a la derecha, con quien lo escribio arriba.
-export default function MessageBubble({ content, count = 1, role, createdAt, mediaPath, mediaType, previewUrl, pending, failed, delivery, errorCode, senderId, senderName, attendantName, templateName, stickers, onSaveSticker, stickerSave, reactions }: MessageBubbleProps) {
+export default function MessageBubble({ content, count = 1, role, createdAt, mediaPath, mediaType, previewUrl, pending, failed, delivery, errorCode, senderId, senderName, attendantName, templateName, stickers, onSaveSticker, stickerSave, order, onNameProduct, reactions }: MessageBubbleProps) {
   const t = useTranslations("dashboard.chat");
   const tD = useTranslations("dashboard.chat.delivery");
   const { role: userRole, user } = useAuth();
@@ -170,6 +175,8 @@ export default function MessageBubble({ content, count = 1, role, createdAt, med
             {content}
           </p>
         )
+      ) : order && onNameProduct ? (
+        <OrderCard order={order} onName={onNameProduct} />
       ) : sharedContacts ? (
         <SharedContactCard contacts={sharedContacts} />
       ) : (

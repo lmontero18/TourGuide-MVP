@@ -17,6 +17,20 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: 'catalog-orders',
+    date: '2026-12-31T23:30:00Z',
+    href: '/conversations',
+    feature: 'catalogOrders',
+    es: {
+      title: 'Pedidos del catálogo con sus productos',
+      body: 'Cuando un cliente te manda un pedido desde tu catálogo de WhatsApp, el chat muestra cada producto con cantidad, precio y total. La primera vez dices qué tour es y Tourfy lo recuerda.',
+    },
+    en: {
+      title: 'Catalog orders with their products',
+      body: 'When a customer sends an order from your WhatsApp catalog, the chat shows each product with quantity, price and total. The first time you say which tour it is, and Tourfy remembers it.',
+    },
+  },
+  {
     id: 'message-reactions',
     date: '2026-12-31T19:00:00Z',
     href: '/conversations',

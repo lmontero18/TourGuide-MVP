@@ -1,3 +1,4 @@
+import type { OrderData } from '@/lib/whatsapp/order'
 // owner = dueño/CEO de la agencia: solo ve Metricas, no escribe nada y el
 // equipo no lo ve. Lo crea Tourfy (docs/owner-accounts.md).
 export type Role = 'admin' | 'agent' | 'owner'
@@ -239,6 +240,8 @@ export interface Message {
   // Reaccion de cada lado (flag messageReactions). null = sin reaccion.
   client_reaction?: string | null
   agent_reaction?: string | null
+  // Pedido del catalogo (flag catalogOrders). null = no es un pedido.
+  order_data?: OrderData | null
   created_at: string
 }
 

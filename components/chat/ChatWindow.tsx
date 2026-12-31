@@ -132,7 +132,7 @@ export default function ChatWindow({
   const attendant = useAttendant();
   const needsAttendant = attendant.enabled && !attendant.current;
   const canReact = hasFeature(featureFlags, "messageReactions");
-  const { messages, loading, setAgentReaction } = useMessages(conversationId, { withAttendant: attendant.enabled, withReactions: canReact });
+  const { messages, loading, setAgentReaction, refresh: refreshMessages } = useMessages(conversationId, { withAttendant: attendant.enabled, withReactions: canReact, withOrders: hasFeature(featureFlags, "catalogOrders") });
   const { botActive, assignee, status, setState: setControl, refresh: refreshControl } = useConversationControl(
     conversationId,
     { botActive: initialBotActive, assignee: initialAssignee, status: initialStatus }
@@ -201,6 +201,7 @@ export default function ChatWindow({
       templateName: m.template_name ?? null,
       clientReaction: m.client_reaction ?? null,
       agentReaction: m.agent_reaction ?? null,
+      order: m.order_data ?? null,
       // Los avisos ("Eliminó un mensaje") no son un mensaje al que reaccionar.
       reactable: isReactable(m) && !parseReaction(m.content) && !parseNotice(m.content),
     }));
@@ -223,6 +224,7 @@ export default function ChatWindow({
       templateName: null as string | null,
       clientReaction: null as string | null,
       agentReaction: null as string | null,
+      order: null,
       reactable: false,
     }));
     return groupNotices([...real, ...opt].sort((a, b) => a.sortAt - b.sortAt));
@@ -388,6 +390,25 @@ export default function ChatWindow({
     } catch (err) {
       setAgentReaction(messageId, previous);
       toast.error(err instanceof Error && !(err instanceof TypeError) ? err.message : t("reactions.error"));
+    }
+  };
+
+  // Que tour es un producto del catalogo. Los pedidos con ese codigo se
+  // actualizan en el server; aca se recarga por si Realtime tarda.
+  const handleNameProduct = async (messageId: string, code: string, name: string) => {
+    try {
+      const res = await fetch(`/api/conversations/${conversationId}/order-product`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messageId, code, name }),
+      });
+      const result = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(result.error ?? t("order.error"));
+      await refreshMessages();
+      return true;
+    } catch (err) {
+      toast.error(err instanceof Error && !(err instanceof TypeError) ? err.message : t("order.error"));
+      return false;
     }
   };
 
@@ -659,6 +680,8 @@ export default function ChatWindow({
                 attendantName={msg.attendantName}
                 templateName={msg.templateName}
                 stickers={canSticker}
+                order={msg.order}
+                onNameProduct={(code, name) => handleNameProduct(msg.key, code, name)}
                 reactions={
                   canReact
                     ? {
