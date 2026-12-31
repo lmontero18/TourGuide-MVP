@@ -37,6 +37,9 @@ import {
   UNSUPPORTED_TYPE,
   unsupportedReason,
 } from '@/lib/whatsapp/placeholders'
+import { detailedOrderContent, parseOrder, type OrderData } from '@/lib/whatsapp/order'
+import { nameOrder } from '@/lib/whatsapp/catalogProducts'
+import { orderNote } from '@/lib/bot/pending'
 import { askBot } from '@/lib/bot/askBot'
 import { resumeBot, type ResumedChat } from '@/lib/bot/resumeBot'
 
@@ -357,6 +360,7 @@ async function processWebhook(body: WebhookPayload) {
         // Tipo de medio que el bot no puede ver completo: agrega una guia al
         // system prompt para que responda con naturalidad (ver abajo).
         let mediaNote: string | null = null
+        let order: OrderData | null = null
         if (type === 'text') {
           content = message.text?.body ?? ''
         } else if (type === 'interactive') {
@@ -517,8 +521,15 @@ async function processWebhook(body: WebhookPayload) {
           content = sharedContactText(message.contacts)
           mediaNote = 'un contacto'
         } else if (type === 'order') {
-          content = orderContent(message.order)
-          mediaNote = 'un pedido hecho desde el catálogo de WhatsApp, sin los nombres de los productos: pregúntale qué tours eligió'
+          // El detalle se guarda para todas las agencias (Meta no lo vuelve a
+          // mandar); en el texto y en el chat, solo con el flag.
+          order = parseOrder(message.order)
+          if (order) order = await nameOrder(supabase, waAccount.org_id, order, log)
+          content =
+            order && (await orgHasFeature(supabase, waAccount.org_id, 'catalogOrders'))
+              ? detailedOrderContent(order)
+              : orderContent(message.order)
+          mediaNote = orderNote(content)
         } else if (type === 'reaction' && (await orgHasFeature(supabase, waAccount.org_id, 'reactions'))) {
           // Se guarda con el emoji para mostrarlo en el chat (CODE-193). Sigue
           // siendo marcador: no va al bot ni dispara "sin respuesta".
@@ -688,6 +699,12 @@ async function processWebhook(body: WebhookPayload) {
             })
           }
           continue
+        }
+
+        // Aparte del insert: si esto falla, el mensaje igual quedo guardado.
+        if (order && messageId) {
+          const { error: orderError } = await supabase.from('messages').update({ order_data: order }).eq('wa_message_id', messageId)
+          if (orderError) log.error('order detail save failed', { error: orderError, wamid: messageId })
         }
 
         // Panel de leads: la tarjeta aparece con el primer mensaje. Con el bot

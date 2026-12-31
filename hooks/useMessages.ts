@@ -22,16 +22,17 @@ const MAX_MESSAGES = 1000
 // con el flag, para que el resto de las orgs no dependa de la tabla nueva. Va
 // en la clave: los flags llegan despues del primer render y hay que recargar.
 // withReactions (flag messageReactions): igual, trae las reacciones.
-export function useMessages(conversationId: string, { withAttendant = false, withReactions = false } = {}) {
+// withOrders (flag catalogOrders): igual, el detalle de los pedidos.
+export function useMessages(conversationId: string, { withAttendant = false, withReactions = false, withOrders = false } = {}) {
   const queryClient = useQueryClient()
-  const key = [...queryKeys.messages(conversationId), withAttendant, withReactions] as const
+  const key = [...queryKeys.messages(conversationId), withAttendant, withReactions, withOrders] as const
 
   const { data, isPending } = useQuery({
     queryKey: key,
     queryFn: async () => {
       const { data, error } = await createClient()
         .from('messages')
-        .select([COLUMNS, withAttendant && 'attendant:attendants(name)', withReactions && REACTION_COLUMNS].filter(Boolean).join(', '))
+        .select([COLUMNS, withAttendant && 'attendant:attendants(name)', withReactions && REACTION_COLUMNS, withOrders && 'order_data'].filter(Boolean).join(', '))
         .eq('conversation_id', conversationId)
         .order('created_at', { ascending: false })
         .limit(MAX_MESSAGES)
@@ -43,7 +44,7 @@ export function useMessages(conversationId: string, { withAttendant = false, wit
   })
 
   useEffect(() => {
-    const cacheKey = [...queryKeys.messages(conversationId), withAttendant, withReactions]
+    const cacheKey = [...queryKeys.messages(conversationId), withAttendant, withReactions, withOrders]
     const supabase = createClient()
     const channel = supabase
       .channel(`messages:${conversationId}`)
@@ -76,17 +77,22 @@ export function useMessages(conversationId: string, { withAttendant = false, wit
     return () => {
       supabase.removeChannel(channel)
     }
-  }, [conversationId, queryClient, withAttendant, withReactions])
+  }, [conversationId, queryClient, withAttendant, withReactions, withOrders])
 
   // Reaccion propia: se ve al instante y despues la confirma Realtime.
   const setAgentReaction = useCallback(
     (messageId: string, emoji: string | null) => {
-      queryClient.setQueryData<Message[]>([...queryKeys.messages(conversationId), withAttendant, withReactions], (prev) =>
+      queryClient.setQueryData<Message[]>([...queryKeys.messages(conversationId), withAttendant, withReactions, withOrders], (prev) =>
         prev?.map((m) => (m.id === messageId ? { ...m, agent_reaction: emoji } : m))
       )
     },
-    [conversationId, queryClient, withAttendant, withReactions]
+    [conversationId, queryClient, withAttendant, withReactions, withOrders]
   )
 
-  return { messages: data ?? [], loading: isPending, setAgentReaction }
+  const refresh = useCallback(
+    () => queryClient.invalidateQueries({ queryKey: queryKeys.messages(conversationId) }),
+    [conversationId, queryClient]
+  )
+
+  return { messages: data ?? [], loading: isPending, setAgentReaction, refresh }
 }

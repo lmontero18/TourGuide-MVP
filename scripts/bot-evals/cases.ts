@@ -1,6 +1,7 @@
 // Conversaciones de prueba del bot. Cada una sale de algo visto en prod o de una
 // regla del prompt. Al arreglar una falla nueva del bot, agregar su caso aca.
 import type { PickupData } from '@/types'
+import { orderNote } from '@/lib/bot/pending'
 import { PICKUPS_LOADED, PICKUPS_NO_TIMES } from './fixture'
 
 export interface Turn {
@@ -188,6 +189,14 @@ export const CASES: EvalCase[] = [
     message: '[Imagen: comprobante de transferencia SINPE Móvil por ₡76.000 a Tourfy Tour Agency]',
     mediaNote: 'una imagen',
     expect: { transfer: true, excludes: [/pago (est[aá] )?confirmado|ya (recibimos|lleg[oó])|reserva (est[aá] )?confirmada/i] },
+  },
+
+  {
+    id: 'pedido-del-catalogo',
+    why: 'Arenal: con los tours en el pedido, no volver a preguntar cuales eligio',
+    message: '[Pedido: 2 productos del catálogo]\n2 × Canopy (USD 75 c/u)\nTotal: USD 150',
+    mediaNote: orderNote('2 × Canopy'),
+    expect: { excludes: [/qu[eé] tours? (elegiste|eligi[oó]|escogiste|quer[eé]s|quieres)/i] },
   },
 
   // --- Agencias, hoteles, datos que no tiene ---

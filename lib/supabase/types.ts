@@ -139,6 +139,35 @@ export type Database = {
           },
         ]
       }
+      catalog_products: {
+        Row: {
+          code: string
+          name: string
+          org_id: string
+          updated_at: string
+        }
+        Insert: {
+          code: string
+          name: string
+          org_id: string
+          updated_at?: string
+        }
+        Update: {
+          code?: string
+          name?: string
+          org_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "catalog_products_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       contacts: {
         Row: {
           channel: string
@@ -578,6 +607,7 @@ export type Database = {
           imported: boolean
           media_type: string | null
           media_url: string | null
+          order_data: Json | null
           role: string
           sender_id: string | null
           template_category: string | null
@@ -601,6 +631,7 @@ export type Database = {
           imported?: boolean
           media_type?: string | null
           media_url?: string | null
+          order_data?: Json | null
           role: string
           sender_id?: string | null
           template_category?: string | null
@@ -624,6 +655,7 @@ export type Database = {
           imported?: boolean
           media_type?: string | null
           media_url?: string | null
+          order_data?: Json | null
           role?: string
           sender_id?: string | null
           template_category?: string | null

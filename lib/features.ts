@@ -115,6 +115,9 @@ export const FEATURES = {
   // mensaje, como en WhatsApp (messages.client_reaction / agent_reaction). Sin
   // el flag, la del cliente sigue saliendo como "Reaccionó a un mensaje".
   messageReactions: 'beta',
+  // Pedido del catalogo de WhatsApp como tarjeta: productos, cantidad, precio y
+  // total (messages.order_data). El equipo dice una vez que tour es cada codigo.
+  catalogOrders: 'beta',
 } as const satisfies Record<string, FeatureStage>
 
 export type FeatureKey = keyof typeof FEATURES
