@@ -7,6 +7,7 @@ import { appUrl, sendOnce } from '@/lib/email/notify'
 import { box, esc, layout, p } from '@/lib/email/layout'
 import { trackUsage } from '@/lib/usage/server'
 import { orgHasFeature } from '@/lib/features'
+import { answerPending } from '@/lib/bot/answerPending'
 
 export async function GET(
   _request: NextRequest,
@@ -207,6 +208,7 @@ export async function PATCH(
     props: { held_by_other: heldByOther },
     userAgent: ua,
   })
+  if (bot_active) after(async () => answerPending(await createServiceClient(), profile.org_id, id, log))
   return NextResponse.json({ success: true, conversation: data })
 }
 

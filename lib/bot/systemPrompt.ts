@@ -24,6 +24,8 @@ export interface SystemPromptInput {
   content: string
   // "una imagen", "un sticker"... si el ultimo mensaje no es texto
   mediaNote?: string | null
+  // Charla con el equipo mientras el bot estaba en pausa (lib/bot/pending.ts)
+  chatNote?: string
 }
 
 export function buildSystemPrompt(input: SystemPromptInput): string {
@@ -41,6 +43,7 @@ export function buildSystemPrompt(input: SystemPromptInput): string {
     (input.pickups ? `${input.pickups === 'pro' ? BOT_PICKUPS : BOT_PICKUPS_STARTER}\n\n` : '') +
     (input.leadNote ? `${input.leadNote}\n\n` : '') +
     (input.greetNote ? `${input.greetNote}\n\n` : '') +
+    (input.chatNote ? `${input.chatNote}\n\n` : '') +
     // Al final a proposito: el modelo copiaba el formato de ficha de los datos.
     `${BOT_STYLE}\n\n` +
     `Fecha y hora actual (zona horaria de la agencia): ${input.nowFormatted}.\n` +
