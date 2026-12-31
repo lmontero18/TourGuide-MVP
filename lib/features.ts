@@ -92,7 +92,7 @@ export const FEATURES = {
   // Stickers en el chat: los que llegan se ven solos (sin burbuja) y con
   // movimiento, y el equipo manda los suyos desde el panel: guardados de un chat
   // o subidos como imagen (tabla y bucket `stickers`).
-  stickers: 'beta',
+  stickers: 'live',
   // Respuestas rapidas: textos listos del equipo que se agregan al mensaje
   // escribiendo "/" en el chat. Se editan en Plantillas, que con el flag tambien
   // ven los agentes (solo esa pestaña). Tabla quick_replies.
