@@ -182,6 +182,7 @@ export async function askBot(supabase: SupabaseClient, input: AskBotInput, log: 
     orgPrompt: org?.prompt ?? null,
     availabilityReply: hasFeature(org as OrgFeatureFlags | null, 'availabilityReply'),
     pickups: pickupsOn ? (hasProFeature(org as OrgFeatureFlags | null, 'pickups') && pickupsLoaded ? 'pro' : 'starter') : null,
+    bookingForm: hasFeature(org as OrgFeatureFlags | null, 'bookingForm') ? greetCfg?.booking_form : null,
     leadNote,
     greetNote,
     nowFormatted,

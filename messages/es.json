@@ -1208,6 +1208,19 @@
         "errorSave": "No pudimos guardar el saludo.",
         "errorLoad": "No pudimos cargar la configuración del bot."
       },
+      "bookingForm": {
+        "title": "Datos para reservar",
+        "sub": "Cuando un cliente quiere reservar, el bot le pide estos datos por el chat. Con todo completo, pasa el chat a tu equipo para confirmar el espacio y enviar la confirmación.",
+        "label": "Datos que necesitas",
+        "hint": "Escribe un dato por línea. El bot los traduce al idioma del cliente y no vuelve a pedir lo que ya dijo. Si lo dejas vacío, el bot pasa a tu equipo a quien quiera reservar",
+        "placeholder": "Fecha del tour:\nHora del tour:\nNombre del tour:\nNombre completo:\nCantidad de adultos:\nCantidad de niños (7 a 12 años):\nCorreo:\nPaís:",
+        "example": "Usar ejemplo",
+        "save": "Guardar",
+        "saving": "Guardando…",
+        "discard": "Descartar",
+        "saved": "Datos para reservar guardados",
+        "errorSave": "No pudimos guardar los datos para reservar."
+      },
       "partners": {
         "title": "Hoteles y agencias que me mandan clientes",
         "hint": "Actívalo si vendes por medio de recepciones de hotel u otras agencias. Cuando te escriban para reservar para sus huéspedes o clientes, el bot les contesta y crea el lead, igual que con un cliente directo. Si está apagado, Tourfy los pasa a Negocios y el bot deja de contestarles.",
