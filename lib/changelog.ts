@@ -17,6 +17,19 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: 'stickers',
+    date: '2026-12-31T23:15:00Z',
+    href: '/conversations',
+    es: {
+      title: 'Stickers en el chat',
+      body: 'Los stickers de tus clientes se ven como en WhatsApp, también los que se mueven. Con el botón Stickers, al lado del clip, mandas los tuyos: guarda uno que te manden o sube una imagen.',
+    },
+    en: {
+      title: 'Stickers in the chat',
+      body: 'Stickers from your customers look like they do on WhatsApp, including animated ones. Send your own with the Stickers button next to the paperclip: save one you receive or upload an image.',
+    },
+  },
+  {
     id: 'message-reactions',
     date: '2026-12-31T19:00:00Z',
     href: '/conversations',
@@ -70,20 +83,6 @@ export const CHANGELOG: ChangelogEntry[] = [
     en: {
       title: 'See the file before you send it',
       body: 'When you attach a PDF or photo in the chat, you see it full size before sending and can add a comment. You can now send Word and Excel files too.',
-    },
-  },
-  {
-    id: 'stickers',
-    date: '2026-12-31T17:00:00Z',
-    href: '/conversations',
-    feature: 'stickers',
-    es: {
-      title: 'Stickers en el chat',
-      body: 'Los stickers de tus clientes se ven como en WhatsApp, también los que se mueven. Con el botón Stickers, al lado del clip, mandas los tuyos: guarda uno que te manden o sube una imagen.',
-    },
-    en: {
-      title: 'Stickers in the chat',
-      body: 'Stickers from your customers look like they do on WhatsApp, including animated ones. Send your own with the Stickers button next to the paperclip: save one you receive or upload an image.',
     },
   },
   {
