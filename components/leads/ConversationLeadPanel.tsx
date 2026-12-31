@@ -7,7 +7,7 @@ import { useContactLeads, type ConversationLead, type LeadPatch, type LeadWithCo
 import type { LeadField, LeadStatus } from "@/types";
 import { FICHA_FIELDS, STAGES, STAGE_COLOR, STAGE_KEY, TEMPERATURE, TEMP_KEY, formatMoney, isCurrentLead, showsTemperature, timeAgo } from "./leadMeta";
 import type { LucideIcon } from "lucide-react";
-import { ArrowRight, Banknote, Calendar, Check, ChevronDown, Copy, HeartHandshake, Languages, MapPin, Map as MapIcon, MessageSquare, Sparkles, Users, X } from "lucide-react";
+import { ArrowRight, Banknote, Calendar, Check, ChevronDown, Clock, Copy, Globe, HeartHandshake, Languages, Mail, MapPin, Map as MapIcon, MessageSquare, Sparkles, User, Users, X } from "lucide-react";
 import { Alert, Button, ButtonLink, Icon, StageChip, TempChip } from "@/components/ui/tourfy";
 import { useDismiss } from "@/hooks/useDismiss";
 import { formatPhone } from "@/lib/utils";
@@ -35,6 +35,8 @@ const CURRENCIES = ["USD", "NIO", "CRC", "MXN", "PEN", "COP", "GTQ", "EUR"];
 const PANEL_ORDER: LeadField[] = ["tour_interest", "travel_date", "group_size", "pickup", "language", "quote", "needs"];
 const TRIP_FIELDS = PANEL_ORDER.filter((f) => (FICHA_FIELDS as LeadField[]).includes(f));
 // Ficha simple de Starter (CODE-203): el nombre y el telefono van arriba.
+// Datos para reservar (flag leadContact): van en su propia seccion.
+const CONTACT_FIELDS: LeadField[] = ["full_name", "email", "country"];
 const SIMPLE_FIELDS = TRIP_FIELDS.filter((f) => f === "tour_interest" || f === "travel_date" || f === "group_size");
 
 function fieldValue(lead: LeadWithContact, key: LeadField): string {
@@ -53,6 +55,10 @@ const FIELD_ICON: Partial<Record<LeadField, LucideIcon>> = {
   language: Languages,
   quote: Banknote,
   needs: HeartHandshake,
+  travel_time: Clock,
+  full_name: User,
+  email: Mail,
+  country: Globe,
 };
 
 // Texto que se lee como texto y se edita con un clic. Al guardarlo queda
@@ -497,7 +503,8 @@ function PanelBody({ lead, update, refresh, stale, focusAmount }: Pick<Conversat
     void run({ status: "converted" }).then((ok) => ok && celebrate());
   };
 
-  const fields = simple ? SIMPLE_FIELDS : TRIP_FIELDS;
+  const withContact = hasFeature(featureFlags, "leadContact");
+  const fields = (simple ? SIMPLE_FIELDS : TRIP_FIELDS).flatMap((f): LeadField[] => (f === "travel_date" && withContact ? [f, "travel_time"] : [f]));
   // Precio por persona × grupo, para no sacar la calculadora.
   const quote = parseQuote(fieldValue(lead, "quote"));
   const people = groupCount(lead.metadata?.group_size);
@@ -555,6 +562,25 @@ function PanelBody({ lead, update, refresh, stale, focusAmount }: Pick<Conversat
               <InlineText value={nextStep} multiline clamp onSave={saveField("next_step")} className="tf-next-text" emptyLabel={tp("addNextStep")} label={t("fields.next_step")} />
             </span>
           </div>
+        </div>
+      )}
+
+      {withContact && (
+        <div className="tf-panel-sec">
+          <div className="tf-panel-sec-title">{tp("customer")}</div>
+          <dl className="tf-dl">
+            {CONTACT_FIELDS.map((f) => (
+              <Fragment key={`${f}-${fieldValue(lead, f)}`}>
+                <dt>
+                  <Icon icon={FIELD_ICON[f]!} small />
+                  {tp(`labels.${f}`)}
+                </dt>
+                <dd className={fieldValue(lead, f) ? undefined : "tf-missing"} style={{ minWidth: 0, overflowWrap: "anywhere" }}>
+                  <InlineText value={fieldValue(lead, f)} onSave={saveField(f)} emptyLabel={tp(`missing.${f}`)} label={tp(`labels.${f}`)} />
+                </dd>
+              </Fragment>
+            ))}
+          </dl>
         </div>
       )}
 

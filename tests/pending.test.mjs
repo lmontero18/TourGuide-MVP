@@ -2,7 +2,7 @@
 // Correr con: pnpm test
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mediaNoteFor, pendingFromCustomer, teamChatNote, waitingSince } from '../lib/bot/pending.ts'
+import { mediaNoteFor, pendingFromCustomer, teamChatNote, teamIsAttending, waitingSince } from '../lib/bot/pending.ts'
 
 const NOW = Date.parse('2026-12-31T14:30:02Z')
 const ago = (min) => new Date(NOW - min * 60_000).toISOString()
@@ -48,4 +48,11 @@ test('la espera cuenta desde que el chat volvio al bot', () => {
 test('reabrir a mano un chat resuelto no lo pausa por un mensaje viejo', () => {
   assert.equal(waitingSince(ago(20), { type: 'reopened', created_at: ago(1) }), null)
   assert.equal(waitingSince(ago(1), { type: 'reopened', created_at: ago(2) }), Date.parse(ago(1)))
+})
+
+test('24 h sin el equipo: el chat en pausa vuelve al bot', () => {
+  assert.equal(teamIsAttending([ago(41 * 60), null], NOW), false)
+  assert.equal(teamIsAttending([null, undefined], NOW), false)
+  assert.equal(teamIsAttending([ago(41 * 60), ago(23 * 60)], NOW), true)
+  assert.equal(teamIsAttending([ago(5), ago(41 * 60)], NOW), true)
 })
