@@ -131,7 +131,7 @@ button.tf-chip:hover, .tf-chip.is-hover { box-shadow: inset 0 0 0 1px currentCol
 .tf-bubble--agent { background: var(--bubble-agent); border-bottom-right-radius: 4px; }
 .tf-bubble.is-error { box-shadow: inset 0 0 0 1px var(--danger); }
 /* Sticker: solo la imagen, sin burbuja */
-.tf-sticker { width: 144px; height: 144px; border-radius: var(--radius-lg); }
+.tf-sticker { width: 128px; height: 128px; border-radius: var(--radius-lg); }
 .tf-sticker img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .tf-sticker.is-error { box-shadow: inset 0 0 0 1px var(--danger); }
 .tf-link-btn { all: unset; cursor: pointer; color: var(--text-2); text-decoration: underline; text-underline-offset: 2px; }
