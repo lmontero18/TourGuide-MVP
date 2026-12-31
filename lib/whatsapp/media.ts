@@ -185,6 +185,27 @@ export async function storeChatPhoto(
   return storeChatImage(supabase, orgId, await compressImage(original))
 }
 
+// Sticker (flag stickers): el archivo original, para no perder el movimiento. Si
+// no es el WebP que manda WhatsApp, comprimido como una foto.
+export async function storeChatStickerFile(
+  supabase: SupabaseClient,
+  orgId: string,
+  original: Buffer
+): Promise<string | null> {
+  const { originalSticker } = await import('@/lib/whatsapp/stickerFile')
+  return storeChatImage(supabase, orgId, (await originalSticker(original)) ?? (await compressImage(original)))
+}
+
+export async function storeChatSticker(
+  supabase: SupabaseClient,
+  orgId: string,
+  mediaId: string,
+  accessToken: string
+): Promise<string | null> {
+  const original = await downloadMedia(mediaId, accessToken)
+  return original ? storeChatStickerFile(supabase, orgId, original) : null
+}
+
 // Audio (nota de voz o archivo): se guarda tal cual llega, sin convertir. Las
 // notas de voz de WhatsApp son ogg/opus (~100-250 KB por minuto); Safari las
 // reproduce desde la 17. AMR y otros tipos no se guardan (el navegador no los

@@ -53,8 +53,20 @@ export function parseNotice(content: string): Notice | null {
   return { kind: NOTICE_KINDS.find((k) => k === kind) ?? 'other', text: null }
 }
 
+// "[Sticker]" o "[Sticker: un perezoso saludando]" (la descripcion es para el
+// bot). null = no es un sticker.
+export const STICKER_CONTENT = '[Sticker]'
+const STICKER = /^\[Sticker(?:: ([\s\S]+))?\]$/
+
+export function parseSticker(content: string): { description: string | null } | null {
+  const match = STICKER.exec(content)
+  return match ? { description: match[1] ?? null } : null
+}
+
 // Frase para el chat, la bandeja y los avisos. `label` traduce "notices.<kind>".
 export function noticeText(content: string, label: (kind: NoticeKind, count: number) => string, count = 1): string | null {
+  const sticker = parseSticker(content)
+  if (sticker) return sticker.description ? `${label('sticker', 1)}: ${sticker.description}` : label('sticker', 1)
   const notice = parseNotice(content)
   if (!notice) return null
   const text = label(notice.kind, count)

@@ -120,6 +120,16 @@ export async function sendMediaMessage(
   })
 }
 
+// Sticker: WebP de 512x512, hasta 100 KB (500 KB animado). No lleva texto.
+export async function sendStickerMessage(phoneNumberId: string, accessToken: string, to: string, url: string) {
+  return callGraphApi(phoneNumberId, accessToken, {
+    messaging_product: 'whatsapp',
+    to,
+    type: 'sticker',
+    sticker: { link: url },
+  })
+}
+
 // Registra el numero en la Cloud API (requerido para numeros nuevos onboarded por
 // Embedded Signup antes de poder enviar/recibir). Establece el PIN de two-step.
 // Idempotente: si el numero ya esta registrado, Meta devuelve un error que ignoramos.

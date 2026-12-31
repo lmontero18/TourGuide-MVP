@@ -9,6 +9,7 @@ export const queryKeys = {
   templateHistory: (month: string) => ['templates', 'history', month] as const,
   agents: ['agents'] as const,
   attendants: (orgId: string | null) => ['attendants', orgId] as const,
+  stickers: (orgId: string | null) => ['stickers', orgId] as const,
   metrics: (period: MetricsPeriod) => ['metrics', period] as const,
   teamMetrics: (period: MetricsPeriod) => ['metrics', 'team', period] as const,
   businessMetrics: (period: MetricsPeriod) => ['metrics', 'business', period] as const,

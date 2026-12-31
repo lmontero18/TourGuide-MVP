@@ -454,12 +454,17 @@ async function processWebhook(body: WebhookPayload) {
             const tok = getMessagingToken()
             const stickerId = message.sticker?.id
             if (stickerId && tok) {
-              const { downloadMedia, compressImage, describeImage, storeChatImage } =
+              const { downloadMedia, compressImage, describeImage, storeChatImage, storeChatStickerFile } =
                 await import('@/lib/whatsapp/media')
               const original = await downloadMedia(stickerId, tok)
               if (original) {
                 const webp = await compressImage(original)
-                mediaPath = await storeChatImage(supabase, waAccount.org_id, webp)
+                if (await orgHasFeature(supabase, waAccount.org_id, 'stickers')) {
+                  mediaType = 'sticker'
+                  mediaPath = await storeChatStickerFile(supabase, waAccount.org_id, original)
+                } else {
+                  mediaPath = await storeChatImage(supabase, waAccount.org_id, webp)
+                }
                 const description = await describeImage(webp)
                 if (description) content = `[Sticker: ${description}]`
               }

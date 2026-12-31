@@ -10,6 +10,7 @@ import ChatInput from "./ChatInput";
 import TakeControlButton from "./TakeControlButton";
 import AssignMenu from "./AssignMenu";
 import TemplatePicker from "./TemplatePicker";
+import StickerPicker from "./StickerPicker";
 import ChannelIcon from "@/components/conversations/ChannelIcon";
 import { ChatMessagesSkeleton } from "./ChatSkeleton";
 import type { LucideIcon } from "lucide-react";
@@ -19,12 +20,13 @@ import { useMessages } from "@/hooks/useMessages";
 import { useConversationControl } from "@/hooks/useConversationControl";
 import { useAuth } from "@/hooks/useAuth";
 import { AttendantRequiredError, useSendChatFile } from "@/hooks/useSendChatFile";
+import { useStickers, type StickerWithUrl } from "@/hooks/useStickers";
 import { useAttendant } from "@/hooks/useAttendant";
 import { AttendantBar } from "@/components/team/AttendantPicker";
 import { useConversationsContext } from "@/components/providers/ConversationsProvider";
 import { inboxHref } from "@/lib/conversations/path";
 import { hasFeature } from "@/lib/features";
-import { groupNotices } from "@/lib/whatsapp/placeholders";
+import { STICKER_CONTENT, groupNotices } from "@/lib/whatsapp/placeholders";
 import { outboundMediaContent, outboundMediaSpec, type OutboundMediaKind } from "@/lib/whatsapp/outboundMedia";
 import type { Assignee, ContactKind, ConversationStatus, MessageRole } from "@/types";
 
@@ -55,7 +57,7 @@ interface OptimisticMessage {
   status: "pending" | "failed";
   // Foto/PDF que se esta mandando (CODE-194): se muestra al instante con la
   // miniatura local; desaparece cuando llega el mensaje real con este path.
-  media?: { kind: OutboundMediaKind; previewUrl: string | null; path: string | null };
+  media?: { kind: OutboundMediaKind | "sticker"; previewUrl: string | null; path: string | null };
 }
 
 const WINDOW_MS = 24 * 60 * 60 * 1000;
@@ -119,6 +121,8 @@ export default function ChatWindow({
     compressPhotos: hasFeature(featureFlags, "compressAgentPhotos"),
   });
   const canAttach = hasFeature(featureFlags, "attachments");
+  const canSticker = hasFeature(featureFlags, "stickers");
+  const stickers = useStickers(canSticker);
   // Quien esta atendiendo (flag attendants): sin nombre no se escribe.
   const attendant = useAttendant();
   const needsAttendant = attendant.enabled && !attendant.current;
@@ -305,6 +309,47 @@ export default function ChatWindow({
         patch(it.opt.id, { status: "failed" });
         toast.error(err instanceof Error && err.message ? err.message : t("errors.upload"));
       }
+    }
+  };
+
+  // Sticker guardado de la agencia: un toque lo manda.
+  const handleSendSticker = async (sticker: StickerWithUrl) => {
+    const id = `opt-${crypto.randomUUID()}`;
+    setOptimistic((prev) => [
+      ...prev,
+      {
+        id,
+        content: STICKER_CONTENT,
+        role: "agent",
+        sentAt: Date.now(),
+        status: "pending",
+        media: { kind: "sticker", previewUrl: sticker.url, path: null },
+      },
+    ]);
+    try {
+      const res = await fetch(`/api/conversations/${conversationId}/sticker`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ stickerId: sticker.id, attendantId: attendant.current?.id ?? null }),
+      });
+      const result = await res.json().catch(() => ({}));
+      if (res.status === 409 && result.code === "window_closed") throw new Error(t("windowClosedToast"));
+      if (result.code === "attendant_required") attendant.forget();
+      if (!res.ok) throw new Error(result.error ?? t("errors.send"));
+      const path: string = result.message.media_url;
+      setOptimistic((prev) => prev.map((o) => (o.id === id && o.media ? { ...o, media: { ...o.media, path } } : o)));
+    } catch (err) {
+      setOptimistic((prev) => prev.map((o) => (o.id === id ? { ...o, status: "failed" } : o)));
+      toast.error(err instanceof Error ? err.message : t("errors.send"));
+    }
+  };
+
+  const handleSaveSticker = async (messageId: string) => {
+    try {
+      await stickers.save(messageId);
+      toast.success(t("stickers.saved"));
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t("stickers.saveError"));
     }
   };
 
@@ -573,6 +618,9 @@ export default function ChatWindow({
                 senderName={msg.senderName}
                 attendantName={msg.attendantName}
                 templateName={msg.templateName}
+                stickers={canSticker}
+                // Los que salieron del panel ya estan (o estuvieron) en la lista.
+                onSaveSticker={canSticker && msg.mediaPath && !msg.senderId ? () => void handleSaveSticker(msg.key) : undefined}
               />
             </Fragment>
           ))
@@ -616,6 +664,19 @@ export default function ChatWindow({
           <ChatInput
             onSend={handleSend}
             onSendFiles={canAttach ? handleSendFiles : undefined}
+            extraAction={
+              canSticker && (
+                <StickerPicker
+                  stickers={stickers.stickers}
+                  loading={stickers.loading}
+                  error={stickers.error}
+                  disabled={botActive || heldByOther || needsAttendant}
+                  onSend={(s) => void handleSendSticker(s)}
+                  onUpload={stickers.upload}
+                  onRemove={stickers.remove}
+                />
+              )
+            }
             disabled={botActive || heldByOther || needsAttendant}
             placeholder={
               needsAttendant && !botActive && !heldByOther
