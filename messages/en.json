@@ -1210,6 +1210,19 @@
         "errorSave": "We couldn't save the greeting.",
         "errorLoad": "We couldn't load the bot settings."
       },
+      "bookingForm": {
+        "title": "Booking details",
+        "sub": "When a customer wants to book, the bot asks for these details in the chat. Once they're complete, it hands the chat to your team to confirm the spot and send the confirmation.",
+        "label": "Details you need",
+        "hint": "Write one detail per line. The bot translates them to the customer's language and won't ask again for what they already said. If you leave it empty, the bot hands anyone who wants to book to your team",
+        "placeholder": "Tour date:\nTour time:\nTour name:\nFull name:\nNumber of adults:\nNumber of children (7 to 12 years old):\nEmail:\nCountry:",
+        "example": "Use example",
+        "save": "Save",
+        "saving": "Saving…",
+        "discard": "Discard",
+        "saved": "Booking details saved",
+        "errorSave": "We couldn't save the booking details."
+      },
       "partners": {
         "title": "Hotels and agencies that send me customers",
         "hint": "Turn it on if you sell through hotel front desks or other agencies. When they message you to book for their guests or customers, the bot replies and creates the lead, just like with a direct customer. When it's off, Tourfy moves them to Business and the bot stops replying to them.",

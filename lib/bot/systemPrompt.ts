@@ -3,7 +3,7 @@
 // contexto de este momento (ficha, saludo, hora, idioma, medios).
 // Lo usan el webhook de WhatsApp y las pruebas del bot (scripts/bot-evals), asi
 // las pruebas corren contra exactamente el mismo prompt que prod.
-import { BOT_HANDOFF, BOT_HANDOFF_AVAILABILITY, BOT_LIMITS, BOT_LIMITS_AVAILABILITY, BOT_PICKUPS, BOT_PICKUPS_STARTER } from './limits'
+import { BOT_HANDOFF, BOT_HANDOFF_AVAILABILITY, BOT_LIMITS, BOT_LIMITS_AVAILABILITY, BOT_PICKUPS, BOT_PICKUPS_STARTER, botLimitsWithForm } from './limits'
 import { languageReminder } from './language'
 import { BOT_STYLE } from './style'
 
@@ -14,6 +14,8 @@ export interface SystemPromptInput {
   availabilityReply: boolean
   // Flag `pickups`: 'pro' da la hora con la tool, 'starter' pasa con el equipo.
   pickups: 'pro' | 'starter' | null
+  // Flag `bookingForm`: datos que pide la agencia para reservar
+  bookingForm?: string | null
   leadNote?: string
   greetNote?: string
   // "jueves 10:30" en la timezone de la agencia
@@ -36,7 +38,7 @@ export function buildSystemPrompt(input: SystemPromptInput): string {
   return (
     `${input.orgPrompt ?? ''}\n\n` +
     // Va siempre, para todas las agencias: ver lib/bot/limits.ts.
-    `${input.availabilityReply ? BOT_LIMITS_AVAILABILITY : BOT_LIMITS}\n\n` +
+    `${input.bookingForm?.trim() ? botLimitsWithForm(input.bookingForm) : input.availabilityReply ? BOT_LIMITS_AVAILABILITY : BOT_LIMITS}\n\n` +
     `${input.availabilityReply ? BOT_HANDOFF_AVAILABILITY : BOT_HANDOFF}\n\n` +
     // Recogidas: Pro da la hora con la tool; Starter pasa con el equipo
     // (CODE-205). El bot responde igual en los dos planes.

@@ -88,6 +88,9 @@ export const FEATURES = {
   answerOnReturn: 'beta',
   // Menu del chat: "Marcar como no leido" (conversation_reads.marked_unread).
   markUnread: 'beta',
+  // Configuracion > Bot: "Datos para reservar". El bot pide esos datos por el
+  // chat y pasa con el equipo cuando estan completos (botLimitsWithForm).
+  bookingForm: 'beta',
 } as const satisfies Record<string, FeatureStage>
 
 export type FeatureKey = keyof typeof FEATURES
