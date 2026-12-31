@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useRef } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -10,6 +10,8 @@ import { useNotificationPrefs } from "@/hooks/useNotificationPrefs";
 import { useMyNotifyPrefs } from "@/hooks/useMyNotifyPrefs";
 import { useDeliveryFailures } from "@/hooks/useDeliveryFailures";
 import { noticeText } from "@/lib/whatsapp/placeholders";
+import { hasFeature } from "@/lib/features";
+import { countUnread } from "@/lib/unread";
 import { deliveryReason } from "@/lib/whatsapp/deliveryReasons";
 import { isLastFocusedTab, markTabFocused, playChime, showDesktopNotification, type ChimeKind } from "@/lib/notifications/alert";
 
@@ -20,7 +22,8 @@ const RETURNED_QUIET_MS = 15_000;
 interface ConversationsState {
   conversations: ConversationListItem[];
   loading: boolean;
-  unreadTotal: number;
+  // Conversaciones con algo nuevo en cada bandeja (lib/unread.ts).
+  unread: { customers: number; business: number };
   activeId: string | null;
 }
 
@@ -32,7 +35,7 @@ const BASE_TITLE = "Tourfy";
 // comparten una sola carga y una sola suscripcion de realtime, y la lista no
 // se vuelve a pedir al ir de Metricas a Conversaciones.
 export function ConversationsProvider({ children }: { children: React.ReactNode }) {
-  const { orgId: authOrgId, user, role } = useAuth();
+  const { orgId: authOrgId, user, role, featureFlags } = useAuth();
   // El owner (dueño) no atiende conversaciones: no se cargan ni avisan.
   const orgId = role === "owner" ? null : authOrgId;
   const pathname = usePathname();
@@ -99,7 +102,10 @@ export function ConversationsProvider({ children }: { children: React.ReactNode 
     },
   };
 
-  const { conversations, loading, unreadTotal } = useConversations(orgId, activeId, events);
+  const { conversations, loading } = useConversations(orgId, activeId, events);
+  const splitBusiness = hasFeature(featureFlags, "businessContacts");
+  const unread = useMemo(() => countUnread(conversations, splitBusiness), [conversations, splitBusiness]);
+  const unreadTotal = unread.customers + unread.business;
 
   // Meta no entrego un mensaje (ej. plantilla sin metodo de pago): avisar a
   // quien atiende la conversacion, aunque la este mirando (la burbuja cambia
@@ -125,7 +131,7 @@ export function ConversationsProvider({ children }: { children: React.ReactNode 
   }, [unreadTotal]);
 
   return (
-    <ConversationsContext.Provider value={{ conversations, loading, unreadTotal, activeId }}>
+    <ConversationsContext.Provider value={{ conversations, loading, unread, activeId }}>
       {children}
     </ConversationsContext.Provider>
   );
