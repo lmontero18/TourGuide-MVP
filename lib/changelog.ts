@@ -17,6 +17,20 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: 'quick-replies',
+    date: '2026-12-31T18:00:00Z',
+    href: '/templates',
+    feature: 'quickReplies',
+    es: {
+      title: 'Respuestas rápidas en el chat',
+      body: 'Guarda los textos que tu equipo manda todos los días. En el chat escribe / o toca el rayo, busca y elige: se agrega a tu mensaje y lo puedes cambiar antes de enviar. Se crean en Plantillas.',
+    },
+    en: {
+      title: 'Quick replies in the chat',
+      body: 'Save the texts your team sends every day. In the chat, type / or tap the lightning bolt, search and pick one: it is added to your message and you can edit it before sending. Create them in Templates.',
+    },
+  },
+  {
     id: 'file-preview',
     date: '2026-12-31T18:00:00Z',
     href: '/conversations',

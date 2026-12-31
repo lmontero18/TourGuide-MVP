@@ -77,7 +77,7 @@ export default function TemplatePicker({ conversationId, contactName, onClose }:
           {!approved && !error && <p className="text-xs text-slate-400">{t("loading")}</p>}
           {approved?.length === 0 && (
             <p className="text-xs text-slate-500">
-              {t("none")} <Link href="/templates" className="font-semibold text-blue-600 underline">{t("create")}</Link>
+              {t("none")} <Link href="/templates?tab=meta" className="font-semibold text-blue-600 underline">{t("create")}</Link>
             </p>
           )}
           <div className="grid gap-2">
