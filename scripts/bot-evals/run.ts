@@ -93,6 +93,7 @@ async function runOnce(c: EvalCase): Promise<RunResult> {
   const system = buildSystemPrompt({
     orgPrompt,
     availabilityReply: c.availabilityReply ?? false,
+    bookingForm: c.bookingForm ?? null,
     pickups: pickups?.plan ?? null,
     nowFormatted: 'jueves 10:30',
     // Jueves 10/12/2026 10:30 en Costa Rica: la agencia esta abierta.

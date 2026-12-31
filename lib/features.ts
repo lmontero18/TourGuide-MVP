@@ -83,6 +83,14 @@ export const FEATURES = {
   // aparato) y sin nombre no se puede mandar un mensaje. Cada mensaje lleva
   // quien lo mando (messages.attendant_id). Ver lib/conversations/attendant.ts.
   attendants: 'beta',
+  // Al devolverle un chat, el bot contesta lo que el cliente dejo pendiente
+  // (lib/bot/answerPending.ts). Antes solo contestaba el mensaje siguiente.
+  answerOnReturn: 'beta',
+  // Menu del chat: "Marcar como no leido" (conversation_reads.marked_unread).
+  markUnread: 'beta',
+  // Configuracion > Bot: "Datos para reservar". El bot pide esos datos por el
+  // chat y pasa con el equipo cuando estan completos (botLimitsWithForm).
+  bookingForm: 'beta',
 } as const satisfies Record<string, FeatureStage>
 
 export type FeatureKey = keyof typeof FEATURES

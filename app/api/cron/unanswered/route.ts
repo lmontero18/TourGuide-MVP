@@ -6,6 +6,7 @@ import { pingHeartbeat } from '@/lib/monitoring/heartbeat'
 import { appUrl, orgRecipients, sendOnce } from '@/lib/email/notify'
 import { box, esc, layout, p } from '@/lib/email/layout'
 import { isPlaceholder } from '@/lib/whatsapp/placeholders'
+import { pendingFromCustomer, waitingSince } from '@/lib/bot/pending'
 
 // Mensaje del cliente sin respuesta (CODE-177). pg_cron la llama cada minuto.
 // Si el bot esta activo y el ultimo mensaje es del cliente hace mas de 2 min,
@@ -13,6 +14,9 @@ import { isPlaceholder } from '@/lib/whatsapp/placeholders'
 // contesto y nadie se entero. La conversacion pasa a un agente, se avisa al
 // equipo por correo y a nosotros en Sentry, y queda el evento bot_no_reply.
 // No vuelve a saltar para la misma conversacion: el bot queda pausado.
+// Si alguien le devolvio el chat al bot, la espera se cuenta desde ahi: un
+// mensaje de cuando el bot estaba en pausa no es una falla (Arenal, 31/12: se
+// volvia a pausar en menos de un minuto).
 const WAIT_MIN = 2
 const LOOKBACK_MIN = 30
 
@@ -33,17 +37,32 @@ export async function GET(request: NextRequest) {
   try {
     // last_message_at se mueve con cada mensaje (cliente, bot o agente): si
     // quedo quieto entre 2 y 30 min, el ultimo puede ser uno sin respuesta.
-    const { data: convs } = await service
-      .from('conversations')
-      .select('id, org_id, contact:contacts(name, phone)')
-      .eq('bot_active', true)
-      .is('deleted_at', null)
-      .neq('status', 'resolved')
-      .lte('last_message_at', new Date(now - WAIT_MIN * 60_000).toISOString())
-      .gte('last_message_at', new Date(now - LOOKBACK_MIN * 60_000).toISOString())
+    const from = new Date(now - LOOKBACK_MIN * 60_000).toISOString()
+    const to = new Date(now - WAIT_MIN * 60_000).toISOString()
+    const active = () =>
+      service
+        .from('conversations')
+        .select('id, org_id, contact:contacts(name, phone)')
+        .eq('bot_active', true)
+        .is('deleted_at', null)
+        .neq('status', 'resolved')
+    const [{ data: quiet }, { data: returns }] = await Promise.all([
+      active().lte('last_message_at', to).gte('last_message_at', from),
+      // Devueltas al bot hace poco: su ultimo mensaje puede ser mas viejo.
+      service
+        .from('conversation_events')
+        .select('conversation_id')
+        .eq('type', 'returned_to_bot')
+        .lte('created_at', to)
+        .gte('created_at', from),
+    ])
+    const known = new Set((quiet ?? []).map((c) => c.id))
+    const returnedIds = [...new Set((returns ?? []).map((r) => r.conversation_id as string))].filter((id) => !known.has(id))
+    const { data: returned } = returnedIds.length ? await active().in('id', returnedIds) : { data: [] }
+    const convs = [...(quiet ?? []), ...(returned ?? [])]
 
     let flagged = 0
-    for (const conv of convs ?? []) {
+    for (const conv of convs) {
       const { data: last } = await service
         .from('messages')
         .select('id, role, content, created_at')
@@ -52,8 +71,19 @@ export async function GET(request: NextRequest) {
         .limit(1)
         .maybeSingle()
       if (!last || last.role !== 'user' || isPlaceholder(last.content)) continue
+      const { data: back } = await service
+        .from('conversation_events')
+        .select('type, created_at')
+        .eq('conversation_id', conv.id)
+        .in('type', ['returned_to_bot', 'reopened'])
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle()
+      const since = waitingSince(last.created_at, back)
+      if (since === null || Math.round((now - since) / 60_000) < WAIT_MIN) continue
+      // Muy viejo para contestarle por WhatsApp: el bot tampoco lo intento.
+      if (pendingFromCustomer([last], now).length === 0) continue
       const minutes = Math.round((now - new Date(last.created_at).getTime()) / 60_000)
-      if (minutes < WAIT_MIN) continue
 
       const orgLog = log.child({ org_id: conv.org_id })
 
@@ -108,7 +138,7 @@ export async function GET(request: NextRequest) {
     // Corre cada minuto por pg_cron: su ping prueba toda la cadena (pg_cron →
     // pg_net → Vault → app). Si se corta, tambien se cortan handoff-alerts.
     await pingHeartbeat('BETTERSTACK_HEARTBEAT_PG_CRON', log)
-    return NextResponse.json({ ok: true, checked: convs?.length ?? 0, flagged })
+    return NextResponse.json({ ok: true, checked: convs.length, flagged })
   } catch (error) {
     log.error('unanswered check failed', { error })
     Sentry.captureException(error, { tags: { route: 'cron/unanswered' } })

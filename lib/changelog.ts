@@ -17,8 +17,22 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: 'mark-unread',
+    date: '2026-12-31T16:00:00Z',
+    href: '/conversations',
+    feature: 'markUnread',
+    es: {
+      title: 'Marca un chat como no leído',
+      body: 'Abre el menú de los tres puntos del chat y toca "Marcar como no leído". Vuelve a salir con el círculo resaltado hasta que lo abras otra vez. Solo cambia para ti, no para el resto del equipo.',
+    },
+    en: {
+      title: 'Mark a chat as unread',
+      body: 'Open the three-dot menu in the chat and tap "Mark as unread". It shows with the highlighted circle again until you open it. It only changes for you, not for the rest of the team.',
+    },
+  },
+  {
     id: 'chat-documents',
-    date: '2026-12-31T03:00:00Z',
+    date: '2026-12-31T15:50:00Z',
     href: '/conversations',
     es: {
       title: 'Abre Word y Excel desde el chat',

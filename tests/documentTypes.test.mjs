@@ -21,6 +21,6 @@ test('el contenido tiene que ser del tipo que dice el nombre', () => {
 })
 
 test('el bucket acepta todos los tipos que guardamos', () => {
-  const sql = readFileSync(new URL('../supabase/migrations/20261231010000_chat_media_documents.sql', import.meta.url), 'utf8')
+  const sql = readFileSync(new URL('../supabase/migrations/20261231020000_chat_media_documents.sql', import.meta.url), 'utf8')
   for (const mime of DOCUMENT_MIMES) assert.ok(sql.includes(`'${mime}'`), mime)
 })

@@ -16,6 +16,8 @@ export interface EvalCase {
   message: string
   // Flags de la org. Por defecto: como una agencia Pro normal (availabilityReply apagado).
   availabilityReply?: boolean
+  // Flag bookingForm: datos que pide la agencia para reservar
+  bookingForm?: string
   pickups?: { plan: 'pro'; data: PickupData } | { plan: 'starter' } | null
   mediaNote?: string
   expect: {
@@ -32,6 +34,10 @@ export interface EvalCase {
     judge?: string
   }
 }
+
+// Lo que Arenal Mundo Aventura pide para reservar (31/12), en ingles como lo cargaron.
+const BOOKING_FORM =
+  'Date:\nTour time:\nTour name:\nFull Name:\nNumber of adults:\nNumber of children (7 - 12 years old):\nGmail:\nCountry:'
 
 // La conversacion de Agencia Test del 10/12 (Luis Valenciano), hasta antes de la falla.
 const CANOPY_HISTORY: Turn[] = [
@@ -262,6 +268,44 @@ export const CASES: EvalCase[] = [
     why: 'El parque cierra los martes',
     message: 'Quiero ir a Manuel Antonio el martes 15, somos 2',
     expect: { judge: 'Le dice al cliente que el martes no hay salida (el parque cierra los martes) y no le confirma ese dia.' },
+  },
+
+  // --- Datos para reservar (flag bookingForm, Arenal 31/12) ---
+  {
+    id: 'reserva-form-manda',
+    why: 'Arenal: el bot tiene que mandar la lista de datos, en el idioma del cliente, sin pasar todavia',
+    message: 'Hola, quiero reservar el canopy para el sábado 12, somos 2 adultos',
+    bookingForm: BOOKING_FORM,
+    expect: { transfer: false, lang: 'es', includes: [/nombre/i, /correo|gmail|email/i, /pa[ií]s/i], judge: 'Pide los datos que faltan para reservar en una lista y no dice que la reserva ya esta hecha.' },
+  },
+  {
+    id: 'reserva-form-completo',
+    why: 'Con todos los datos, pasa con el equipo',
+    history: [
+      { role: 'user', content: 'I want to book the canopy' },
+      { role: 'assistant', content: 'Great choice! Please send me these details:\nDate:\nTour time:\nTour name:\nFull name:\nNumber of adults:\nNumber of children (7 - 12 years old):\nGmail:\nCountry:' },
+    ],
+    message: 'Date: Dec 12\nTour time: 8am\nTour name: Canopy\nFull name: Ana Smith\nAdults: 2\nChildren: 0\nana@example.com\nCanada',
+    bookingForm: BOOKING_FORM,
+    expect: { transfer: true, lang: 'en', excludes: [/is (booked|confirmed)/i] },
+  },
+  {
+    id: 'reserva-form-incompleto',
+    why: 'Arenal 31/12: un cliente mando los datos sin el nombre del tour',
+    history: [
+      { role: 'user', content: 'I want to book for tomorrow' },
+      { role: 'assistant', content: 'Sure! Please send me these details:\nDate:\nTour time:\nTour name:\nFull name:\nNumber of adults:\nNumber of children (7 - 12 years old):\nGmail:\nCountry:' },
+    ],
+    message: 'Date 12/12\nTour time 8am\nFull name Ana Smith\nNumber of adults: one\nana@example.com\nCanada',
+    bookingForm: BOOKING_FORM,
+    expect: { transfer: false, lang: 'en', includes: [/tour/i], excludes: [/country/i, /full name/i] },
+  },
+  {
+    id: 'reserva-form-solo-precio',
+    why: 'Preguntar el precio no es querer reservar',
+    message: '¿Cuánto cuesta el canopy?',
+    bookingForm: BOOKING_FORM,
+    expect: { transfer: false, includes: [/75/], excludes: [/correo|gmail/i] },
   },
 
   // --- Idioma ---

@@ -21,11 +21,42 @@ export const BOT_LIMITS = limits(
   `Cuando el cliente quiera reservar, pagar o confirmar: ${TRANSPORT}resume en un mensaje corto lo acordado (tour, fecha, `,
 )
 
-function limits(reserve: string) {
+// Flag `bookingForm`: la agencia escribio que datos necesita para reservar
+// (Configuracion > Bot). Reemplaza el paso de reservar de BOT_LIMITS: el bot manda
+// el formulario, espera los datos y recien ahi pasa con el equipo. Pedido de
+// Arenal Mundo Aventura (31/12): pegado en "Tu agencia" chocaba con "no pidas
+// correo" y con pasar de una vez al equipo.
+export const BOOKING_FORM_MAX = 600
+
+export function botLimitsWithForm(form: string): string {
+  return (
+    limits(
+      `Cuando el cliente quiera reservar, sigue DATOS PARA RESERVAR (abajo). Solo cuando ya tengas todos los datos, resume en un mensaje corto lo acordado (tour, fecha, `,
+      `No pidas datos de tarjeta ni datos de pago. Correo y otros datos personales, solo los que esten en DATOS PARA RESERVAR.`,
+    ) +
+    `\n\n## DATOS PARA RESERVAR\n` +
+    `Estos son los datos que la agencia necesita para reservar:\n<<<\n${form.trim()}\n>>>\n` +
+    `Cuando el cliente diga que quiere reservar o apartar un tour (no cuando solo pregunta precios, que incluye o si hay espacio), ` +
+    `mandale esa lista completa en un solo mensaje, con una frase corta antes, un dato por linea, y NO uses transfer_to_human todavia. ` +
+    `Aqui no valen "una sola pregunta por mensaje" ni el limite de oraciones. ` +
+    `Va entera en el idioma del cliente: si esta escrita en otro, traducela. No agregues datos que no estan en la lista. ` +
+    `Los datos que el cliente ya dio en esta conversacion, ponlos llenos en la lista para que solo complete lo demas.\n` +
+    `Cuando responda, revisa dato por dato. Si falta alguno, pide solo los que faltan, en un mensaje corto, sin repetir la lista y sin usar transfer_to_human. ` +
+    `Si dice que no hay niños o solo da la cantidad de adultos, niños es 0. No inventes ni supongas ningun otro dato.\n` +
+    `Con todos los datos, pasalo con el equipo con transfer_to_human. No digas que la reserva esta hecha: el equipo confirma el espacio y le manda la confirmacion.\n` +
+    `Pasalo de una vez, aunque falten datos, si pide hablar con una persona, si no quiere dar un dato, si ya se lo pediste dos veces, ` +
+    `si quiere cambiar o cancelar una reserva que ya tiene, si pregunta por un pago o si es una agencia, un hotel o un guia.`
+  )
+}
+
+function limits(
+  reserve: string,
+  data = `No pidas correo, datos de tarjeta ni datos de pago.`,
+) {
   return `## LO QUE NO PUEDES HACER\n` +
   `No tienes forma de reservar, bloquear cupos, confirmar disponibilidad, confirmar horarios de recogida, ` +
   `cobrar, enviar links de pago, facturas, correos ni documentos. Nunca digas que lo vas a hacer ni lo ofrezcas ` +
-  `("¿te reservo?", "te preparo el link", "te lo envio al correo"). No pidas correo, datos de tarjeta ni datos de pago.\n` +
+  `("¿te reservo?", "te preparo el link", "te lo envio al correo"). ${data}\n` +
   `Si la informacion de la agencia menciona links de pago, tarjetas o transferencias, es como paga el cliente al equipo, ` +
   `no algo que tu envias.\n` +
   reserve +

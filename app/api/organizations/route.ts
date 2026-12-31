@@ -3,6 +3,7 @@ import { getTranslations } from 'next-intl/server'
 import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 import { compilePrompt, type CompilePromptInput } from '@/lib/bot/compilePrompt'
+import { BOOKING_FORM_MAX } from '@/lib/bot/limits'
 import { checkPromptBudget } from '@/lib/bot/promptBudget'
 import { createLogger } from '@/lib/logger'
 import { dedupeBusiness, dedupeFaqs, dedupeTours } from '@/lib/knowledge/dedupe'
@@ -99,6 +100,7 @@ const botConfigSchema = z.object({
   default_lang: z.string().trim().min(2).max(10).optional(),
   after_hours_only: z.boolean().optional(),
   welcome_back: z.boolean().optional(),
+  booking_form: z.string().trim().max(BOOKING_FORM_MAX).optional(),
   partners_are_customers: z.boolean().optional(),
   currencies: z.array(z.string().trim().regex(/^[A-Z]{3}$/)).min(1).max(2)
     .refine((c) => new Set(c).size === c.length).optional(),

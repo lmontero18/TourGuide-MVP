@@ -798,6 +798,8 @@
       "yesterday": "Yesterday",
       "businessBadge": "Business",
       "businessHint": "Business contact: the bot does not reply and no lead is created.",
+      "markUnread": "Mark as unread",
+      "markedUnread": "Marked as unread.",
       "markBusiness": "It is a business (turn bot off)",
       "markCustomer": "It is a customer",
       "markedBusiness": "Marked as business. The bot will not reply to them.",
@@ -1209,6 +1211,19 @@
         "saved": "Greeting saved",
         "errorSave": "We couldn't save the greeting.",
         "errorLoad": "We couldn't load the bot settings."
+      },
+      "bookingForm": {
+        "title": "Booking details",
+        "sub": "When a customer wants to book, the bot asks for these details in the chat. Once they're complete, it hands the chat to your team to confirm the spot and send the confirmation.",
+        "label": "Details you need",
+        "hint": "Write one detail per line. The bot translates them to the customer's language and won't ask again for what they already said. If you leave it empty, the bot hands anyone who wants to book to your team",
+        "placeholder": "Tour date:\nTour time:\nTour name:\nFull name:\nNumber of adults:\nNumber of children (7 to 12 years old):\nEmail:\nCountry:",
+        "example": "Use example",
+        "save": "Save",
+        "saving": "Saving…",
+        "discard": "Discard",
+        "saved": "Booking details saved",
+        "errorSave": "We couldn't save the booking details."
       },
       "partners": {
         "title": "Hotels and agencies that send me customers",
