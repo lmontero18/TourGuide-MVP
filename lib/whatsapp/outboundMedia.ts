@@ -1,7 +1,7 @@
 // Archivos que un agente puede mandar desde el chat (CODE-194). Pure: lo usa
 // el input del chat (accept, validacion antes de subir) y los routes.
-// Limites de Meta: imagen 5 MB (solo jpeg/png), documento 100 MB; el bucket
-// chat-media corta en 16 MB.
+// Limites de Meta: imagen 5 MB (solo jpeg/png), documento 100 MB (aca
+// 16; el bucket chat-media corta en 50).
 export type OutboundMediaKind = 'image' | 'document'
 
 export const OUTBOUND_MEDIA: Record<string, { kind: OutboundMediaKind; ext: string; maxBytes: number }> = {
