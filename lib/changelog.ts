@@ -17,6 +17,21 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: 'pickups-by-hour',
+    date: '2026-12-31T19:00:00Z',
+    href: '/tours',
+    adminOnly: true,
+    feature: 'pickupsByHour',
+    es: {
+      title: 'Varios tours en el mismo horario de recogida',
+      body: 'Si tu Excel de recogidas tiene una columna por hora de salida, ahora marcas qué tours salen en cada una. Un tour puede ir solo en los horarios en que opera.',
+    },
+    en: {
+      title: 'Several tours at the same pickup time',
+      body: 'If your pickup spreadsheet has one column per departure time, you can now check which tours leave at each one. A tour can go only in the times it runs.',
+    },
+  },
+  {
     id: 'quick-replies',
     date: '2026-12-31T18:00:00Z',
     href: '/templates',
