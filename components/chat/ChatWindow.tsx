@@ -122,6 +122,7 @@ export default function ChatWindow({
     compressPhotos: hasFeature(featureFlags, "compressAgentPhotos"),
   });
   const canAttach = hasFeature(featureFlags, "attachments");
+  const filePreview = hasFeature(featureFlags, "filePreview");
   const canSticker = hasFeature(featureFlags, "stickers");
   const stickers = useStickers(canSticker);
   const quickReplies = useQuickReplies();
@@ -276,7 +277,7 @@ export default function ChatWindow({
   const handleSendFiles = async (files: File[], caption: string) => {
     const base = Date.now();
     const items = files.map((file, i) => {
-      const kind = outboundMediaSpec(file.type)?.kind ?? "document";
+      const kind = outboundMediaSpec(file.type, true)?.kind ?? "document";
       return {
         file,
         caption: i === 0 ? caption : "",
@@ -575,6 +576,8 @@ export default function ChatWindow({
         </div>
       </header>
 
+      {/* Referencia de la vista previa de archivos, que tapa todo menos el encabezado. */}
+      <div style={{ position: "relative", display: "flex", flex: 1, minHeight: 0, flexDirection: "column" }}>
       {confirmTakeover && (
         <div style={{ padding: "12px 20px 0" }}>
           <Alert
@@ -667,6 +670,7 @@ export default function ChatWindow({
             onSend={handleSend}
             onSendFiles={canAttach ? handleSendFiles : undefined}
             quickReplies={quickReplies.enabled ? quickReplies : undefined}
+            filePreview={filePreview}
             extraAction={
               canSticker && (
                 <StickerPicker
@@ -693,6 +697,7 @@ export default function ChatWindow({
           />
         </>
       )}
+      </div>
     </div>
   );
 }

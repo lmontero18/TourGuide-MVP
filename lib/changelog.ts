@@ -31,6 +31,20 @@ export const CHANGELOG: ChangelogEntry[] = [
     },
   },
   {
+    id: 'file-preview',
+    date: '2026-12-31T18:00:00Z',
+    href: '/conversations',
+    feature: 'filePreview',
+    es: {
+      title: 'Mira el archivo antes de enviarlo',
+      body: 'Al adjuntar un PDF o una foto en el chat, la ves en grande antes de mandarla y puedes agregarle un comentario. Ahora también puedes enviar Word y Excel.',
+    },
+    en: {
+      title: 'See the file before you send it',
+      body: 'When you attach a PDF or photo in the chat, you see it full size before sending and can add a comment. You can now send Word and Excel files too.',
+    },
+  },
+  {
     id: 'stickers',
     date: '2026-12-31T17:00:00Z',
     href: '/conversations',
