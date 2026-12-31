@@ -12,6 +12,7 @@ import { useDeliveryFailures } from "@/hooks/useDeliveryFailures";
 import { noticeText } from "@/lib/whatsapp/placeholders";
 import { hasFeature } from "@/lib/features";
 import { countUnread } from "@/lib/unread";
+import { activeConversationId } from "@/lib/conversations/path";
 import { deliveryReason } from "@/lib/whatsapp/deliveryReasons";
 import { isLastFocusedTab, markTabFocused, playChime, showDesktopNotification, type ChimeKind } from "@/lib/notifications/alert";
 
@@ -25,6 +26,8 @@ interface ConversationsState {
   // Conversaciones con algo nuevo en cada bandeja (lib/unread.ts).
   unread: { customers: number; business: number };
   activeId: string | null;
+  // Deja un chat como no leido para el usuario actual; false si fallo.
+  markUnread: (id: string) => Promise<boolean>;
 }
 
 const ConversationsContext = createContext<ConversationsState | null>(null);
@@ -46,8 +49,7 @@ export function ConversationsProvider({ children }: { children: React.ReactNode 
   const prefs = useNotificationPrefs();
   // Lo que decidio el admin (CODE-195): si recibe los avisos generales.
   const teamPrefs = useMyNotifyPrefs();
-  const match = pathname.match(/^\/conversations\/([^/]+)/);
-  const activeId = match ? match[1] : null;
+  const activeId = activeConversationId(pathname);
 
   // Avisos (CODE-175). Pestaña visible -> toast; en segundo plano ->
   // notificacion del sistema. Nunca de la conversacion que ya estas mirando.
@@ -102,7 +104,7 @@ export function ConversationsProvider({ children }: { children: React.ReactNode 
     },
   };
 
-  const { conversations, loading } = useConversations(orgId, activeId, events);
+  const { conversations, loading, markUnread } = useConversations(orgId, activeId, events);
   const splitBusiness = hasFeature(featureFlags, "businessContacts");
   const unread = useMemo(() => countUnread(conversations, splitBusiness), [conversations, splitBusiness]);
   const unreadTotal = unread.customers + unread.business;
@@ -131,7 +133,7 @@ export function ConversationsProvider({ children }: { children: React.ReactNode 
   }, [unreadTotal]);
 
   return (
-    <ConversationsContext.Provider value={{ conversations, loading, unread, activeId }}>
+    <ConversationsContext.Provider value={{ conversations, loading, unread, activeId, markUnread }}>
       {children}
     </ConversationsContext.Provider>
   );

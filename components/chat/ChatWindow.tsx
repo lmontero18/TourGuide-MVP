@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Fragment, useRef, useEffect, useState, useMemo } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import MessageBubble from "./MessageBubble";
@@ -13,7 +13,7 @@ import TemplatePicker from "./TemplatePicker";
 import ChannelIcon from "@/components/conversations/ChannelIcon";
 import { ChatMessagesSkeleton } from "./ChatSkeleton";
 import type { LucideIcon } from "lucide-react";
-import { Bot, Calendar, Check, ChevronLeft, CircleAlert, Ellipsis, Hand, Handshake, RefreshCw, Send, Trash2, User, UserCheck } from "lucide-react";
+import { Bot, Calendar, Check, ChevronLeft, CircleAlert, Ellipsis, Hand, Handshake, MailOpen, RefreshCw, Send, Trash2, User, UserCheck } from "lucide-react";
 import { Alert, Avatar, Button, Chip, Icon, SystemMessage, WindowNotice, buttonClassName } from "@/components/ui/tourfy";
 import { useMessages } from "@/hooks/useMessages";
 import { useConversationControl } from "@/hooks/useConversationControl";
@@ -21,6 +21,8 @@ import { useAuth } from "@/hooks/useAuth";
 import { AttendantRequiredError, useSendChatFile } from "@/hooks/useSendChatFile";
 import { useAttendant } from "@/hooks/useAttendant";
 import { AttendantBar } from "@/components/team/AttendantPicker";
+import { useConversationsContext } from "@/components/providers/ConversationsProvider";
+import { inboxHref } from "@/lib/conversations/path";
 import { hasFeature } from "@/lib/features";
 import { groupNotices } from "@/lib/whatsapp/placeholders";
 import { outboundMediaContent, outboundMediaSpec, type OutboundMediaKind } from "@/lib/whatsapp/outboundMedia";
@@ -106,6 +108,9 @@ export default function ChatWindow({
   contactKind,
 }: ChatWindowProps) {
   const router = useRouter();
+  // Clientes o Negocios: a que bandeja se vuelve.
+  const listHref = inboxHref(usePathname());
+  const { markUnread } = useConversationsContext();
   const t = useTranslations("dashboard.chat");
   const tA = useTranslations("dashboard.attendant");
   const locale = useLocale();
@@ -312,11 +317,21 @@ export default function ChatWindow({
       const result = await res.json();
       if (!res.ok) throw new Error(result.error ?? t("errors.delete"));
       toast.success(t("deleted"));
-      router.push("/conversations");
+      router.push(listHref);
     } catch (err) {
       setDeleting(false);
       toast.error(err instanceof Error ? err.message : t("errors.delete"));
     }
+  };
+
+  // Sale del chat, como en WhatsApp: abierto se volveria a marcar leido.
+  const handleMarkUnread = async () => {
+    if (!(await markUnread(conversationId))) {
+      toast.error(t("errors.update"));
+      return;
+    }
+    toast.success(t("markedUnread"));
+    router.push(listHref);
   };
 
   // Tomar control / devolver al bot. Sin `force`, si otro agente la tiene la
@@ -431,7 +446,7 @@ export default function ChatWindow({
           nombre no quede aplastado ni la fila se salga de la pantalla. */}
       <header className="@container px-5 py-4 max-[820px]:px-3 max-[820px]:py-3" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 12, rowGap: 10, borderBottom: "1px solid var(--border)" }}>
         {/* Celular: volver a la bandeja (la bandeja y el chat no entran juntos) */}
-        <Link href="/conversations" aria-label={t("backToList")} className={buttonClassName({ variant: "ghost", size: "sm", iconOnly: true, className: "tf-mobile-only" })}>
+        <Link href={listHref} aria-label={t("backToList")} className={buttonClassName({ variant: "ghost", size: "sm", iconOnly: true, className: "tf-mobile-only" })}>
           <Icon icon={ChevronLeft} />
         </Link>
         <Avatar size={36} style={{ fontSize: 12 }}>
@@ -474,6 +489,17 @@ export default function ChatWindow({
             <Button variant="ghost" iconOnly icon={Ellipsis} onClick={() => setMenuOpen((v) => !v)} title={t("moreOptions")} aria-label={t("moreOptions")} aria-expanded={menuOpen} />
             {menuOpen && (
               <div className="tf-menu" role="menu" style={{ right: 0, top: 40 }}>
+                {hasFeature(featureFlags, "markUnread") && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="tf-menu-item"
+                    onClick={() => { setMenuOpen(false); void handleMarkUnread(); }}
+                  >
+                    <Icon icon={MailOpen} />
+                    {t("markUnread")}
+                  </button>
+                )}
                 {kind && (
                   <button
                     type="button"

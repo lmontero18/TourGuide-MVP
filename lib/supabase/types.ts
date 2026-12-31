@@ -245,16 +245,19 @@ export type Database = {
         Row: {
           conversation_id: string
           last_read_at: string
+          marked_unread: boolean
           user_id: string
         }
         Insert: {
           conversation_id: string
           last_read_at?: string
+          marked_unread?: boolean
           user_id: string
         }
         Update: {
           conversation_id?: string
           last_read_at?: string
+          marked_unread?: boolean
           user_id?: string
         }
         Relationships: [
@@ -1095,6 +1098,10 @@ export type Database = {
       }
       get_user_org_id: { Args: never; Returns: string }
       mark_conversation_read: {
+        Args: { p_conversation_id: string }
+        Returns: undefined
+      }
+      mark_conversation_unread: {
         Args: { p_conversation_id: string }
         Returns: undefined
       }
