@@ -9,9 +9,10 @@ import { deliveryReason } from "@/lib/whatsapp/deliveryReasons";
 import { useChatMediaUrl } from "@/hooks/useChatMediaUrl";
 import { noticeText, parseReaction, parseSharedContacts, parseSticker } from "@/lib/whatsapp/placeholders";
 import AudioPlayer from "@/components/chat/AudioPlayer";
+import DocumentCard from "@/components/chat/DocumentCard";
 import SharedContactCard from "@/components/chat/SharedContactCard";
 import { parseDocumentContent } from "@/lib/whatsapp/outboundMedia";
-import { Bot, CircleAlert, Clock, FileText } from "lucide-react";
+import { Bot, CircleAlert, Clock } from "lucide-react";
 import { Button, ButtonLink, Icon } from "@/components/ui/tourfy";
 import { cn } from "@/lib/utils";
 
@@ -95,8 +96,6 @@ export default function MessageBubble({ content, count = 1, role, createdAt, med
   // no guardamos o ya vencido) la tarjeta no abre y dice donde verlo.
   const doc = mediaType === "document" || (!mediaType && !mediaPath) ? parseDocumentContent(content) : null;
   const docMissing = !!doc && !mediaPath && !pending;
-  // El PDF se abre en otra pestaña; Word, Excel y demas se bajan con su nombre.
-  const docUrl = doc && signedUrl && !/\.pdf$/i.test(mediaPath ?? "") ? `${signedUrl}&download=${encodeURIComponent(doc.filename)}` : mediaUrl;
   // Audio de WhatsApp: reproductor, y debajo la transcripcion si la hay (la
   // del cliente es lo que lee el bot). "[audio]" y "[Audio largo]" no se repiten.
   const [audioFailed, setAudioFailed] = useState(false);
@@ -132,19 +131,13 @@ export default function MessageBubble({ content, count = 1, role, createdAt, med
         style={{ minWidth: 0, opacity: pending ? 0.7 : undefined, whiteSpace: "normal" }}
       >
         {doc ? (
-          <a
-            href={docUrl ?? undefined}
-            target="_blank"
-            rel="noopener noreferrer"
-            title={docMissing ? undefined : t("openDocument")}
-            className="label"
-            style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6, padding: "8px 10px", borderRadius: "var(--radius-md)", background: "var(--surface-2)", color: "var(--text)", textDecoration: "none" }}
-          >
-            <Icon icon={FileText} />
-            <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{doc.filename}</span>
-            {docMissing && <span className="caption" style={{ marginLeft: "auto", flex: "none", color: "var(--text-3)" }}>{t("documentOnPhone")}</span>}
-            {pending && <span style={{ marginLeft: "auto" }}><Spinner /></span>}
-          </a>
+          <DocumentCard
+            filename={doc.filename}
+            url={mediaUrl}
+            isPdf={/\.pdf$/i.test(mediaPath ?? doc.filename)}
+            missing={docMissing}
+            pending={pending ? <Spinner /> : undefined}
+          />
         ) : audio ? (
           <AudioPlayer src={mediaUrl} onError={() => setAudioFailed(true)} />
         ) : (
@@ -173,7 +166,7 @@ export default function MessageBubble({ content, count = 1, role, createdAt, med
             <span style={{ fontStyle: "italic" }}>{t(reaction.removed ? "reactionRemoved" : "reacted")}</span>
           </p>
         ) : doc ? (
-          doc.caption && <p style={textStyle}>{doc.caption}</p>
+          doc.caption && <p style={{ ...textStyle, marginTop: 6 }}>{doc.caption}</p>
         ) : audio ? (
           !audioPlaceholder && (
             <p className="tf-audio-transcript">
