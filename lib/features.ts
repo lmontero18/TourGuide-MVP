@@ -86,6 +86,10 @@ export const FEATURES = {
   // Al devolverle un chat, el bot contesta lo que el cliente dejo pendiente
   // (lib/bot/answerPending.ts). Antes solo contestaba el mensaje siguiente.
   answerOnReturn: 'beta',
+  // Stickers en el chat: los que llegan se ven solos (sin burbuja) y con
+  // movimiento, y el equipo manda los suyos desde el panel: guardados de un chat
+  // o subidos como imagen (tabla y bucket `stickers`).
+  stickers: 'beta',
   // Configuracion > Bot: "Datos para reservar". El bot pide esos datos por el
   // chat y pasa con el equipo cuando estan completos (botLimitsWithForm).
   bookingForm: 'beta',

@@ -864,6 +864,48 @@ export type Database = {
           },
         ]
       }
+      stickers: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          hash: string
+          id: string
+          org_id: string
+          path: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          hash: string
+          id?: string
+          org_id: string
+          path: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          hash?: string
+          id?: string
+          org_id?: string
+          path?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stickers_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stickers_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       subscriptions: {
         Row: {
           created_at: string

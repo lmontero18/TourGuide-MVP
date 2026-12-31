@@ -26,9 +26,11 @@ interface ChatInputProps {
   onSendFiles?: (files: File[], caption: string) => void;
   disabled?: boolean;
   placeholder?: string;
+  // Otro boton al lado del clip (stickers).
+  extraAction?: React.ReactNode;
 }
 
-export default function ChatInput({ onSend, onSendFiles, disabled, placeholder }: ChatInputProps) {
+export default function ChatInput({ onSend, onSendFiles, disabled, placeholder, extraAction }: ChatInputProps) {
   const t = useTranslations("dashboard.chat");
   const [value, setValue] = useState("");
   const [files, setFiles] = useState<Attachment[]>([]);
@@ -180,6 +182,7 @@ export default function ChatInput({ onSend, onSendFiles, disabled, placeholder }
             />
           </>
         )}
+        {extraAction}
         <textarea
           ref={ref}
           value={value}

@@ -4,7 +4,7 @@ import { z } from 'zod'
 import type { Logger } from '@/lib/logger'
 import { orgHasFeature } from '@/lib/features'
 import { isAppAutoReply } from './autoReply'
-import { noticeContent } from './placeholders'
+import { STICKER_CONTENT, noticeContent } from './placeholders'
 import { fieldPaths, interactiveText, sharedContactText } from './historyParse'
 
 // Coexistencia (CODE-190): el numero de la agencia sigue en la app WhatsApp
@@ -206,7 +206,7 @@ export async function applyMessageEchoes(
 interface EchoMedia {
   content: string
   mediaPath: string
-  mediaType: 'image' | 'document' | 'audio'
+  mediaType: 'image' | 'document' | 'audio' | 'sticker'
 }
 
 // Foto, sticker, audio o PDF que la agencia manda desde el celular: se guarda para
@@ -222,6 +222,11 @@ async function echoMedia(service: SupabaseClient, orgId: string, echo: MessageEc
     const tok = getMessagingToken()
     if (!tok) return null
     const { isPdf, storeChatPdf, storeChatPhoto } = await import('@/lib/whatsapp/media')
+    if (echo.type === 'sticker' && echo.sticker?.id && (await orgHasFeature(service, orgId, 'stickers'))) {
+      const { storeChatSticker } = await import('@/lib/whatsapp/media')
+      const mediaPath = await storeChatSticker(service, orgId, echo.sticker.id, tok)
+      return mediaPath ? { content: STICKER_CONTENT, mediaPath, mediaType: 'sticker' } : null
+    }
     if (imageId) {
       const mediaPath = await storeChatPhoto(service, orgId, imageId, tok)
       // "[image]": el chat muestra solo la foto (mismo marcador que las que manda un agente).

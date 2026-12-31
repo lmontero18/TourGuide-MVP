@@ -52,6 +52,17 @@
 .tf-menu-item:hover { background: var(--surface-3); color: var(--text); }
 .tf-menu-item:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 .tf-menu-item--danger { color: var(--danger-text); }
+/* Selector de stickers, arriba del campo para escribir */
+.tf-stickers { left: 20px; bottom: calc(100% - 4px); width: min(320px, calc(100% - 40px)); box-sizing: border-box; padding: var(--space-3); gap: var(--space-2); }
+.tf-stickers-head { display: flex; align-items: center; justify-content: space-between; min-height: 32px; }
+.tf-stickers-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-2); max-height: 260px; overflow-y: auto; }
+.tf-sticker-tile { all: unset; box-sizing: border-box; position: relative; aspect-ratio: 1; padding: 4px; border-radius: var(--radius-md); cursor: pointer; }
+.tf-sticker-tile:hover { background: var(--surface-3); }
+.tf-sticker-tile:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.tf-sticker-tile:disabled { opacity: .5; cursor: default; }
+.tf-sticker-tile img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.tf-sticker-tile--add { display: flex; align-items: center; justify-content: center; border: 1px dashed var(--border-strong); color: var(--text-2); }
+.tf-sticker-x { position: absolute; top: 0; right: 0; display: flex; padding: 3px; border-radius: 50%; background: var(--surface-4); color: var(--text); }
 .tf-menu-sep { height: 1px; background: var(--border); margin: var(--space-1) 0; }
 
 /* Select nativo dentro de .tf-input: flecha propia */

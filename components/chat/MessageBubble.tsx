@@ -7,7 +7,7 @@ import type { DeliveryStatus, MessageRole } from "@/types";
 import { useAuth } from "@/hooks/useAuth";
 import { deliveryReason } from "@/lib/whatsapp/deliveryReasons";
 import { useChatMediaUrl } from "@/hooks/useChatMediaUrl";
-import { noticeText, parseReaction, parseSharedContacts } from "@/lib/whatsapp/placeholders";
+import { noticeText, parseReaction, parseSharedContacts, parseSticker } from "@/lib/whatsapp/placeholders";
 import AudioPlayer from "@/components/chat/AudioPlayer";
 import SharedContactCard from "@/components/chat/SharedContactCard";
 import { parseDocumentContent } from "@/lib/whatsapp/outboundMedia";
@@ -35,6 +35,10 @@ interface MessageBubbleProps {
   // "Tú" o el nombre de la cuenta, que con la cuenta compartida es la misma.
   attendantName?: string | null;
   templateName?: string | null;
+  // Flag stickers: el sticker va solo, sin burbuja ni la descripcion del bot.
+  stickers?: boolean;
+  // Si viene, el sticker se puede guardar para mandarlo despues.
+  onSaveSticker?: () => void;
 }
 
 function Spinner({ size = 16 }: { size?: number }) {
@@ -63,7 +67,7 @@ function Ticks({ status, label }: { status: DeliveryStatus; label: string }) {
 
 // Burbuja del chat (ChatBubble del design system): el cliente a la izquierda;
 // el bot y el equipo a la derecha, con quien lo escribio arriba.
-export default function MessageBubble({ content, count = 1, role, createdAt, mediaPath, mediaType, previewUrl, pending, failed, delivery, errorCode, senderId, senderName, attendantName, templateName }: MessageBubbleProps) {
+export default function MessageBubble({ content, count = 1, role, createdAt, mediaPath, mediaType, previewUrl, pending, failed, delivery, errorCode, senderId, senderName, attendantName, templateName, stickers, onSaveSticker }: MessageBubbleProps) {
   const t = useTranslations("dashboard.chat");
   const tD = useTranslations("dashboard.chat.delivery");
   const { role: userRole, user } = useAuth();
@@ -94,6 +98,8 @@ export default function MessageBubble({ content, count = 1, role, createdAt, med
   const [audioFailed, setAudioFailed] = useState(false);
   const audio = mediaType === "audio" && mediaUrl && !audioFailed;
   const audioPlaceholder = /^\[audio( largo)?\]$/i.test(content);
+  // Mientras se firma la URL se reserva el lugar: si no, el chat salta.
+  const sticker = stickers && (mediaPath || previewUrl) && !imgFailed ? parseSticker(content) : null;
   const textStyle = { margin: 0, whiteSpace: "pre-wrap" as const, overflowWrap: "anywhere" as const };
 
   return (
@@ -104,6 +110,14 @@ export default function MessageBubble({ content, count = 1, role, createdAt, med
           {author}
         </div>
       )}
+      {sticker ? (
+        <div className={cn("tf-sticker", (undelivered || failed) && "is-error")} style={{ opacity: pending ? 0.7 : undefined }}>
+          {mediaUrl && (
+            // eslint-disable-next-line @next/next/no-img-element -- signed URL efímera, y next/image quita la animación
+            <img src={mediaUrl} alt={sticker.description ?? t("notices.sticker")} title={sticker.description ?? undefined} onError={() => setImgFailed(true)} />
+          )}
+        </div>
+      ) : (
       <div
         className={cn(
           "tf-bubble",
@@ -170,6 +184,7 @@ export default function MessageBubble({ content, count = 1, role, createdAt, med
           )
         )}
       </div>
+      )}
       <div className={cn("tf-msg-meta", (undelivered || failed) && "tf-msg-meta--error")}>
         <span className="tf-num">{createdAt}</span>
         {role === "agent" && delivery && delivery !== "failed" && (
@@ -184,6 +199,14 @@ export default function MessageBubble({ content, count = 1, role, createdAt, med
           </>
         )}
         {pending && <Icon icon={Clock} small />}
+        {sticker && onSaveSticker && (
+          <>
+            ·
+            <button type="button" className="tf-link-btn" onClick={onSaveSticker}>
+              {t("stickers.save")}
+            </button>
+          </>
+        )}
         {failed && <> · {t("failed")}</>}
       </div>
       {undelivered && (

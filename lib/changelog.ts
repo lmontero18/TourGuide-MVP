@@ -17,6 +17,20 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: 'stickers',
+    date: '2026-12-31T17:00:00Z',
+    href: '/conversations',
+    feature: 'stickers',
+    es: {
+      title: 'Stickers en el chat',
+      body: 'Los stickers de tus clientes se ven como en WhatsApp, también los que se mueven. Con el botón Stickers, al lado del clip, mandas los tuyos: guarda uno que te manden o sube una imagen.',
+    },
+    en: {
+      title: 'Stickers in the chat',
+      body: 'Stickers from your customers look like they do on WhatsApp, including animated ones. Send your own with the Stickers button next to the paperclip: save one you receive or upload an image.',
+    },
+  },
+  {
     id: 'inbox-newest-first',
     date: '2026-12-30T23:00:00Z',
     href: '/conversations',
