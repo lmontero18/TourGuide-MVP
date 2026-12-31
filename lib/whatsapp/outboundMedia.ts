@@ -1,3 +1,5 @@
+import { documentType } from './documentTypes'
+
 // Archivos que un agente puede mandar desde el chat (CODE-194). Pure: lo usa
 // el input del chat (accept, validacion antes de subir) y los routes.
 // Limites de Meta: imagen 5 MB (solo jpeg/png), documento 100 MB (aca
@@ -10,10 +12,30 @@ export const OUTBOUND_MEDIA: Record<string, { kind: OutboundMediaKind; ext: stri
   'application/pdf': { kind: 'document', ext: 'pdf', maxBytes: 16 * 1024 * 1024 },
 }
 
-export const OUTBOUND_ACCEPT = Object.keys(OUTBOUND_MEDIA).join(',')
+// Word y Excel: solo con el flag filePreview.
+const OUTBOUND_OFFICE: typeof OUTBOUND_MEDIA = Object.fromEntries(
+  ['docx', 'xlsx', 'doc', 'xls'].map((ext) => [
+    documentType(undefined, `x.${ext}`)!.mime,
+    { kind: 'document' as const, ext, maxBytes: 16 * 1024 * 1024 },
+  ])
+)
 
-export function outboundMediaSpec(mime: string) {
-  return OUTBOUND_MEDIA[mime] ?? null
+export function outboundAccept(office: boolean): string {
+  const mimes = Object.keys(OUTBOUND_MEDIA)
+  if (!office) return mimes.join(',')
+  // Con extension ademas del mime: sin Office instalado el sistema no conoce el mime.
+  return [...mimes, ...Object.entries(OUTBOUND_OFFICE).flatMap(([mime, s]) => [mime, `.${s.ext}`])].join(',')
+}
+
+export function outboundMediaSpec(mime: string, office = false) {
+  if (Object.hasOwn(OUTBOUND_MEDIA, mime)) return OUTBOUND_MEDIA[mime]
+  return office && Object.hasOwn(OUTBOUND_OFFICE, mime) ? OUTBOUND_OFFICE[mime] : null
+}
+
+// Mime real de un documento elegido en el navegador, que lo deja vacio (Word sin
+// Office instalado) o lo confunde (Windows dice que un .csv es Excel).
+export function outboundMime(mime: string, filename: string): string {
+  return mime.startsWith('image/') ? mime : (documentType(mime, filename)?.mime ?? mime)
 }
 
 // Contenido que se guarda en messages.content. Imagen sin texto = marcador
