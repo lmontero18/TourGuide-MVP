@@ -103,7 +103,8 @@ export default function MessageBubble({ content, count = 1, role, createdAt, med
   const audio = mediaType === "audio" && mediaUrl && !audioFailed;
   const audioPlaceholder = /^\[audio( largo)?\]$/i.test(content);
   // Mientras se firma la URL se reserva el lugar: si no, el chat salta.
-  const sticker = stickers && (mediaPath || previewUrl) && !imgFailed ? parseSticker(content) : null;
+  const parsedSticker = parseSticker(content);
+  const sticker = stickers && (mediaPath || previewUrl) && !imgFailed ? parsedSticker : null;
   const textStyle = { margin: 0, whiteSpace: "pre-wrap" as const, overflowWrap: "anywhere" as const };
 
   return (
@@ -148,7 +149,7 @@ export default function MessageBubble({ content, count = 1, role, createdAt, med
               <img
                 src={mediaUrl}
                 alt={t("imageAlt")}
-                style={{ maxHeight: 256, borderRadius: "var(--radius-md)", objectFit: "cover", display: "block" }}
+                style={{ maxHeight: parsedSticker ? 128 : 256, borderRadius: "var(--radius-md)", objectFit: "cover", display: "block" }}
                 loading="lazy"
                 onLoad={() => setImgFailed(false)}
                 onError={() => setImgFailed(true)}
