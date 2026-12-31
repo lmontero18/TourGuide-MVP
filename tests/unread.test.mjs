@@ -17,3 +17,8 @@ test('negocios cuenta aparte y no infla el numero de clientes', () => {
 test('sin el flag no hay bandeja de negocios: todo es de clientes', () => {
   assert.deepEqual(countUnread(list, false), { customers: 2, business: 0 })
 })
+
+test('una resuelta marcada a mano como no leida si cuenta', () => {
+  const marked = [{ contactKind: 'customer', status: 'resolved', unreadCount: 1, markedUnread: true }]
+  assert.deepEqual(countUnread(marked, true), { customers: 1, business: 0 })
+})

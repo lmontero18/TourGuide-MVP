@@ -80,6 +80,25 @@ export function noticeContent(raw: unknown): string | null {
   return null
 }
 
+// Primer mensaje de un cliente a un numero en coexistencia: Meta a veces manda
+// primero un aviso 'unsupported' (error 131060) y segundos despues el mensaje de
+// verdad con el MISMO wamid. Visto en Arenal el 31/12: el segundo se descartaba
+// por repetido y el panel se quedaba con "WhatsApp no comparte este mensaje".
+export const UNSUPPORTED_TYPE = 'unsupported'
+export const UNSUPPORTED_CONTENT = '[unsupported]'
+
+export function replacesUnsupported(savedContent: string, incomingType: string): boolean {
+  return savedContent === UNSUPPORTED_CONTENT && incomingType !== UNSUPPORTED_TYPE
+}
+
+// Para los logs: codigo de Meta (131060 no disponible, 131051 tipo que no existe
+// en la API) y el tipo original si lo dice (poll_creation, pin...).
+export function unsupportedReason(raw: unknown): { code: number | null; kind: string | null } {
+  const m = obj(raw)
+  const code = Number(obj(Array.isArray(m.errors) ? m.errors[0] : null).code)
+  return { code: Number.isFinite(code) ? code : null, kind: str(obj(m.unsupported).type) || null }
+}
+
 // Carrito que el cliente manda desde el catalogo. Meta no manda el nombre de los
 // productos, solo su codigo y la cantidad. Con mayuscula: si va al bot.
 export function orderContent(raw: unknown): string {

@@ -25,7 +25,16 @@ import { createLogger } from '@/lib/logger'
 import { DEFAULT_TIMEZONE, isOpenNow } from '@/lib/bot/businessHours'
 import type { BotConfig } from '@/types'
 import { hasFeature, orgHasFeature, type OrgFeatureFlags } from '@/lib/features'
-import { isPlaceholder, noticeContent, orderContent, reactionContent } from '@/lib/whatsapp/placeholders'
+import {
+  isPlaceholder,
+  noticeContent,
+  orderContent,
+  reactionContent,
+  replacesUnsupported,
+  UNSUPPORTED_CONTENT,
+  UNSUPPORTED_TYPE,
+  unsupportedReason,
+} from '@/lib/whatsapp/placeholders'
 import { askBot } from '@/lib/bot/askBot'
 import { resumeBot, type ResumedChat } from '@/lib/bot/resumeBot'
 
@@ -313,13 +322,18 @@ async function processWebhook(body: WebhookPayload) {
 
         // Idempotencia: Meta reintenta la entrega si no recibe 200 a tiempo.
         // Si ya procesamos este wamid, no reinsertar ni volver a subir media.
+        // Excepcion: el mensaje de verdad que llega despues de su aviso
+        // "[unsupported]" sigue y lo reemplaza (ver replacesUnsupported).
         if (messageId) {
           const { data: dupe } = await supabase
             .from('messages')
-            .select('id')
+            .select('id, content')
             .eq('wa_message_id', messageId)
             .maybeSingle()
-          if (dupe) continue
+          if (dupe && !replacesUnsupported(dupe.content, type)) continue
+        }
+        if (type === UNSUPPORTED_TYPE) {
+          log.info('unsupported message', { wamid: messageId, ...unsupportedReason(message) })
         }
 
         // Extract text content
@@ -620,9 +634,27 @@ async function processWebhook(body: WebhookPayload) {
           wa_message_id: messageId ?? null,
         })
 
-        if (insertError) {
-          // 23505 = unique violation en wa_message_id: un reintento concurrente
-          // ya inserto este mensaje — no llamar al bot de nuevo.
+        // 23505 = unique violation en wa_message_id: ya hay una fila con este
+        // wamid. Si es el aviso "[unsupported]", se llena con el mensaje de verdad
+        // y sigue como uno nuevo (bot, lead). El filtro por content lo hace una
+        // sola vez aunque Meta reintente.
+        let filled = false
+        if (insertError?.code === '23505' && messageId && type !== UNSUPPORTED_TYPE) {
+          const { data: row, error: fillError } = await supabase
+            .from('messages')
+            .update({ content, media_url: mediaPath, media_type: mediaType })
+            .eq('wa_message_id', messageId)
+            .eq('content', UNSUPPORTED_CONTENT)
+            .select('id')
+            .maybeSingle()
+          if (fillError) log.error('unsupported message fill failed', { error: fillError, wamid: messageId })
+          filled = !!row
+          if (filled) log.info('unsupported message replaced with real content', { wamid: messageId, type })
+        }
+
+        if (insertError && !filled) {
+          // 23505 sin reemplazo: un reintento concurrente ya inserto este
+          // mensaje — no llamar al bot de nuevo.
           if (insertError.code !== '23505') {
             // Mensaje del cliente perdido: no queda en el dashboard y el bot
             // no responde — el peor fallo silencioso posible.
