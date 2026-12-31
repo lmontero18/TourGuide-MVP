@@ -85,6 +85,11 @@ export function isNavLocked(item: NavItem, featureFlags: OrgFeatureFlags | null)
   return !!item.proFeature && !hasProFeature(featureFlags, item.proFeature);
 }
 
+// Numero de cada bandeja del menu: clientes y negocios por separado.
+export function unreadFor(key: string, unread: { customers: number; business: number }) {
+  return key === "conversations" ? unread.customers : key === "businessConversations" ? unread.business : 0;
+}
+
 // Items que ve el usuario: los de admin solo para admins y los de un feature
 // solo si su org lo tiene.
 export function visibleNavItems(role: string | null, featureFlags: OrgFeatureFlags | null) {
@@ -116,7 +121,7 @@ export default function Sidebar({ theme }: { theme: AppTheme }) {
   const t = useTranslations("dashboard.sidebar");
   const tLock = useTranslations("dashboard.proLock");
   const { role, featureFlags, orgName, orgLogoPath } = useAuth();
-  const { unreadTotal } = useConversationsContext();
+  const { unread } = useConversationsContext();
   const tFeedback = useTranslations("dashboard.feedback");
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const isAdmin = role === "admin";
@@ -134,8 +139,8 @@ export default function Sidebar({ theme }: { theme: AppTheme }) {
   const active = activeNavHref(items, pathname);
 
   const badgeFor = (key: string) => {
-    if (key === "conversations" && unreadTotal > 0)
-      return <Badge attention>{unreadTotal > 99 ? "99+" : unreadTotal}</Badge>;
+    const news = unreadFor(key, unread);
+    if (news > 0) return <Badge attention>{news > 99 ? "99+" : news}</Badge>;
     if (key === "tours" && noPrice > 0)
       return (
         <Badge>

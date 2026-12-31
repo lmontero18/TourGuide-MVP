@@ -4,7 +4,8 @@ import { z } from 'zod'
 import type { Logger } from '@/lib/logger'
 import { orgHasFeature } from '@/lib/features'
 import { isAppAutoReply } from './autoReply'
-import { sharedContactText } from './historyParse'
+import { noticeContent } from './placeholders'
+import { fieldPaths, interactiveText, sharedContactText } from './historyParse'
 
 // Coexistencia (CODE-190): el numero de la agencia sigue en la app WhatsApp
 // Business del celular y a la vez conectado a Tourfy. Meta manda por webhook
@@ -40,6 +41,8 @@ export const messageEchoSchema = z.looseObject({
   audio: z.looseObject({ id: z.string().max(256).optional(), mime_type: z.string().max(128).optional() }).optional(),
   // Sin validar aca: un contacto raro no debe tumbar el eco (sharedContactText lo valida).
   contacts: z.unknown().optional(),
+  // Productos del catalogo, botones o lista: solo interesa el texto (interactiveText).
+  interactive: z.unknown().optional(),
 })
 
 export const stateSyncItemSchema = z.looseObject({
@@ -64,9 +67,27 @@ const PLACEHOLDER: Record<string, string> = {
   location: 'Ubicación',
 }
 
+// Codigo del producto (interactive.action.product_retailer_id, como en los
+// mensajes de un solo producto). Se guarda para poder buscar su nombre despues.
+const productSchema = z.looseObject({ action: z.looseObject({ product_retailer_id: z.string().min(1).max(256) }) })
+
+function productCode(raw: unknown): string | null {
+  const parsed = productSchema.safeParse(raw)
+  return parsed.success ? parsed.data.action.product_retailer_id : null
+}
+
 function echoContent(echo: MessageEcho): string {
   if (echo.type === 'text') return echo.text?.body ?? ''
   if (echo.type === 'contacts') return sharedContactText(echo.contacts)
+  // Sin texto queda "[interactive]": el chat lo muestra con palabras y junta los seguidos.
+  if (echo.type === 'interactive') {
+    const text = interactiveText(echo.interactive)
+    if (text) return text
+    const sku = productCode(echo.interactive)
+    return sku ? `[product] ${sku}` : '[interactive]'
+  }
+  const notice = noticeContent(echo)
+  if (notice) return notice
   if (echo.type === 'document') {
     const doc = echo.document
     return `[Documento: ${doc?.filename ?? 'archivo'}]${doc?.caption ? `\n${doc.caption}` : ''}`
@@ -136,6 +157,11 @@ export async function applyMessageEchoes(
     }
     let existing = await latestConversation()
     const content = echoContent(echo).slice(0, 8192)
+    // La doc de Meta no dice que trae un producto del catalogo en un eco. Con los
+    // campos en el log se puede llegar a mostrar el nombre del producto.
+    if (content === '[interactive]') {
+      log.info('interactive echo without text', { wamid: echo.id, fields: fieldPaths(echo.interactive) })
+    }
 
     if (echo.type === 'text' && (await orgHasFeature(service, orgId, 'appAutoReplies'))) {
       // Cliente nuevo: la conversacion la crea su mensaje, que a veces llega

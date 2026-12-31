@@ -339,14 +339,8 @@ export function useConversations(
     () => conversations.map((c) => ({ ...c, unreadCount: c.id === activeId || answeredByBot(c) ? 0 : unread[c.id] ?? 0 })),
     [conversations, unread, activeId]
   )
-  // Aviso del menu y del titulo: conversaciones con algo nuevo, sin contar las
-  // resueltas (las atendio el bot o el equipo y no esperan nada).
-  const unreadTotal = useMemo(
-    () => withUnread.filter((c) => c.unreadCount > 0 && c.status !== 'resolved').length,
-    [withUnread]
-  )
 
   // Sin org (usuario sin onboarding) no hay nada que cargar.
-  if (!orgId) return { conversations: [] as ConversationListItem[], loading: false, unreadTotal: 0 }
-  return { conversations: withUnread, loading, unreadTotal }
+  if (!orgId) return { conversations: [] as ConversationListItem[], loading: false }
+  return { conversations: withUnread, loading }
 }

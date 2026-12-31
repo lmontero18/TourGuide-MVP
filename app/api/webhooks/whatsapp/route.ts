@@ -26,7 +26,7 @@ import { DEFAULT_TIMEZONE, handoffTimeNote, isOpenNow } from '@/lib/bot/business
 import { greetingMoment, greetingNote, type ChatMessage } from '@/lib/bot/greeting'
 import type { BotConfig } from '@/types'
 import { hasFeature, hasProFeature, orgHasFeature, type OrgFeatureFlags } from '@/lib/features'
-import { isPlaceholder, reactionContent } from '@/lib/whatsapp/placeholders'
+import { isPlaceholder, noticeContent, orderContent, reactionContent } from '@/lib/whatsapp/placeholders'
 import { buildSystemPrompt } from '@/lib/bot/systemPrompt'
 import { leadContext, type LeadCard } from '@/lib/bot/leadContext'
 
@@ -536,6 +536,9 @@ async function processWebhook(body: WebhookPayload) {
         } else if (type === 'contacts') {
           content = sharedContactText(message.contacts)
           mediaNote = 'un contacto'
+        } else if (type === 'order') {
+          content = orderContent(message.order)
+          mediaNote = 'un pedido hecho desde el catálogo de WhatsApp, sin los nombres de los productos: pregúntale qué tours eligió'
         } else if (type === 'reaction' && (await orgHasFeature(supabase, waAccount.org_id, 'reactions'))) {
           // Se guarda con el emoji para mostrarlo en el chat (CODE-193). Sigue
           // siendo marcador: no va al bot ni dispara "sin respuesta".
@@ -543,7 +546,7 @@ async function processWebhook(body: WebhookPayload) {
         } else {
           // reaction, unsupported, etc.: placeholder en minuscula, no va al bot
           // (una reaccion con emoji no pide respuesta).
-          content = `[${type}]`
+          content = noticeContent(message) ?? `[${type}]`
         }
 
         // Look up existing contact to decide whether to set name

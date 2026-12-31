@@ -700,6 +700,19 @@
       "imageAlt": "Image sent by the customer",
       "reacted": "Reacted to a message",
       "reactionRemoved": "Removed their reaction",
+      "notices": {
+        "interactive": "{count, plural, one {Message with buttons or from the catalog} other {# messages with buttons or from the catalog}}",
+        "product": "{count, plural, one {Catalog product} other {# catalog products}}",
+        "edit": "Edited a message",
+        "revoke": "Deleted a message",
+        "system": "WhatsApp notice",
+        "unsupported": "WhatsApp doesn't share this message. Check it on the phone",
+        "image": "Photo",
+        "audio": "Audio",
+        "video": "Video",
+        "sticker": "Sticker",
+        "other": "This message can't be shown here. Check it on the phone"
+      },
       "failed": "Not sent",
       "errors": {
         "send": "We couldn't send the message. Try again.",

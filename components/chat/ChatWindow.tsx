@@ -22,6 +22,7 @@ import { AttendantRequiredError, useSendChatFile } from "@/hooks/useSendChatFile
 import { useAttendant } from "@/hooks/useAttendant";
 import { AttendantBar } from "@/components/team/AttendantPicker";
 import { hasFeature } from "@/lib/features";
+import { groupNotices } from "@/lib/whatsapp/placeholders";
 import { outboundMediaContent, outboundMediaSpec, type OutboundMediaKind } from "@/lib/whatsapp/outboundMedia";
 import type { Assignee, ContactKind, ConversationStatus, MessageRole } from "@/types";
 
@@ -202,7 +203,7 @@ export default function ChatWindow({
       attendantName: null as string | null,
       templateName: null as string | null,
     }));
-    return [...real, ...opt].sort((a, b) => a.sortAt - b.sortAt);
+    return groupNotices([...real, ...opt].sort((a, b) => a.sortAt - b.sortAt));
   }, [messages, pendingOptimistic, locale]);
 
   // Al abrir, salto directo al ultimo mensaje (con los mensajes en cache el
@@ -532,6 +533,7 @@ export default function ChatWindow({
               )}
               <MessageBubble
                 content={msg.content}
+                count={msg.count}
                 role={msg.role}
                 createdAt={msg.createdAt}
                 mediaPath={msg.mediaPath}

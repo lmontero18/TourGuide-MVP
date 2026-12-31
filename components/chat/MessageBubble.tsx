@@ -7,7 +7,7 @@ import type { DeliveryStatus, MessageRole } from "@/types";
 import { useAuth } from "@/hooks/useAuth";
 import { deliveryReason } from "@/lib/whatsapp/deliveryReasons";
 import { useChatMediaUrl } from "@/hooks/useChatMediaUrl";
-import { parseReaction, parseSharedContacts } from "@/lib/whatsapp/placeholders";
+import { noticeText, parseReaction, parseSharedContacts } from "@/lib/whatsapp/placeholders";
 import AudioPlayer from "@/components/chat/AudioPlayer";
 import SharedContactCard from "@/components/chat/SharedContactCard";
 import { parseDocumentContent } from "@/lib/whatsapp/outboundMedia";
@@ -17,6 +17,8 @@ import { cn } from "@/lib/utils";
 
 interface MessageBubbleProps {
   content: string;
+  // Cuantos mensajes interactivos seguidos resume esta burbuja (groupNotices).
+  count?: number;
   role: MessageRole;
   createdAt: string;
   mediaPath?: string | null;
@@ -61,7 +63,7 @@ function Ticks({ status, label }: { status: DeliveryStatus; label: string }) {
 
 // Burbuja del chat (ChatBubble del design system): el cliente a la izquierda;
 // el bot y el equipo a la derecha, con quien lo escribio arriba.
-export default function MessageBubble({ content, role, createdAt, mediaPath, mediaType, previewUrl, pending, failed, delivery, errorCode, senderId, senderName, attendantName, templateName }: MessageBubbleProps) {
+export default function MessageBubble({ content, count = 1, role, createdAt, mediaPath, mediaType, previewUrl, pending, failed, delivery, errorCode, senderId, senderName, attendantName, templateName }: MessageBubbleProps) {
   const t = useTranslations("dashboard.chat");
   const tD = useTranslations("dashboard.chat.delivery");
   const { role: userRole, user } = useAuth();
@@ -83,6 +85,7 @@ export default function MessageBubble({ content, role, createdAt, mediaPath, med
   const [imgFailed, setImgFailed] = useState(false);
   const isMediaPlaceholder = /^\[[a-z_]+\]$/.test(content);
   const reaction = parseReaction(content);
+  const notice = noticeText(content, (kind, n) => t(`notices.${kind}`, { count: n }), count);
   const sharedContacts = parseSharedContacts(content);
   // PDF que mando un agente (CODE-194): tarjeta con el nombre + su texto.
   const doc = mediaType === "document" ? parseDocumentContent(content) : null;
@@ -162,7 +165,9 @@ export default function MessageBubble({ content, role, createdAt, mediaPath, med
         ) : sharedContacts ? (
           <SharedContactCard contacts={sharedContacts} />
         ) : (
-          !(mediaUrl && !imgFailed && isMediaPlaceholder && mediaType !== "audio") && <p style={textStyle}>{content}</p>
+          !(mediaUrl && !imgFailed && isMediaPlaceholder && mediaType !== "audio") && (
+            <p style={notice ? { ...textStyle, fontStyle: "italic", color: "var(--text-2)" } : textStyle}>{notice ?? content}</p>
+          )
         )}
       </div>
       <div className={cn("tf-msg-meta", (undelivered || failed) && "tf-msg-meta--error")}>

@@ -10,7 +10,7 @@ import { useConversationsContext } from "@/components/providers/ConversationsPro
 import FeedbackDialog, { FeedbackMenuItem } from "@/components/feedback/FeedbackButton";
 import ThemeToggle from "@/components/layout/ThemeToggle";
 import type { AppTheme } from "@/components/layout/theme";
-import { activeNavHref, isNavLocked, navLabel, visibleNavItems } from "@/components/layout/Sidebar";
+import { activeNavHref, isNavLocked, navLabel, unreadFor, visibleNavItems } from "@/components/layout/Sidebar";
 import { Badge, Icon } from "@/components/ui/tourfy";
 
 // Navegacion del celular (hasta 820 px, donde se oculta el menu lateral):
@@ -22,7 +22,7 @@ export default function MobileNav({ theme }: { theme: AppTheme }) {
   const pathname = usePathname();
   const t = useTranslations("dashboard.sidebar");
   const { role, featureFlags } = useAuth();
-  const { unreadTotal } = useConversationsContext();
+  const { unread } = useConversationsContext();
   // Abierto "en" una ruta: al navegar se cierra solo, sin efecto.
   const [openAt, setOpenAt] = useState<string | null>(null);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
@@ -35,6 +35,7 @@ export default function MobileNav({ theme }: { theme: AppTheme }) {
   const primary = main.slice(0, PRIMARY);
   const rest = [...items.filter((item) => item.key === "businessConversations"), ...main.slice(PRIMARY)];
   const active = activeNavHref(items, pathname);
+  const restNews = rest.reduce((sum, item) => sum + unreadFor(item.key, unread), 0);
   const restActive = rest.some((item) => item.href === active);
 
   return (
@@ -51,6 +52,9 @@ export default function MobileNav({ theme }: { theme: AppTheme }) {
             <Link key={item.href} href={item.href} role="menuitem" className="tf-menu-item" aria-current={item.href === active ? "page" : undefined} style={{ minHeight: 44 }}>
               <Icon icon={item.icon} />
               {t(navLabel(item.key, featureFlags))}
+              {unreadFor(item.key, unread) > 0 && (
+                <Badge attention className="ml-auto">{unreadFor(item.key, unread) > 99 ? "99+" : unreadFor(item.key, unread)}</Badge>
+              )}
               {isNavLocked(item, featureFlags) && <Icon icon={Lock} small className="ml-auto" />}
             </Link>
           ))}
@@ -72,9 +76,9 @@ export default function MobileNav({ theme }: { theme: AppTheme }) {
           <Link key={item.href} href={item.href} className="tf-mobile-tab" aria-current={item.href === active ? "page" : undefined}>
             <span style={{ position: "relative", display: "inline-flex" }}>
               <Icon icon={item.icon} />
-              {item.key === "conversations" && unreadTotal > 0 && (
+              {unreadFor(item.key, unread) > 0 && (
                 <Badge attention className="tf-mobile-badge">
-                  {unreadTotal > 99 ? "99+" : unreadTotal}
+                  {unreadFor(item.key, unread) > 99 ? "99+" : unreadFor(item.key, unread)}
                 </Badge>
               )}
             </span>
@@ -95,7 +99,11 @@ export default function MobileNav({ theme }: { theme: AppTheme }) {
           aria-haspopup="menu"
           aria-current={restActive ? "page" : undefined}
         >
-          <Icon icon={Ellipsis} />
+          {/* Lo nuevo de negocios se ve sin abrir "Mas" */}
+          <span style={{ position: "relative", display: "inline-flex" }}>
+            <Icon icon={Ellipsis} />
+            {restNews > 0 && <Badge attention className="tf-mobile-badge">{restNews > 99 ? "99+" : restNews}</Badge>}
+          </span>
           {t("more")}
         </button>
       </nav>

@@ -8,7 +8,7 @@ const BARE = /^\[[a-z_]+\]$/
 const REACTION_PREFIX = '[reaction] '
 
 export function isPlaceholder(content: string): boolean {
-  return BARE.test(content) || content.startsWith(REACTION_PREFIX)
+  return BARE.test(content) || content.startsWith(REACTION_PREFIX) || WITH_DETAIL.test(content)
 }
 
 export function reactionContent(emoji: string | undefined | null): string {
@@ -22,6 +22,102 @@ export function parseReaction(content: string): { emoji: string | null; removed:
   if (content === '[reaction]') return { emoji: null, removed: false }
   if (content.startsWith(REACTION_PREFIX)) return { emoji: content.slice(REACTION_PREFIX.length), removed: false }
   return null
+}
+
+// Todo lo que WhatsApp entrega sin un texto para mostrar se guarda como marcador
+// en minuscula y el chat lo explica con palabras (dashboard.chat.notices). Un
+// tipo nuevo de Meta cae en 'other': nunca se ve el marcador crudo.
+//   [product] SKU       → producto del catalogo que mando la agencia (el codigo no se muestra)
+//   [interactive]       → producto, botones o lista sin datos
+//   [edit] texto nuevo  → edito un mensaje · [revoke] → elimino un mensaje
+//   [system] texto      → aviso de WhatsApp (ej. el cliente cambio de numero)
+//   [unsupported]       → WhatsApp no lo comparte (encuestas, "ver una vez"...)
+const NOTICE_KINDS = ['interactive', 'product', 'edit', 'revoke', 'system', 'unsupported', 'image', 'audio', 'video', 'sticker'] as const
+export type NoticeKind = (typeof NOTICE_KINDS)[number] | 'other'
+
+export interface Notice {
+  kind: NoticeKind
+  // Lo que se muestra despues de la etiqueta (el texto editado, el aviso).
+  text: string | null
+}
+
+const WITH_DETAIL = /^\[(product|edit|system)\] ([\s\S]+)$/
+
+export function parseNotice(content: string): Notice | null {
+  const detail = WITH_DETAIL.exec(content)
+  if (detail) return { kind: detail[1] as NoticeKind, text: detail[1] === 'product' ? null : detail[2] }
+  if (!BARE.test(content) || parseReaction(content)) return null
+  const kind = content.slice(1, -1)
+  return { kind: NOTICE_KINDS.find((k) => k === kind) ?? 'other', text: null }
+}
+
+// Frase para el chat, la bandeja y los avisos. `label` traduce "notices.<kind>".
+export function noticeText(content: string, label: (kind: NoticeKind, count: number) => string, count = 1): string | null {
+  const notice = parseNotice(content)
+  if (!notice) return null
+  const text = label(notice.kind, count)
+  return notice.text ? `${text}: ${notice.text}` : text
+}
+
+const obj = (v: unknown): Record<string, unknown> => (v && typeof v === 'object' ? (v as Record<string, unknown>) : {})
+const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '')
+
+// Contenido a guardar para los tipos de aviso, igual si lo manda el cliente o la
+// agencia desde el celular. null = no es uno de estos tipos.
+export function noticeContent(raw: unknown): string | null {
+  const m = obj(raw)
+  if (m.type === 'revoke') return '[revoke]'
+  if (m.type === 'system') {
+    const body = str(obj(m.system).body)
+    return body ? `[system] ${body}` : '[system]'
+  }
+  if (m.type === 'edit') {
+    // edit.message es el mensaje ya editado: texto, o foto/video/PDF con su texto.
+    const edited = obj(obj(m.edit).message)
+    const text = str(obj(edited.text).body) || str(obj(edited[str(edited.type)]).caption)
+    return text ? `[edit] ${text}` : '[edit]'
+  }
+  return null
+}
+
+// Carrito que el cliente manda desde el catalogo. Meta no manda el nombre de los
+// productos, solo su codigo y la cantidad. Con mayuscula: si va al bot.
+export function orderContent(raw: unknown): string {
+  const order = obj(raw)
+  const items = Array.isArray(order.product_items) ? order.product_items : []
+  const total = items.reduce<number>((sum, item) => sum + (Number(obj(item).quantity) || 1), 0)
+  const head = total ? `[Pedido: ${total} ${total === 1 ? 'producto' : 'productos'} del catálogo]` : '[Pedido]'
+  const text = str(order.text)
+  return text ? `${head}\n${text}` : head
+}
+
+const GROUPED = new Set<NoticeKind>(['interactive', 'product'])
+
+// Arenal mando su catalogo el 30/12 y el panel mostro 11 burbujas iguales: junta
+// los productos o interactivos seguidos del mismo lado, minuto y estado en un solo item
+// con `count`. El resto pasa igual, con count 1.
+export function groupNotices<T extends { content: string; role: string; createdAt: string; delivery: string | null }>(
+  items: T[]
+): (T & { count: number })[] {
+  const out: (T & { count: number })[] = []
+  for (const item of items) {
+    const prev = out.at(-1)
+    const kind = parseNotice(item.content)?.kind
+    if (
+      prev &&
+      kind &&
+      GROUPED.has(kind) &&
+      parseNotice(prev.content)?.kind === kind &&
+      prev.role === item.role &&
+      prev.createdAt === item.createdAt &&
+      prev.delivery === item.delivery
+    ) {
+      prev.count++
+    } else {
+      out.push({ ...item, count: 1 })
+    }
+  }
+  return out
 }
 
 // Contacto compartido (sharedContactText en historyParse.ts):
