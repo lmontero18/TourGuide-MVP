@@ -111,6 +111,10 @@ export const FEATURES = {
   // Vista previa antes de mandar un archivo, como en WhatsApp (primera pagina
   // del PDF, foto en grande) y Word/Excel desde el panel (components/chat/FilePreview).
   filePreview: 'live',
+  // Reaccionar a un mensaje desde el panel y ver las reacciones pegadas al
+  // mensaje, como en WhatsApp (messages.client_reaction / agent_reaction). Sin
+  // el flag, la del cliente sigue saliendo como "Reaccionó a un mensaje".
+  messageReactions: 'beta',
 } as const satisfies Record<string, FeatureStage>
 
 export type FeatureKey = keyof typeof FEATURES

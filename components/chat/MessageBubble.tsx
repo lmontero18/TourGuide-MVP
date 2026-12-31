@@ -11,6 +11,7 @@ import { noticeText, parseReaction, parseSharedContacts, parseSticker } from "@/
 import AudioPlayer from "@/components/chat/AudioPlayer";
 import DocumentCard from "@/components/chat/DocumentCard";
 import SharedContactCard from "@/components/chat/SharedContactCard";
+import MessageReactions, { type MessageReactionsProps } from "@/components/chat/MessageReactions";
 import { parseDocumentContent } from "@/lib/whatsapp/outboundMedia";
 import { Bot, Check, CircleAlert, Clock } from "lucide-react";
 import { Button, ButtonLink, Icon } from "@/components/ui/tourfy";
@@ -41,6 +42,8 @@ interface MessageBubbleProps {
   // Si viene, el sticker se puede guardar para mandarlo despues.
   onSaveSticker?: () => void;
   stickerSave?: "saving" | "saved";
+  // Flag messageReactions: carita al lado del mensaje y reacciones pegadas abajo.
+  reactions?: Omit<MessageReactionsProps, "out" | "children">;
 }
 
 function Spinner({ size = 16 }: { size?: number }) {
@@ -69,7 +72,7 @@ function Ticks({ status, label }: { status: DeliveryStatus; label: string }) {
 
 // Burbuja del chat (ChatBubble del design system): el cliente a la izquierda;
 // el bot y el equipo a la derecha, con quien lo escribio arriba.
-export default function MessageBubble({ content, count = 1, role, createdAt, mediaPath, mediaType, previewUrl, pending, failed, delivery, errorCode, senderId, senderName, attendantName, templateName, stickers, onSaveSticker, stickerSave }: MessageBubbleProps) {
+export default function MessageBubble({ content, count = 1, role, createdAt, mediaPath, mediaType, previewUrl, pending, failed, delivery, errorCode, senderId, senderName, attendantName, templateName, stickers, onSaveSticker, stickerSave, reactions }: MessageBubbleProps) {
   const t = useTranslations("dashboard.chat");
   const tD = useTranslations("dashboard.chat.delivery");
   const { role: userRole, user } = useAuth();
@@ -106,6 +109,77 @@ export default function MessageBubble({ content, count = 1, role, createdAt, med
   const sticker = stickers && (mediaPath || previewUrl) && !imgFailed ? parseSticker(content) : null;
   const textStyle = { margin: 0, whiteSpace: "pre-wrap" as const, overflowWrap: "anywhere" as const };
 
+  const bubble = sticker ? (
+    <div className={cn("tf-sticker", (undelivered || failed) && "is-error")} style={{ opacity: pending ? 0.7 : undefined }}>
+      {mediaUrl && (
+        // eslint-disable-next-line @next/next/no-img-element -- signed URL efímera, y next/image quita la animación
+        <img src={mediaUrl} alt={sticker.description ?? t("notices.sticker")} title={sticker.description ?? undefined} onError={() => setImgFailed(true)} />
+      )}
+    </div>
+  ) : (
+    <div
+      className={cn(
+        "tf-bubble",
+        role === "assistant" && "tf-bubble--bot",
+        role === "agent" && "tf-bubble--agent",
+        (undelivered || failed) && "is-error",
+      )}
+      style={{ minWidth: 0, opacity: pending ? 0.7 : undefined, whiteSpace: "normal" }}
+    >
+      {doc ? (
+        <DocumentCard
+          filename={doc.filename}
+          url={mediaUrl}
+          isPdf={/\.pdf$/i.test(mediaPath ?? doc.filename)}
+          missing={docMissing}
+          pending={pending ? <Spinner /> : undefined}
+        />
+      ) : audio ? (
+        <AudioPlayer src={mediaUrl} onError={() => setAudioFailed(true)} />
+      ) : (
+        mediaUrl && mediaType !== "audio" && (
+          <a href={mediaUrl} target="_blank" rel="noopener noreferrer" style={{ position: "relative", display: "block", marginBottom: 6 }}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- signed URL efímera, no optimizable por next/image */}
+            <img
+              src={mediaUrl}
+              alt={t("imageAlt")}
+              style={{ maxHeight: 256, borderRadius: "var(--radius-md)", objectFit: "cover", display: "block" }}
+              loading="lazy"
+              onLoad={() => setImgFailed(false)}
+              onError={() => setImgFailed(true)}
+            />
+            {pending && (
+              <span style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", borderRadius: "var(--radius-md)", background: "var(--overlay)", color: "#fff" }}>
+                <Spinner size={24} />
+              </span>
+            )}
+          </a>
+        )
+      )}
+      {reaction ? (
+        <p style={{ ...textStyle, display: "flex", alignItems: "center", gap: 6, color: "var(--text-2)" }}>
+          {reaction.emoji && <span style={{ fontSize: 20, lineHeight: 1 }}>{reaction.emoji}</span>}
+          <span style={{ fontStyle: "italic" }}>{t(reaction.removed ? "reactionRemoved" : "reacted")}</span>
+        </p>
+      ) : doc ? (
+        doc.caption && <p style={{ ...textStyle, marginTop: 6 }}>{doc.caption}</p>
+      ) : audio ? (
+        !audioPlaceholder && (
+          <p className="tf-audio-transcript">
+            {role === "user" && <span className="tf-audio-transcript-label">{t("transcript")}</span>}
+            {content}
+          </p>
+        )
+      ) : sharedContacts ? (
+        <SharedContactCard contacts={sharedContacts} />
+      ) : (
+        !(mediaUrl && !imgFailed && isMediaPlaceholder && mediaType !== "audio") && (
+          <p style={notice ? { ...textStyle, fontStyle: "italic", color: "var(--text-2)" } : textStyle}>{notice ?? content}</p>
+        )
+      )}
+    </div>
+  );
+
   return (
     <div className={cn("tf-msg", out ? "tf-msg--out" : "tf-msg--in")}>
       {author && (
@@ -114,76 +188,7 @@ export default function MessageBubble({ content, count = 1, role, createdAt, med
           {author}
         </div>
       )}
-      {sticker ? (
-        <div className={cn("tf-sticker", (undelivered || failed) && "is-error")} style={{ opacity: pending ? 0.7 : undefined }}>
-          {mediaUrl && (
-            // eslint-disable-next-line @next/next/no-img-element -- signed URL efímera, y next/image quita la animación
-            <img src={mediaUrl} alt={sticker.description ?? t("notices.sticker")} title={sticker.description ?? undefined} onError={() => setImgFailed(true)} />
-          )}
-        </div>
-      ) : (
-      <div
-        className={cn(
-          "tf-bubble",
-          role === "assistant" && "tf-bubble--bot",
-          role === "agent" && "tf-bubble--agent",
-          (undelivered || failed) && "is-error",
-        )}
-        style={{ minWidth: 0, opacity: pending ? 0.7 : undefined, whiteSpace: "normal" }}
-      >
-        {doc ? (
-          <DocumentCard
-            filename={doc.filename}
-            url={mediaUrl}
-            isPdf={/\.pdf$/i.test(mediaPath ?? doc.filename)}
-            missing={docMissing}
-            pending={pending ? <Spinner /> : undefined}
-          />
-        ) : audio ? (
-          <AudioPlayer src={mediaUrl} onError={() => setAudioFailed(true)} />
-        ) : (
-          mediaUrl && mediaType !== "audio" && (
-            <a href={mediaUrl} target="_blank" rel="noopener noreferrer" style={{ position: "relative", display: "block", marginBottom: 6 }}>
-              {/* eslint-disable-next-line @next/next/no-img-element -- signed URL efímera, no optimizable por next/image */}
-              <img
-                src={mediaUrl}
-                alt={t("imageAlt")}
-                style={{ maxHeight: 256, borderRadius: "var(--radius-md)", objectFit: "cover", display: "block" }}
-                loading="lazy"
-                onLoad={() => setImgFailed(false)}
-                onError={() => setImgFailed(true)}
-              />
-              {pending && (
-                <span style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", borderRadius: "var(--radius-md)", background: "var(--overlay)", color: "#fff" }}>
-                  <Spinner size={24} />
-                </span>
-              )}
-            </a>
-          )
-        )}
-        {reaction ? (
-          <p style={{ ...textStyle, display: "flex", alignItems: "center", gap: 6, color: "var(--text-2)" }}>
-            {reaction.emoji && <span style={{ fontSize: 20, lineHeight: 1 }}>{reaction.emoji}</span>}
-            <span style={{ fontStyle: "italic" }}>{t(reaction.removed ? "reactionRemoved" : "reacted")}</span>
-          </p>
-        ) : doc ? (
-          doc.caption && <p style={{ ...textStyle, marginTop: 6 }}>{doc.caption}</p>
-        ) : audio ? (
-          !audioPlaceholder && (
-            <p className="tf-audio-transcript">
-              {role === "user" && <span className="tf-audio-transcript-label">{t("transcript")}</span>}
-              {content}
-            </p>
-          )
-        ) : sharedContacts ? (
-          <SharedContactCard contacts={sharedContacts} />
-        ) : (
-          !(mediaUrl && !imgFailed && isMediaPlaceholder && mediaType !== "audio") && (
-            <p style={notice ? { ...textStyle, fontStyle: "italic", color: "var(--text-2)" } : textStyle}>{notice ?? content}</p>
-          )
-        )}
-      </div>
-      )}
+      {reactions ? <MessageReactions {...reactions} out={out}>{bubble}</MessageReactions> : bubble}
       <div className={cn("tf-msg-meta", (undelivered || failed) && "tf-msg-meta--error")}>
         <span className="tf-num">{createdAt}</span>
         {role === "agent" && delivery && delivery !== "failed" && (

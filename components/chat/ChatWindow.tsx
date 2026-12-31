@@ -27,7 +27,8 @@ import { AttendantBar } from "@/components/team/AttendantPicker";
 import { useConversationsContext } from "@/components/providers/ConversationsProvider";
 import { inboxHref } from "@/lib/conversations/path";
 import { hasFeature } from "@/lib/features";
-import { STICKER_CONTENT, groupNotices } from "@/lib/whatsapp/placeholders";
+import { STICKER_CONTENT, groupNotices, parseNotice, parseReaction } from "@/lib/whatsapp/placeholders";
+import { isReactable } from "@/lib/reactions";
 import { outboundMediaContent, outboundMediaSpec, type OutboundMediaKind } from "@/lib/whatsapp/outboundMedia";
 import type { Assignee, ContactKind, ConversationStatus, MessageRole } from "@/types";
 
@@ -130,7 +131,8 @@ export default function ChatWindow({
   // Quien esta atendiendo (flag attendants): sin nombre no se escribe.
   const attendant = useAttendant();
   const needsAttendant = attendant.enabled && !attendant.current;
-  const { messages, loading } = useMessages(conversationId, { withAttendant: attendant.enabled });
+  const canReact = hasFeature(featureFlags, "messageReactions");
+  const { messages, loading, setAgentReaction } = useMessages(conversationId, { withAttendant: attendant.enabled, withReactions: canReact });
   const { botActive, assignee, status, setState: setControl, refresh: refreshControl } = useConversationControl(
     conversationId,
     { botActive: initialBotActive, assignee: initialAssignee, status: initialStatus }
@@ -197,6 +199,10 @@ export default function ChatWindow({
       senderName: m.sender?.full_name || m.sender?.email || null,
       attendantName: m.attendant?.name ?? null,
       templateName: m.template_name ?? null,
+      clientReaction: m.client_reaction ?? null,
+      agentReaction: m.agent_reaction ?? null,
+      // Los avisos ("Eliminó un mensaje") no son un mensaje al que reaccionar.
+      reactable: isReactable(m) && !parseReaction(m.content) && !parseNotice(m.content),
     }));
     const opt = pendingOptimistic.map((o) => ({
       key: o.id,
@@ -215,6 +221,9 @@ export default function ChatWindow({
       senderName: null as string | null,
       attendantName: null as string | null,
       templateName: null as string | null,
+      clientReaction: null as string | null,
+      agentReaction: null as string | null,
+      reactable: false,
     }));
     return groupNotices([...real, ...opt].sort((a, b) => a.sortAt - b.sortAt));
   }, [messages, pendingOptimistic, locale]);
@@ -360,6 +369,25 @@ export default function ChatWindow({
     } catch (err) {
       mark(undefined);
       toast.error(err instanceof Error ? err.message : t("stickers.saveError"));
+    }
+  };
+
+  // Se ve al instante, como en WhatsApp; si no salio, vuelve a la de antes.
+  const handleReact = async (messageId: string, emoji: string | null, previous: string | null) => {
+    setAgentReaction(messageId, emoji);
+    try {
+      const res = await fetch(`/api/conversations/${conversationId}/reactions`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messageId, emoji, attendantId: attendant.current?.id ?? null }),
+      });
+      const result = await res.json().catch(() => ({}));
+      if (res.status === 409 && result.code === "window_closed") throw new Error(t("windowClosedToast"));
+      if (result.code === "attendant_required") attendant.forget();
+      if (!res.ok) throw new Error(result.error ?? t("reactions.error"));
+    } catch (err) {
+      setAgentReaction(messageId, previous);
+      toast.error(err instanceof Error && !(err instanceof TypeError) ? err.message : t("reactions.error"));
     }
   };
 
@@ -631,6 +659,18 @@ export default function ChatWindow({
                 attendantName={msg.attendantName}
                 templateName={msg.templateName}
                 stickers={canSticker}
+                reactions={
+                  canReact
+                    ? {
+                        client: msg.clientReaction,
+                        agent: msg.agentReaction,
+                        clientName: contactName || contactPhone,
+                        // Reaccionar es mandar algo: mismas reglas que escribir.
+                        enabled: msg.reactable && !botActive && !heldByOther && !needsAttendant && !windowClosed,
+                        onReact: (emoji) => void handleReact(msg.key, emoji, msg.agentReaction),
+                      }
+                    : undefined
+                }
                 stickerSave={stickerSaves[msg.key]}
                 // Los que salieron del panel ya estan (o estuvieron) en la lista.
                 onSaveSticker={canSticker && msg.mediaPath && !msg.senderId ? () => void handleSaveSticker(msg.key) : undefined}

@@ -5,6 +5,7 @@ import type { Logger } from '@/lib/logger'
 import { orgHasFeature } from '@/lib/features'
 import { isAppAutoReply } from './autoReply'
 import { STICKER_CONTENT, noticeContent } from './placeholders'
+import { applyReaction } from './reactions'
 import { fieldPaths, interactiveText, sharedContactText } from './historyParse'
 
 // Coexistencia (CODE-190): el numero de la agencia sigue en la app WhatsApp
@@ -43,6 +44,7 @@ export const messageEchoSchema = z.looseObject({
   contacts: z.unknown().optional(),
   // Productos del catalogo, botones o lista: solo interesa el texto (interactiveText).
   interactive: z.unknown().optional(),
+  reaction: z.looseObject({ message_id: z.string().max(256).optional(), emoji: z.string().max(64).optional() }).optional(),
 })
 
 export const stateSyncItemSchema = z.looseObject({
@@ -137,6 +139,15 @@ export async function applyMessageEchoes(
       .eq('wa_message_id', echo.id)
       .maybeSingle()
     if (dupe) continue
+
+    // Reaccion desde el celular: va sobre el mensaje y no pausa el bot.
+    if (
+      echo.type === 'reaction' &&
+      (await orgHasFeature(service, orgId, 'messageReactions')) &&
+      (await applyReaction(service, orgId, 'agent', echo.reaction, log))
+    ) {
+      continue
+    }
 
     const sentAt = echoTimestamp(echo)
 

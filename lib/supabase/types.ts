@@ -563,8 +563,10 @@ export type Database = {
       }
       messages: {
         Row: {
+          agent_reaction: string | null
           attendant_id: string | null
           channel: string
+          client_reaction: string | null
           content: string
           conversation_id: string
           created_at: string
@@ -584,8 +586,10 @@ export type Database = {
           wa_message_id: string | null
         }
         Insert: {
+          agent_reaction?: string | null
           attendant_id?: string | null
           channel?: string
+          client_reaction?: string | null
           content: string
           conversation_id: string
           created_at?: string
@@ -605,8 +609,10 @@ export type Database = {
           wa_message_id?: string | null
         }
         Update: {
+          agent_reaction?: string | null
           attendant_id?: string | null
           channel?: string
+          client_reaction?: string | null
           content?: string
           conversation_id?: string
           created_at?: string
