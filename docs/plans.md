@@ -1,7 +1,7 @@
 # Planes y pricing — TourGuide
 
 > **Precio vigente (Luis, 2026-12-30):** **Starter $80** y **Pro $125** al mes.
-> Reemplaza a los montos de abajo.
+> Reemplaza a los montos de abajo. No hay meses gratis: era una oferta y terminó.
 
 > **Actualización 2026-11-07:** pasamos a dos planes, **Starter $200** y
 > **Pro $300** al mes (CODE-199). Lo de abajo de "Principio rector" es la
