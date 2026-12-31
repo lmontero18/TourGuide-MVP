@@ -86,6 +86,9 @@ export const FEATURES = {
   // Al devolverle un chat, el bot contesta lo que el cliente dejo pendiente
   // (lib/bot/answerPending.ts). Antes solo contestaba el mensaje siguiente.
   answerOnReturn: 'beta',
+  // Configuracion > Bot: "Datos para reservar". El bot pide esos datos por el
+  // chat y pasa con el equipo cuando estan completos (botLimitsWithForm).
+  bookingForm: 'beta',
 } as const satisfies Record<string, FeatureStage>
 
 export type FeatureKey = keyof typeof FEATURES

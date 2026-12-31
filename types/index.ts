@@ -73,6 +73,9 @@ export interface BotConfig {
   // Flag `botGreeting`: si un cliente vuelve despues de 30+ dias, el bot lo
   // saluda "¡que bueno tenerte de vuelta!" (lib/bot/greeting.ts).
   welcome_back?: boolean
+  // Flag `bookingForm`: datos que el bot le pide al cliente que quiere reservar,
+  // tal como los escribe la agencia (lib/bot/limits.ts).
+  booking_form?: string
   // Flag `partnersAsCustomers`: hoteles y agencias que reservan para sus
   // huespedes cuentan como clientes al clasificar el contacto
   // (lib/contacts/classify.ts), no como negocio.
