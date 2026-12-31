@@ -11,6 +11,7 @@ import { detectAbuse, type AbuseReason } from '@/lib/bot/abuse'
 import { recentAgent } from '@/lib/conversations/recentAgent'
 import { applyContactSync, applyMessageEchoes } from '@/lib/whatsapp/coexistence'
 import { applyHistory } from '@/lib/whatsapp/history'
+import { applyHistoryMedia } from '@/lib/whatsapp/historyMedia'
 
 // ~10 min de nota de voz en opus. Mas largo no se manda a Whisper (costo).
 const MAX_AUDIO_BYTES = 2.5 * 1024 * 1024
@@ -214,10 +215,11 @@ async function processWebhook(body: WebhookPayload) {
       // Historial del celular (coexistencia). Va antes que todo lo demas: Meta
       // manda las fotos del historial en un webhook `history` con la forma de
       // un mensaje entrante, y si llegara al flujo normal el bot le
-      // contestaria a clientes de hace meses. No se descargan.
+      // contestaria a clientes de hace meses (ver historyMedia.ts).
       if (change.field === 'history') {
         const phoneNumberId = value.metadata?.phone_number_id
-        if (!value.history || !phoneNumberId) continue
+        const historyMedia = [...(value.messages ?? []), ...(value.message_echoes ?? [])]
+        if ((!value.history && historyMedia.length === 0) || !phoneNumberId) continue
         const { data: account } = await supabase
           .from('whatsapp_accounts')
           .select('org_id')
@@ -232,7 +234,8 @@ async function processWebhook(body: WebhookPayload) {
           log.info('history event ignored: historyImport off for org')
           continue
         }
-        await applyHistory(supabase, account.org_id, value.history, log)
+        if (value.history) await applyHistory(supabase, account.org_id, value.history, log)
+        if (historyMedia.length > 0) await applyHistoryMedia(supabase, account.org_id, historyMedia, log)
         continue
       }
 
@@ -482,13 +485,13 @@ async function processWebhook(body: WebhookPayload) {
           // parseDocumentContent ("[Documento: x]\ntexto").
           content = `[Documento: ${doc?.filename ?? 'archivo'}]${caption ? `\n${caption}` : ''}`
           mediaNote = 'un documento'
-          // PDF: se guarda para abrirlo desde el chat.
+          // Se guarda para abrirlo desde el chat (tipos en documentTypes.ts).
           try {
             const { getMessagingToken } = await import('@/lib/whatsapp/token')
             const tok = getMessagingToken()
-            const { isPdf, storeChatPdf } = await import('@/lib/whatsapp/media')
-            if (doc?.id && tok && isPdf(doc.mime_type, doc.filename)) {
-              mediaPath = await storeChatPdf(supabase, waAccount.org_id, doc.id, tok)
+            const { storeChatDocument } = await import('@/lib/whatsapp/media')
+            if (doc?.id && tok) {
+              mediaPath = await storeChatDocument(supabase, waAccount.org_id, doc, tok)
               if (mediaPath) mediaType = 'document'
             }
           } catch (error) {

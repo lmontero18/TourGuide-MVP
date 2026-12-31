@@ -32,7 +32,7 @@ export function parseReaction(content: string): { emoji: string | null; removed:
 //   [edit] texto nuevo  → edito un mensaje · [revoke] → elimino un mensaje
 //   [system] texto      → aviso de WhatsApp (ej. el cliente cambio de numero)
 //   [unsupported]       → WhatsApp no lo comparte (encuestas, "ver una vez"...)
-const NOTICE_KINDS = ['interactive', 'product', 'edit', 'revoke', 'system', 'unsupported', 'image', 'audio', 'video', 'sticker'] as const
+const NOTICE_KINDS = ['interactive', 'product', 'edit', 'revoke', 'system', 'unsupported', 'image', 'audio', 'video', 'sticker', 'file'] as const
 export type NoticeKind = (typeof NOTICE_KINDS)[number] | 'other'
 
 export interface Notice {
@@ -46,6 +46,8 @@ const WITH_DETAIL = /^\[(product|edit|system)\] ([\s\S]+)$/
 export function parseNotice(content: string): Notice | null {
   const detail = WITH_DETAIL.exec(content)
   if (detail) return { kind: detail[1] as NoticeKind, text: detail[1] === 'product' ? null : detail[2] }
+  // Foto, audio o documento del historial que Meta no mando (mas de 14 dias).
+  if (content === '[Archivo]') return { kind: 'file', text: null }
   if (!BARE.test(content) || parseReaction(content)) return null
   const kind = content.slice(1, -1)
   return { kind: NOTICE_KINDS.find((k) => k === kind) ?? 'other', text: null }

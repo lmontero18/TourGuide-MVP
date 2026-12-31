@@ -32,6 +32,10 @@ test('fieldPaths da los nombres de los campos y nunca los valores', () => {
 
 const label = (kind, count) => `${kind}×${count}`
 
+test('archivo del historial que Meta no mando', () => {
+  assert.equal(noticeText('[Archivo]', label), 'file×1')
+})
+
 test('ningun marcador en minuscula se ve crudo; el texto normal y las reacciones no cambian', () => {
   for (const kind of ['interactive', 'edit', 'revoke', 'unsupported', 'system', 'image', 'audio']) {
     assert.equal(noticeText(`[${kind}]`, label), `${kind}×1`)

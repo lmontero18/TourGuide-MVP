@@ -710,6 +710,7 @@
         "image": "Foto",
         "audio": "Audio",
         "video": "Video",
+        "file": "Foto o archivo anterior a Tourfy. Se ve en el celular",
         "sticker": "Sticker",
         "other": "Mensaje que no se puede mostrar aquí. Se ve en el celular"
       },
@@ -789,7 +790,8 @@
       "copyPhone": "Copiar teléfono",
       "phoneCopied": "Teléfono copiado",
       "phoneCopyFailed": "No se pudo copiar",
-      "openDocument": "Abrir PDF",
+      "documentOnPhone": "Se ve en el celular",
+      "openDocument": "Abrir documento",
       "dropFiles": "Suelta aquí tus fotos o PDFs",
       "fileFailed": "No se envió",
       "today": "Hoy",

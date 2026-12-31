@@ -710,6 +710,7 @@
         "image": "Photo",
         "audio": "Audio",
         "video": "Video",
+        "file": "Photo or file from before Tourfy. Check it on the phone",
         "sticker": "Sticker",
         "other": "This message can't be shown here. Check it on the phone"
       },
@@ -789,7 +790,8 @@
       "copyPhone": "Copy phone",
       "phoneCopied": "Phone copied",
       "phoneCopyFailed": "Couldn't copy",
-      "openDocument": "Open PDF",
+      "documentOnPhone": "Check it on the phone",
+      "openDocument": "Open document",
       "dropFiles": "Drop your photos or PDFs here",
       "fileFailed": "Not sent",
       "today": "Today",

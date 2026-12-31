@@ -59,6 +59,10 @@ export const stateSyncItemSchema = z.looseObject({
 
 type MessageEcho = z.infer<typeof messageEchoSchema>
 
+// Lo que se lee del contenido: sirve igual para un eco y para un archivo del historial.
+export const echoBodySchema = messageEchoSchema.omit({ to: true })
+type EchoBody = z.infer<typeof echoBodySchema>
+
 const PLACEHOLDER: Record<string, string> = {
   image: 'Imagen',
   video: 'Video',
@@ -76,7 +80,7 @@ function productCode(raw: unknown): string | null {
   return parsed.success ? parsed.data.action.product_retailer_id : null
 }
 
-function echoContent(echo: MessageEcho): string {
+export function echoContent(echo: EchoBody): string {
   if (echo.type === 'text') return echo.text?.body ?? ''
   if (echo.type === 'contacts') return sharedContactText(echo.contacts)
   // Sin texto queda "[interactive]": el chat lo muestra con palabras y junta los seguidos.
@@ -209,10 +213,10 @@ interface EchoMedia {
   mediaType: 'image' | 'document' | 'audio'
 }
 
-// Foto, sticker, audio o PDF que la agencia manda desde el celular: se guarda para
+// Foto, sticker, audio o documento que la agencia manda desde el celular: se guarda para
 // verlo en el chat, igual que lo que manda el cliente. Visto en Cocos el
 // 10/12: en el panel solo se veia "[Imagen]". Si algo falla queda el marcador.
-async function echoMedia(service: SupabaseClient, orgId: string, echo: MessageEcho, log: Logger): Promise<EchoMedia | null> {
+export async function echoMedia(service: SupabaseClient, orgId: string, echo: EchoBody, log: Logger): Promise<EchoMedia | null> {
   const imageId = echo.type === 'image' ? echo.image?.id : echo.type === 'sticker' ? echo.sticker?.id : undefined
   const doc = echo.type === 'document' ? echo.document : undefined
   const audio = echo.type === 'audio' ? echo.audio : undefined
@@ -221,7 +225,7 @@ async function echoMedia(service: SupabaseClient, orgId: string, echo: MessageEc
     const { getMessagingToken } = await import('@/lib/whatsapp/token')
     const tok = getMessagingToken()
     if (!tok) return null
-    const { isPdf, storeChatPdf, storeChatPhoto } = await import('@/lib/whatsapp/media')
+    const { storeChatDocument, storeChatPhoto } = await import('@/lib/whatsapp/media')
     if (imageId) {
       const mediaPath = await storeChatPhoto(service, orgId, imageId, tok)
       // "[image]": el chat muestra solo la foto (mismo marcador que las que manda un agente).
@@ -234,8 +238,8 @@ async function echoMedia(service: SupabaseClient, orgId: string, echo: MessageEc
       // "[audio]": el chat muestra solo el reproductor.
       return mediaPath ? { content: '[audio]', mediaPath, mediaType: 'audio' } : null
     }
-    if (doc?.id && isPdf(doc.mime_type, doc.filename)) {
-      const mediaPath = await storeChatPdf(service, orgId, doc.id, tok)
+    if (doc?.id) {
+      const mediaPath = await storeChatDocument(service, orgId, doc, tok)
       return mediaPath ? { content: echoContent(echo), mediaPath, mediaType: 'document' } : null
     }
   } catch (error) {
