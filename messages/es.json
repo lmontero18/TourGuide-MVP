@@ -717,6 +717,28 @@
         "typeError": "El sticker tiene que ser una imagen JPG, PNG, WebP o GIF.",
         "sizeError": "La imagen es muy grande: máximo 4 MB."
       },
+      "reactions": {
+        "react": "Reaccionar",
+        "more": "Más emojis",
+        "view": "Ver reacciones",
+        "yourAgency": "Tu agencia",
+        "tapToRemove": "Toca para quitarla",
+        "error": "No pudimos enviar la reacción. Intenta de nuevo.",
+        "search": "Buscar emoji",
+        "noResults": "No encontramos ese emoji.",
+        "loadError": "No pudimos cargar los emojis.",
+        "groups": {
+          "smileys": "Emoticones",
+          "people": "Personas",
+          "nature": "Animales y naturaleza",
+          "food": "Comida y bebida",
+          "travel": "Viajes y lugares",
+          "activities": "Actividades",
+          "objects": "Objetos",
+          "symbols": "Símbolos",
+          "flags": "Banderas"
+        }
+      },
       "imageAlt": "Imagen enviada por el cliente",
       "reacted": "Reaccionó a un mensaje",
       "reactionRemoved": "Quitó su reacción",
@@ -2074,6 +2096,7 @@
     "stickerType": "El sticker tiene que ser una imagen JPG, PNG, WebP o GIF.",
     "stickerTooLarge": "La imagen es muy grande: máximo 4 MB.",
     "stickerGone": "Ese sticker ya no está disponible.",
+    "notReactable": "WhatsApp no deja reaccionar a este mensaje.",
     "stickerLimit": "Ya tienes {max} stickers. Quita alguno para guardar otro.",
     "stickerDeleteFailed": "No pudimos quitar el sticker. Intenta de nuevo.",
     "logoType": "El logo tiene que ser una imagen JPG, PNG o WebP.",

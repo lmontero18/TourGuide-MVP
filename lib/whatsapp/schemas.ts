@@ -51,7 +51,8 @@ export const webhookMessageSchema = z
       })
       .optional(),
     // Reaccion a un mensaje. emoji vacio = el cliente quito la reaccion.
-    reaction: z.looseObject({ emoji: z.string().max(64).optional() }).optional(),
+    // message_id = wamid del mensaje al que reacciono.
+    reaction: z.looseObject({ message_id: z.string().max(256).optional(), emoji: z.string().max(64).optional() }).optional(),
     contacts: z
       .array(z.looseObject({ name: z.looseObject({ formatted_name: z.string().max(512).optional() }).optional() }))
       .max(20)

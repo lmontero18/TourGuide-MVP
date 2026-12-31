@@ -6,6 +6,7 @@ import { ensureOpenLead, refreshLead } from '@/lib/leads/sync'
 import { classifyKnownContact, isBusinessContact } from '@/lib/contacts/business'
 import { sharedContactText } from '@/lib/whatsapp/historyParse'
 import { applyDeliveryStatus } from '@/lib/whatsapp/delivery'
+import { applyReaction } from '@/lib/whatsapp/reactions'
 import { notifyTemplateStatus } from '@/lib/whatsapp/templateStatus'
 import { detectAbuse, type AbuseReason } from '@/lib/bot/abuse'
 import { recentAgent } from '@/lib/conversations/recentAgent'
@@ -337,6 +338,16 @@ async function processWebhook(body: WebhookPayload) {
         }
         if (type === UNSUPPORTED_TYPE) {
           log.info('unsupported message', { wamid: messageId, ...unsupportedReason(message) })
+        }
+
+        // Reaccion: va sobre el mensaje, no es uno nuevo (no reabre el chat, no
+        // cuenta como sin leer). Si no tenemos ese mensaje, sigue como antes.
+        if (
+          type === 'reaction' &&
+          (await orgHasFeature(supabase, waAccount.org_id, 'messageReactions')) &&
+          (await applyReaction(supabase, waAccount.org_id, 'client', message.reaction, log))
+        ) {
+          continue
         }
 
         // Extract text content

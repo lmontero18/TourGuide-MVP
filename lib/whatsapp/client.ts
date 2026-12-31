@@ -130,6 +130,17 @@ export async function sendStickerMessage(phoneNumberId: string, accessToken: str
   })
 }
 
+// Reaccion a un mensaje del chat (hasta 30 dias). emoji '' = quitarla.
+export async function sendReactionMessage(phoneNumberId: string, accessToken: string, to: string, messageId: string, emoji: string) {
+  return callGraphApi(phoneNumberId, accessToken, {
+    messaging_product: 'whatsapp',
+    recipient_type: 'individual',
+    to,
+    type: 'reaction',
+    reaction: { message_id: messageId, emoji },
+  })
+}
+
 // Registra el numero en la Cloud API (requerido para numeros nuevos onboarded por
 // Embedded Signup antes de poder enviar/recibir). Establece el PIN de two-step.
 // Idempotente: si el numero ya esta registrado, Meta devuelve un error que ignoramos.

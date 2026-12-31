@@ -44,7 +44,7 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    let body: { conversation_id?: string; content?: string }
+    let body: { conversation_id?: string; content?: string; wa_message_id?: unknown }
     try {
       body = await request.json()
     } catch {
@@ -52,6 +52,10 @@ export async function POST(request: NextRequest) {
     }
 
     const { conversation_id, content } = body
+    // wamid que devolvio Meta (nodo Send MSG). Opcional: sin el, el mensaje se
+    // guarda igual, pero no se le puede reaccionar ni ver las reacciones.
+    const wamid =
+      typeof body.wa_message_id === 'string' && /^wamid\.\S{1,250}$/.test(body.wa_message_id) ? body.wa_message_id : null
     if (!conversation_id || !content) {
       return NextResponse.json({ error: 'Missing fields' }, { status: 400 })
     }
@@ -86,7 +90,11 @@ export async function POST(request: NextRequest) {
       role: 'assistant',
       content,
       from_bot: true,
+      wa_message_id: wamid,
     })
+
+    // Reintento de N8N: esta respuesta ya se guardo.
+    if (insertError?.code === '23505' && wamid) return NextResponse.json({ ok: true, duplicate: true })
 
     if (insertError) {
       // Respuesta del bot perdida: el cliente final no la recibe en el

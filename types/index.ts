@@ -236,6 +236,9 @@ export interface Message {
   attendant_id?: string | null
   attendant?: { name: string } | null
   template_name?: string | null
+  // Reaccion de cada lado (flag messageReactions). null = sin reaccion.
+  client_reaction?: string | null
+  agent_reaction?: string | null
   created_at: string
 }
 

@@ -17,6 +17,20 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: 'message-reactions',
+    date: '2026-12-31T19:00:00Z',
+    href: '/conversations',
+    feature: 'messageReactions',
+    es: {
+      title: 'Reacciona a los mensajes',
+      body: 'Pasa el mouse sobre un mensaje, toca la carita y elige un emoji: al cliente le llega en WhatsApp. Las reacciones de tus clientes ahora se ven pegadas al mensaje.',
+    },
+    en: {
+      title: 'React to messages',
+      body: 'Hover over a message, tap the smiley and pick an emoji: your customer gets it on WhatsApp. Reactions from your customers now show right on the message.',
+    },
+  },
+  {
     id: 'quick-replies',
     date: '2026-12-31T18:00:00Z',
     href: '/templates',

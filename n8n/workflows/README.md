@@ -78,6 +78,10 @@ ahora, a criterio del que edita.
    (`graph.facebook.com/v21.0/{phone_number_id}/messages`) con el `access_token` de la org.
 5. **Save bot reply** — `POST {callback_base_url}/api/internal/save-bot-reply`
    con `Authorization: Bearer {n8n_secret}` → persiste la respuesta del bot en `public.messages`.
+   Acepta `wa_message_id` (opcional): el id que devuelve Meta en Send MSG. Sin él no se
+   puede reaccionar a los mensajes del bot, y la reacción del cliente a uno de ellos sale
+   como "Reaccionó a un mensaje". **Pendiente en n8n (prod):** agregar al JSON del body
+   `wa_message_id: $('Send MSG').first().json.messages?.[0]?.id` y volver a exportar.
    Body: `{ conversation_id, content }` (ambos requeridos; 400 si falta alguno,
    404 si la conversación no existe).
 
