@@ -700,6 +700,7 @@
       "imageAlt": "Image sent by the customer",
       "reacted": "Reacted to a message",
       "reactionRemoved": "Removed their reaction",
+      "interactive": "{count, plural, one {WhatsApp message with no preview (catalog or buttons)} other {# WhatsApp messages with no preview (catalog or buttons)}}",
       "failed": "Not sent",
       "errors": {
         "send": "We couldn't send the message. Try again.",

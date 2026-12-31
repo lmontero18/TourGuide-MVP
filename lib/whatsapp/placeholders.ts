@@ -24,6 +24,37 @@ export function parseReaction(content: string): { emoji: string | null; removed:
   return null
 }
 
+// Producto del catalogo, botones o lista que la agencia mando desde el celular y
+// que Meta entrega sin texto. Visto en Arenal el 30/12: mandaron su catalogo y
+// el panel mostro 11 burbujas "[interactive]" seguidas.
+export function isInteractive(content: string): boolean {
+  return content === '[interactive]'
+}
+
+// Junta los interactivos seguidos del mismo lado, minuto y estado en un solo item
+// con `count`. El resto pasa igual, con count 1.
+export function groupInteractive<T extends { content: string; role: string; createdAt: string; delivery: string | null }>(
+  items: T[]
+): (T & { count: number })[] {
+  const out: (T & { count: number })[] = []
+  for (const item of items) {
+    const prev = out.at(-1)
+    if (
+      prev &&
+      isInteractive(item.content) &&
+      isInteractive(prev.content) &&
+      prev.role === item.role &&
+      prev.createdAt === item.createdAt &&
+      prev.delivery === item.delivery
+    ) {
+      prev.count++
+    } else {
+      out.push({ ...item, count: 1 })
+    }
+  }
+  return out
+}
+
 // Contacto compartido (sharedContactText en historyParse.ts):
 // "[Contacto: Olger · +506 8389 3336, Ana]" -> [{ name, phone }]. null = no es
 // un contacto. "[Contacto]" (sin datos) -> [].

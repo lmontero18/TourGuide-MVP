@@ -127,11 +127,21 @@ const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '')
 const obj = (v: unknown): Record<string, unknown> => (v && typeof v === 'object' ? (v as Record<string, unknown>) : {})
 
 // Texto de un mensaje con botones/lista: el cuerpo y, si es una respuesta, el
-// boton que se toco. Sin texto se salta.
-function interactiveText(raw: unknown): string {
+// boton que se toco. Sin texto devuelve '' (el historial se lo salta).
+export function interactiveText(raw: unknown): string {
   const i = obj(raw)
   const parts = [str(obj(i.header).text), str(obj(i.body).text), str(obj(i.button_reply).title), str(obj(i.list_reply).title)]
   return parts.filter(Boolean).join('\n')
+}
+
+// Solo los nombres de los campos ("action.catalog_id"), nunca los valores: para
+// saber por los logs que manda Meta sin guardar datos del cliente.
+export function fieldPaths(raw: unknown, prefix = '', depth = 0): string[] {
+  if (Array.isArray(raw)) return raw.length ? fieldPaths(raw[0], `${prefix}[]`, depth + 1) : [prefix]
+  if (!raw || typeof raw !== 'object' || depth > 4) return prefix ? [prefix] : []
+  return Object.entries(raw)
+    .slice(0, 30)
+    .flatMap(([key, value]) => fieldPaths(value, prefix ? `${prefix}.${key}` : key, depth + 1))
 }
 
 function messageContent(m: z.infer<typeof historyMessageSchema>): string {

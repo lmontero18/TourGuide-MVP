@@ -700,6 +700,7 @@
       "imageAlt": "Imagen enviada por el cliente",
       "reacted": "Reaccionó a un mensaje",
       "reactionRemoved": "Quitó su reacción",
+      "interactive": "{count, plural, one {Mensaje de WhatsApp sin vista previa (catálogo o botones)} other {# mensajes de WhatsApp sin vista previa (catálogo o botones)}}",
       "failed": "No se envió",
       "errors": {
         "send": "No pudimos enviar el mensaje. Intenta de nuevo.",

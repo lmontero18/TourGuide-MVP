@@ -7,7 +7,7 @@ import type { DeliveryStatus, MessageRole } from "@/types";
 import { useAuth } from "@/hooks/useAuth";
 import { deliveryReason } from "@/lib/whatsapp/deliveryReasons";
 import { useChatMediaUrl } from "@/hooks/useChatMediaUrl";
-import { parseReaction, parseSharedContacts } from "@/lib/whatsapp/placeholders";
+import { isInteractive, parseReaction, parseSharedContacts } from "@/lib/whatsapp/placeholders";
 import AudioPlayer from "@/components/chat/AudioPlayer";
 import SharedContactCard from "@/components/chat/SharedContactCard";
 import { parseDocumentContent } from "@/lib/whatsapp/outboundMedia";
@@ -17,6 +17,8 @@ import { cn } from "@/lib/utils";
 
 interface MessageBubbleProps {
   content: string;
+  // Cuantos mensajes interactivos seguidos resume esta burbuja (groupInteractive).
+  count?: number;
   role: MessageRole;
   createdAt: string;
   mediaPath?: string | null;
@@ -61,7 +63,7 @@ function Ticks({ status, label }: { status: DeliveryStatus; label: string }) {
 
 // Burbuja del chat (ChatBubble del design system): el cliente a la izquierda;
 // el bot y el equipo a la derecha, con quien lo escribio arriba.
-export default function MessageBubble({ content, role, createdAt, mediaPath, mediaType, previewUrl, pending, failed, delivery, errorCode, senderId, senderName, attendantName, templateName }: MessageBubbleProps) {
+export default function MessageBubble({ content, count = 1, role, createdAt, mediaPath, mediaType, previewUrl, pending, failed, delivery, errorCode, senderId, senderName, attendantName, templateName }: MessageBubbleProps) {
   const t = useTranslations("dashboard.chat");
   const tD = useTranslations("dashboard.chat.delivery");
   const { role: userRole, user } = useAuth();
@@ -150,6 +152,8 @@ export default function MessageBubble({ content, role, createdAt, mediaPath, med
             {reaction.emoji && <span style={{ fontSize: 20, lineHeight: 1 }}>{reaction.emoji}</span>}
             <span style={{ fontStyle: "italic" }}>{t(reaction.removed ? "reactionRemoved" : "reacted")}</span>
           </p>
+        ) : isInteractive(content) ? (
+          <p style={{ ...textStyle, fontStyle: "italic", color: "var(--text-2)" }}>{t("interactive", { count })}</p>
         ) : doc && (mediaUrl || pending) ? (
           doc.caption && <p style={textStyle}>{doc.caption}</p>
         ) : audio ? (
