@@ -178,7 +178,7 @@ export default function BotOverview({ data, usage, history }: BotOverviewProps) 
                 {tCat("MARKETING")} {tpl.byCategory.MARKETING} · {tCat("UTILITY")} {tpl.byCategory.UTILITY} · {tTpl("failed")}{" "}
                 <span style={tpl.failed ? { color: "var(--danger-text)", fontWeight: 600 } : undefined}>{tpl.failed}</span>
               </p>
-              <Link href="/templates#history" className="caption" style={{ color: "var(--accent-text, var(--text))", textDecoration: "underline" }}>{tTpl("seeHistory")}</Link>
+              <Link href="/templates?tab=meta#history" className="caption" style={{ color: "var(--accent-text, var(--text))", textDecoration: "underline" }}>{tTpl("seeHistory")}</Link>
             </div>
           </div>
           {usageState !== "ok" && usage && (

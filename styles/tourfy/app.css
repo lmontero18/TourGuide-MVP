@@ -63,6 +63,22 @@
 .tf-sticker-tile img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .tf-sticker-tile--add { display: flex; align-items: center; justify-content: center; border: 1px dashed var(--border-strong); color: var(--text-2); }
 .tf-sticker-x { position: absolute; top: 0; right: 0; display: flex; padding: 3px; border-radius: 50%; background: var(--surface-4); color: var(--text); }
+/* Respuestas rapidas: lista de "/" en el chat y filas en Plantillas */
+.tf-quick { left: 20px; right: 20px; bottom: calc(100% - 8px); padding: 0; gap: 0; overflow: hidden; }
+.tf-quick-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-4) var(--space-2); }
+.tf-quick-hint { color: var(--text-2); }
+.tf-quick-list { max-height: min(320px, 40dvh); overflow-y: auto; padding: 0 var(--space-1) var(--space-1); scrollbar-width: thin; }
+.tf-quick-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-2); border-top: 1px solid var(--border); }
+.tf-quick-item { all: unset; box-sizing: border-box; display: block; width: 100%; padding: 10px var(--space-3); border-radius: var(--radius-md); cursor: pointer; }
+.tf-quick-item:hover, .tf-quick-item[aria-selected="true"] { background: var(--surface-3); }
+.tf-quick-item:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.tf-quick-item--row { display: flex; align-items: center; gap: var(--space-4); }
+.tf-quick-name { display: block; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tf-quick-preview { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 2px; color: var(--text-2); }
+.tf-quick-line { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 2px; color: var(--text-2); }
+.tf-quick-edit { display: flex; align-items: center; gap: 6px; flex: none; color: var(--text-2); }
+.tf-quick-gap { display: flex; align-items: center; gap: 6px; margin: 0 0 var(--space-2); color: var(--warning-text); }
+@media (hover: none) { .tf-quick-hint { display: none; } }
 .tf-menu-sep { height: 1px; background: var(--border); margin: var(--space-1) 0; }
 
 /* Select nativo dentro de .tf-input: flecha propia */

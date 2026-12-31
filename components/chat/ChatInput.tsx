@@ -1,10 +1,15 @@
 "use client";
 
-import { Paperclip, Send } from "lucide-react";
-import { Button } from "@/components/ui/tourfy";
-import { useLayoutEffect, useRef, useState } from "react";
+import { Paperclip, Send, TriangleAlert, Zap } from "lucide-react";
+import { Button, Icon } from "@/components/ui/tourfy";
+import { useCallback, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
+import QuickReplyMenu from "@/components/chat/QuickReplyMenu";
+import QuickReplyModal from "@/components/templates/QuickReplyModal";
+import { useDismiss } from "@/hooks/useDismiss";
+import type { QuickReplyInput } from "@/hooks/useQuickReplies";
+import { findGap, searchQuickReplies, slashQuery, type QuickReply } from "@/lib/quickReplies";
 import { OUTBOUND_ACCEPT, outboundMediaSpec } from "@/lib/whatsapp/outboundMedia";
 
 // ~8 lineas de text-sm (20px) + padding.
@@ -28,9 +33,16 @@ interface ChatInputProps {
   placeholder?: string;
   // Otro boton al lado del clip (stickers).
   extraAction?: React.ReactNode;
+  // Respuestas rapidas (flag quickReplies): "/" o el rayo abren la lista.
+  quickReplies?: {
+    replies: QuickReply[];
+    loading: boolean;
+    error: boolean;
+    save: (input: QuickReplyInput) => Promise<void>;
+  };
 }
 
-export default function ChatInput({ onSend, onSendFiles, disabled, placeholder, extraAction }: ChatInputProps) {
+export default function ChatInput({ onSend, onSendFiles, disabled, placeholder, extraAction, quickReplies }: ChatInputProps) {
   const t = useTranslations("dashboard.chat");
   const [value, setValue] = useState("");
   const [files, setFiles] = useState<Attachment[]>([]);
@@ -39,6 +51,54 @@ export default function ChatInput({ onSend, onSendFiles, disabled, placeholder, 
   const fileRef = useRef<HTMLInputElement>(null);
   const canAttach = !!onSendFiles && !disabled;
 
+  // La lista esta abierta mientras el texto termine en "/busqueda". Cerrarla
+  // (Esc o clic afuera) deja el texto como esta: vale para ESE "/".
+  const tq = useTranslations("dashboard.quickReplies");
+  const menuId = useId();
+  const composerRef = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(0);
+  const [dismissedAt, setDismissedAt] = useState<number | null>(null);
+  const [creating, setCreating] = useState(false);
+  // El mensaje trae una respuesta rapida: si le queda un XXXX, no se envia.
+  const [fromReply, setFromReply] = useState(false);
+  const selectNext = useRef<{ start: number; end: number } | null>(null);
+  const slash = quickReplies && !disabled ? slashQuery(value) : null;
+  const slashStart = slash?.start ?? null;
+  const query = slash?.query ?? "";
+  const menuOpen = slashStart !== null && slashStart !== dismissedAt;
+  const replies = quickReplies?.replies;
+  const found = useMemo(() => (menuOpen && replies ? searchQuickReplies(replies, query) : []), [menuOpen, replies, query]);
+  const current = Math.min(active, Math.max(found.length - 1, 0));
+  const hasGap = fromReply && !!findGap(value);
+  const closeMenu = useCallback(() => setDismissedAt(slashStart), [slashStart]);
+  useDismiss(composerRef, menuOpen && !creating, closeMenu);
+
+  const changeValue = (next: string) => {
+    setValue(next);
+    setActive(0);
+    if (!slashQuery(next)) setDismissedAt(null);
+    if (!next.trim()) setFromReply(false);
+  };
+
+  // Agrega el texto donde estaba el "/" y selecciona el primer dato por llenar.
+  const pickReply = (reply: QuickReply) => {
+    const before = value.slice(0, slashStart ?? value.length);
+    const next = before + reply.body;
+    const gap = findGap(reply.body);
+    selectNext.current = gap
+      ? { start: before.length + gap.start, end: before.length + gap.end }
+      : { start: next.length, end: next.length };
+    changeValue(next);
+    setFromReply(true);
+  };
+
+  const toggleMenu = () => {
+    if (menuOpen) changeValue(value.slice(0, slashStart!));
+    else if (slash) setDismissedAt(null);
+    else changeValue(!value || /\s$/.test(value) ? `${value}/` : `${value} /`);
+    ref.current?.focus();
+  };
+
   // Crece con el texto hasta MAX_HEIGHT y despues scrollea adentro (CODE-192).
   // Al enviar, value vuelve a "" y la altura vuelve a la minima.
   useLayoutEffect(() => {
@@ -46,6 +106,11 @@ export default function ChatInput({ onSend, onSendFiles, disabled, placeholder, 
     if (!el) return;
     el.style.height = "auto";
     el.style.height = `${Math.min(el.scrollHeight, MAX_HEIGHT)}px`;
+    if (selectNext.current) {
+      el.focus();
+      el.setSelectionRange(selectNext.current.start, selectNext.current.end);
+      selectNext.current = null;
+    }
   }, [value]);
 
   const addFiles = (list: FileList | File[]) => {
@@ -77,7 +142,8 @@ export default function ChatInput({ onSend, onSendFiles, disabled, placeholder, 
     });
 
   const handleSend = () => {
-    if (disabled) return;
+    if (disabled || menuOpen || hasGap) return;
+    setFromReply(false);
     if (files.length && onSendFiles) {
       // Las miniaturas de la bandeja se liberan: el chat usa sus propias.
       files.forEach((a) => a.url && URL.revokeObjectURL(a.url));
@@ -157,7 +223,28 @@ export default function ChatInput({ onSend, onSendFiles, disabled, placeholder, 
         </div>
       )}
 
-      <div className="tf-input tf-composer">
+      {hasGap && (
+        <p className="caption tf-quick-gap" role="status">
+          <Icon icon={TriangleAlert} small />
+          {tq("fillGap")}
+        </p>
+      )}
+      {creating && quickReplies && (
+        <QuickReplyModal initial={{ name: "", body: "" }} onSave={quickReplies.save} onClose={() => setCreating(false)} />
+      )}
+      <div ref={composerRef} className="tf-input tf-composer">
+        {menuOpen && quickReplies && (
+          <QuickReplyMenu
+            id={menuId}
+            found={found}
+            total={quickReplies.replies.length}
+            active={current}
+            loading={quickReplies.loading}
+            error={quickReplies.error}
+            onPick={pickReply}
+            onCreate={() => setCreating(true)}
+          />
+        )}
         {onSendFiles && (
           <>
             <input
@@ -183,14 +270,33 @@ export default function ChatInput({ onSend, onSendFiles, disabled, placeholder, 
           </>
         )}
         {extraAction}
+        {quickReplies && (
+          <Button
+            variant="ghost"
+            iconOnly
+            icon={Zap}
+            // Sin esto el campo pierde el foco (y el teclado del celular se cierra).
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={toggleMenu}
+            disabled={disabled}
+            aria-label={tq("title")}
+            aria-expanded={menuOpen}
+            title={tq("title")}
+          />
+        )}
         <textarea
           ref={ref}
           value={value}
-          onChange={(e) => setValue(e.target.value)}
+          onChange={(e) => changeValue(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === "Enter" && !e.shiftKey) {
+            if (menuOpen && found.length && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
               e.preventDefault();
-              handleSend();
+              setActive((current + (e.key === "ArrowDown" ? 1 : found.length - 1)) % found.length);
+            } else if (e.key === "Enter" && !e.shiftKey) {
+              e.preventDefault();
+              if (menuOpen) {
+                if (found.length) pickReply(found[current]);
+              } else handleSend();
             }
           }}
           onPaste={(e) => {
@@ -202,6 +308,8 @@ export default function ChatInput({ onSend, onSendFiles, disabled, placeholder, 
           disabled={disabled}
           rows={1}
           aria-label={t("messageLabel")}
+          aria-controls={menuOpen ? menuId : undefined}
+          aria-activedescendant={menuOpen && found.length ? `${menuId}-${current}` : undefined}
           className="tf-composer-text"
         />
         <Button
@@ -209,7 +317,7 @@ export default function ChatInput({ onSend, onSendFiles, disabled, placeholder, 
           iconOnly
           icon={Send}
           onClick={handleSend}
-          disabled={disabled || (!value.trim() && !files.length)}
+          disabled={disabled || menuOpen || hasGap || (!value.trim() && !files.length)}
           aria-label={t("send")}
           title={t("send")}
         />

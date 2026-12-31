@@ -1,9 +1,10 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useState } from "react";
+import { Suspense, useCallback, useMemo, useRef, useState, type ReactNode } from "react";
+import { useSearchParams } from "next/navigation";
 import type { LucideIcon } from "lucide-react";
 import { CircleCheck, CirclePause, CircleX, Clock, Ellipsis, Eye, FileText, Plus, Trash2 } from "lucide-react";
-import { Alert, Button, ButtonLink, Card, EmptyState, Icon, Modal, PageHeader, Table, Tag, Tr } from "@/components/ui/tourfy";
+import { Alert, Button, ButtonLink, Card, EmptyState, Icon, Modal, PageHeader, Table, Tabs, Tag, Tr } from "@/components/ui/tourfy";
 import { useDismiss, useFixedMenu } from "@/hooks/useDismiss";
 import { currentMonth, useTemplateHistory } from "@/hooks/useTemplateHistory";
 import { useLocale, useTranslations } from "next-intl";
@@ -13,6 +14,9 @@ import TemplatePreview from "@/components/templates/TemplatePreview";
 import { useTemplates } from "@/hooks/useTemplates";
 import type { WhatsAppTemplate } from "@/types";
 import { TemplateTableSkeleton } from "@/components/skeletons/TemplatesSkeleton";
+import QuickRepliesTab from "@/components/templates/QuickRepliesTab";
+import { useAuth } from "@/hooks/useAuth";
+import { hasFeature } from "@/lib/features";
 import TemplateHistory from "@/components/templates/TemplateHistory";
 
 // Plantillas de arranque para agencias de turismo (se pueden editar antes de
@@ -93,7 +97,37 @@ function TemplateRow({ tpl, sends, onView, onDelete }: { tpl: WhatsAppTemplate; 
   );
 }
 
+// Con respuestas rapidas (flag quickReplies) la pantalla tiene dos pestañas; las
+// plantillas de Meta siguen siendo solo del admin.
+function TemplatesView() {
+  const t = useTranslations("dashboard.quickReplies");
+  const { role, featureFlags, loading } = useAuth();
+  const isMeta = useSearchParams().get("tab") === "meta";
+  if (loading) return null;
+  if (!hasFeature(featureFlags, "quickReplies")) return <MetaTemplates />;
+  const isAdmin = role === "admin";
+  const tabs = isAdmin && (
+    <Tabs
+      label={t("pageTitle")}
+      value={isMeta ? "meta" : "quick"}
+      items={[
+        { key: "quick", label: t("title"), href: "/templates" },
+        { key: "meta", label: t("metaTab"), href: "/templates?tab=meta" },
+      ]}
+    />
+  );
+  return isAdmin && isMeta ? <MetaTemplates tabs={tabs} /> : <QuickRepliesTab tabs={tabs} />;
+}
+
 export default function TemplatesPage() {
+  return (
+    <Suspense>
+      <TemplatesView />
+    </Suspense>
+  );
+}
+
+function MetaTemplates({ tabs }: { tabs?: ReactNode }) {
   const t = useTranslations("dashboard.templates");
   const locale = useLocale();
   const { templates, connected, error, create, remove } = useTemplates();
@@ -136,6 +170,7 @@ export default function TemplatesPage() {
           )
         }
       />
+      {tabs}
 
       {!connected && (
         <Alert tone="warning" title={t("notConnected")} actions={<ButtonLink href="/settings/whatsapp" size="sm">{t("connect")}</ButtonLink>} />

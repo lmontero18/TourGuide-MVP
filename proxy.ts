@@ -2,6 +2,7 @@ import { createMiddlewareClient } from '@/lib/supabase/middleware'
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import createIntlMiddleware from 'next-intl/middleware'
+import { hasFeature, type OrgFeatureFlags } from '@/lib/features'
 import { isPublicPath, routing } from '@/i18n/routing'
 
 // Solo admins: los agentes atienden conversaciones, no configuran la agencia
@@ -58,11 +59,11 @@ export async function proxy(request: NextRequest) {
     // Check if the user's org has completed onboarding
     const { data: profile } = await supabase
       .from('users')
-      .select('org_id, role, organizations(onboarded_at)')
+      .select('org_id, role, organizations(onboarded_at, is_beta, features)')
       .eq('id', user.id)
       .maybeSingle()
 
-    type OrgRow = { onboarded_at: string | null }
+    type OrgRow = OrgFeatureFlags & { onboarded_at: string | null }
     const orgData = profile?.organizations as unknown as OrgRow | OrgRow[] | null
     const org = Array.isArray(orgData) ? orgData[0] : orgData
     const isOnboarded = !!org?.onboarded_at
@@ -90,7 +91,9 @@ export async function proxy(request: NextRequest) {
 
     const isAdminOnly = ADMIN_ONLY_PATHS.some(p => request.nextUrl.pathname.startsWith(p))
     const isOwnerPath = isOwner && request.nextUrl.pathname.startsWith('/metrics')
-    const allowed = profile?.role === 'admin' || isOwnerPath
+    // Con respuestas rapidas, los agentes entran a Plantillas (solo esa pestaña).
+    const isQuickReplies = request.nextUrl.pathname.startsWith('/templates') && hasFeature(org, 'quickReplies')
+    const allowed = profile?.role === 'admin' || isOwnerPath || isQuickReplies
     if (isOnboarded && isAdminOnly && !allowed) {
       return redirectWithCookies(new URL('/conversations', request.url), ctx.response)
     }

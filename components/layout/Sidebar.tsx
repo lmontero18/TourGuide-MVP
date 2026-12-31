@@ -45,6 +45,8 @@ interface NavItem {
   icon: LucideIcon;
   section: NavSection;
   adminOnly?: boolean;
+  // Con este flag tambien la ven los agentes, aunque sea adminOnly.
+  agentFeature?: FeatureKey;
   feature?: FeatureKey;
   // Solo Pro: en Starter se ve con candado y abre la pantalla con el candado.
   proFeature?: ProFeature;
@@ -61,7 +63,7 @@ export const NAV_ITEMS: NavItem[] = [
   { key: "metrics", href: "/metrics", icon: ChartColumn, section: "business", adminOnly: true, ownerVisible: true },
   // Los agentes la ven en solo lectura; editar es solo del admin (CODE-200).
   { key: "tours", href: "/tours", icon: BookOpen, section: "bot" },
-  { key: "templates", href: "/templates", icon: FileText, section: "bot", adminOnly: true },
+  { key: "templates", href: "/templates", icon: FileText, section: "bot", adminOnly: true, agentFeature: "quickReplies" },
   { key: "agents", href: "/settings/agents", icon: Users, section: "account", adminOnly: true },
   { key: "settings", href: "/settings", icon: Settings, section: "account", adminOnly: true },
 ];
@@ -95,7 +97,8 @@ export function unreadFor(key: string, unread: { customers: number; business: nu
 export function visibleNavItems(role: string | null, featureFlags: OrgFeatureFlags | null) {
   if (role === "owner") return NAV_ITEMS.filter((item) => item.ownerVisible);
   return NAV_ITEMS.filter(
-    (item) => (!item.adminOnly || role !== "agent") && (!item.feature || hasFeature(featureFlags, item.feature)),
+    (item) => (!item.adminOnly || role !== "agent" || (!!item.agentFeature && hasFeature(featureFlags, item.agentFeature))) &&
+      (!item.feature || hasFeature(featureFlags, item.feature)),
   );
 }
 

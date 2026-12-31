@@ -90,6 +90,10 @@ export const FEATURES = {
   // movimiento, y el equipo manda los suyos desde el panel: guardados de un chat
   // o subidos como imagen (tabla y bucket `stickers`).
   stickers: 'beta',
+  // Respuestas rapidas: textos listos del equipo que se agregan al mensaje
+  // escribiendo "/" en el chat. Se editan en Plantillas, que con el flag tambien
+  // ven los agentes (solo esa pestaña). Tabla quick_replies.
+  quickReplies: 'beta',
   // Menu del chat: "Marcar como no leido" (conversation_reads.marked_unread).
   markUnread: 'beta',
   // Configuracion > Bot: "Datos para reservar". El bot pide esos datos por el
