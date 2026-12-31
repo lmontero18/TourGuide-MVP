@@ -16,6 +16,9 @@ export const FEATURES = {
   attachments: 'live', // CODE-194
   notifications: 'live', // CODE-195
   pickups: 'live', // Recogidas por zona y tour
+  // Excel de recogidas con una columna por hora de salida ("Tour 08:00"): al
+  // revisarlo se marcan varios tours en cada hora (lib/pickups/hours.ts).
+  pickupsByHour: 'beta',
   // Reservas por dia con hora de recogida. Apagado hasta retomarlo, tambien en
   // las orgs beta: sin menu, sin pantalla, sin API, sin seccion en la ficha.
   bookings: 'off',

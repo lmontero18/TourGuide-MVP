@@ -5,6 +5,10 @@ import { useTranslations } from "next-intl";
 import type { PickupData, Tour } from "@/types";
 import type { PickupDraft, SlotKind } from "@/lib/pickups/parseSheet";
 import { draftToPickups, suggestMatches, type MatchQuality } from "@/lib/pickups/fromDraft";
+import { hourColumns, pivotHours } from "@/lib/pickups/hours";
+import { hasFeature } from "@/lib/features";
+import { useAuth } from "@/hooks/useAuth";
+import PickupsHours from "./PickupsHours";
 
 interface PickupsImportProps {
   draft: PickupDraft;
@@ -27,12 +31,18 @@ export default function PickupsImport({ draft, fileName, tours, replacing, onSav
   const [zoneNames, setZoneNames] = useState<Record<string, string>>(() =>
     Object.fromEntries(draft.zones.map((z) => [z.key, z.hotels.length > 1 ? ti("zoneDefault", { hotel: z.hotels[0].name }) : z.hotels[0].name]))
   );
+  // Columnas que son horas ("Tour 08:00"): se marcan varios tours en cada una.
+  const { featureFlags } = useAuth();
+  const byHour = hasFeature(featureFlags, "pickupsByHour");
+  const hours = useMemo(() => (byHour ? hourColumns(draft.columns) : null), [byHour, draft.columns]);
+  const [picked, setPicked] = useState<Record<string, Set<string>>>({});
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
 
   const named = useMemo(() => tours.filter((tour) => tour.name.trim()), [tours]);
   const used = new Set(Object.values(mapping).filter(Boolean));
-  const mapped = draft.columns.filter((c) => mapping[c.key]).length;
+  const pickedTours = named.filter((tour) => picked[tour.id]?.size).length;
+  const mapped = hours ? pickedTours : draft.columns.filter((c) => mapping[c.key]).length;
   const operators = new Set(draft.columns.map((c) => c.operator).filter(Boolean)).size;
   const own = draft.columns.filter((c) => !c.operator).length;
 
@@ -49,10 +59,18 @@ export default function PickupsImport({ draft, fileName, tours, replacing, onSav
       : { label: ti("matches"), className: "text-emerald-700" };
   };
 
+  const build = (): PickupData => {
+    if (!hours) return draftToPickups(draft, mapping, zoneNames, slotLabel);
+    const turned = pivotHours(draft, hours, named.map((tour) => ({ tourId: tour.id, keys: picked[tour.id] ?? new Set() })));
+    const data = draftToPickups(turned.draft, Object.fromEntries(turned.draft.columns.map((c) => [c.key, c.key])), zoneNames, slotLabel);
+    // La salida se llama como su hora: "8:00", no "Mañana 1".
+    return { ...data, tours: data.tours.map((x) => ({ ...x, departures: turned.departures.get(x.tour_id) ?? x.departures })) };
+  };
+
   const save = async () => {
     setSaving(true);
     setFailed(false);
-    const ok = await onSave(draftToPickups(draft, mapping, zoneNames, slotLabel));
+    const ok = await onSave(build());
     setSaving(false);
     if (!ok) setFailed(true);
   };
@@ -60,8 +78,9 @@ export default function PickupsImport({ draft, fileName, tours, replacing, onSav
   const stats = [
     { value: draft.hotelCount, label: ti("statHotels") },
     { value: draft.zones.length, label: ti("statZones") },
-    { value: own, label: ti("statOwn") },
-    { value: operators, label: ti("statOperators") },
+    ...(hours
+      ? [{ value: hours.length, label: ti("statHours") }, { value: pickedTours, label: ti("statPicked") }]
+      : [{ value: own, label: ti("statOwn") }, { value: operators, label: ti("statOperators") }]),
   ];
 
   return (
@@ -82,6 +101,9 @@ export default function PickupsImport({ draft, fileName, tours, replacing, onSav
       </div>
 
       <div className="grid gap-5 lg:grid-cols-[3fr_2fr]">
+        {hours ? (
+          <PickupsHours hours={hours} tours={named} picked={picked} onChange={(tourId, keys) => setPicked((prev) => ({ ...prev, [tourId]: keys }))} />
+        ) : (
         <section className="min-w-0 rounded-2xl border border-slate-200 bg-white">
           <div className="border-b border-slate-100 px-5 py-3">
             <h3 className="text-sm font-bold text-navy-900">{ti("columnsTitle")}</h3>
@@ -130,6 +152,7 @@ export default function PickupsImport({ draft, fileName, tours, replacing, onSav
             </table>
           </div>
         </section>
+        )}
 
         <section className="min-w-0 rounded-2xl border border-slate-200 bg-white">
           <div className="border-b border-slate-100 px-5 py-3">
