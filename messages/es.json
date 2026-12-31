@@ -710,7 +710,7 @@
         "saveError": "No pudimos guardar el sticker. Intenta de nuevo.",
         "removeError": "No pudimos quitar el sticker. Intenta de nuevo.",
         "loadError": "No pudimos cargar tus stickers.",
-        "typeError": "El sticker tiene que ser una imagen JPG, PNG o WebP.",
+        "typeError": "El sticker tiene que ser una imagen JPG, PNG, WebP o GIF.",
         "sizeError": "La imagen es muy grande: máximo 4 MB."
       },
       "imageAlt": "Imagen enviada por el cliente",
@@ -2020,7 +2020,7 @@
     "uploadFailed": "No pudimos subir el archivo. Intenta de nuevo.",
     "feedbackImageType": "La captura tiene que ser una imagen JPG, PNG o WebP.",
     "feedbackImageTooLarge": "La captura es muy grande (máximo 4 MB).",
-    "stickerType": "El sticker tiene que ser una imagen JPG, PNG o WebP.",
+    "stickerType": "El sticker tiene que ser una imagen JPG, PNG, WebP o GIF.",
     "stickerTooLarge": "La imagen es muy grande: máximo 4 MB.",
     "stickerGone": "Ese sticker ya no está disponible.",
     "stickerLimit": "Ya tienes {max} stickers. Quita alguno para guardar otro.",
