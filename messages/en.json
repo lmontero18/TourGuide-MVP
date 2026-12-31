@@ -1604,7 +1604,11 @@
         "pickup": "Pickup",
         "needs": "Special needs",
         "language": "Language",
-        "next_step": "Next step"
+        "next_step": "Next step",
+        "travel_time": "Tour time",
+        "full_name": "Full name",
+        "email": "Email",
+        "country": "Country"
       },
       "history": "{count, plural, one {Previous opportunity} other {# previous opportunities}} with this customer",
       "refreshClosed": "Check for a new opportunity",
@@ -1654,6 +1658,7 @@
         "byAi": "Filled by AI. If you correct it, AI stops changing it.",
         "amount": "Amount",
         "trip": "The trip",
+        "customer": "Customer details",
         "hideEmpty": "Hide empty",
         "addFields": "+ Add {fields}",
         "staleNotice": "This card is from before: it was marked {stage} on {date} and the client wrote again.",
@@ -1676,7 +1681,11 @@
           "pickup": "Pickup",
           "language": "Language",
           "quote": "Quoted",
-          "needs": "Needs"
+          "needs": "Needs",
+          "travel_time": "Time",
+          "full_name": "Name",
+          "email": "Email",
+          "country": "Country"
         },
         "missing": {
           "tour_interest": "Add tour",
@@ -1685,7 +1694,11 @@
           "pickup": "Add hotel",
           "language": "Missing language",
           "quote": "Not quoted",
-          "needs": "Add"
+          "needs": "Add",
+          "travel_time": "Missing time",
+          "full_name": "Missing full name",
+          "email": "Missing email",
+          "country": "Missing country"
         }
       },
       "searchLabel": "Search leads",

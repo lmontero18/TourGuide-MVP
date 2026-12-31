@@ -17,6 +17,10 @@ const FIELDS: [keyof LeadDetails, string][] = [
   ['pickup', 'Hotel o zona'],
   ['quote', 'Precio que se le dio'],
   ['needs', 'Necesidades'],
+  ['travel_time', 'Hora del tour'],
+  ['full_name', 'Nombre completo'],
+  ['email', 'Correo'],
+  ['country', 'Pais'],
 ]
 
 export function leadContext(lead: LeadCard | null): string {

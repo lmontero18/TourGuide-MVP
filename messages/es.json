@@ -1604,7 +1604,11 @@
         "pickup": "Recogida",
         "needs": "Necesidades",
         "language": "Idioma",
-        "next_step": "Próximo paso"
+        "next_step": "Próximo paso",
+        "travel_time": "Hora del tour",
+        "full_name": "Nombre completo",
+        "email": "Correo",
+        "country": "País"
       },
       "history": "{count, plural, one {Oportunidad anterior} other {# oportunidades anteriores}} de este cliente",
       "refreshClosed": "Buscar oportunidad nueva",
@@ -1654,6 +1658,7 @@
         "byAi": "Lo llenó la IA. Si lo corriges, la IA ya no lo cambia.",
         "amount": "Monto",
         "trip": "El viaje",
+        "customer": "Datos del cliente",
         "hideEmpty": "Ocultar vacíos",
         "addFields": "+ Agregar {fields}",
         "staleNotice": "Esta ficha es de antes: quedó {stage} el {date} y el cliente volvió a escribir.",
@@ -1676,7 +1681,11 @@
           "pickup": "Recogida",
           "language": "Idioma",
           "quote": "Cotizado",
-          "needs": "Necesidades"
+          "needs": "Necesidades",
+          "travel_time": "Hora",
+          "full_name": "Nombre",
+          "email": "Correo",
+          "country": "País"
         },
         "missing": {
           "tour_interest": "Agregar tour",
@@ -1685,7 +1694,11 @@
           "pickup": "Agregar hotel",
           "language": "Falta idioma",
           "quote": "Sin cotizar",
-          "needs": "Agregar"
+          "needs": "Agregar",
+          "travel_time": "Falta hora",
+          "full_name": "Falta nombre completo",
+          "email": "Falta correo",
+          "country": "Falta país"
         }
       },
       "searchLabel": "Buscar leads",

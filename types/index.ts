@@ -259,6 +259,11 @@ export interface LeadDetails {
   pickup?: string | null
   needs?: string | null
   language?: string | null
+  // Datos para reservar que manda el cliente (flag leadContact).
+  travel_time?: string | null
+  full_name?: string | null
+  email?: string | null
+  country?: string | null
 }
 
 export type LeadField = 'tour_interest' | keyof LeadDetails | 'summary' | 'next_step'
