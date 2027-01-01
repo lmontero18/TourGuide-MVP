@@ -203,7 +203,7 @@ const es: LandingContent = {
     demo: "Hola, quiero ver Tourfy funcionando con mis tours.",
   },
   announcement: {
-    tag: "Primer mes gratis",
+    tag: "Sin contrato",
     text: "Lo dejamos contestando su WhatsApp en una sola llamada.",
     link: "Empezar",
   },
@@ -490,7 +490,6 @@ const es: LandingContent = {
       },
     ],
     promises: [
-      { value: "1 mes", label: "Gratis para empezar", note: "El primer mes no paga nada. Si no lo convence, lo cancela." },
       { value: "0", label: "Contratos", note: "Paga mes a mes y cancela cuando quiera." },
       { value: "1 llamada", label: "Para dejarlo funcionando", note: "Lo configuramos nosotros con usted." },
     ],
@@ -507,7 +506,7 @@ const es: LandingContent = {
       { question: "¿Tengo que cambiar de número?", answer: "No. Conectamos el número que ya usa en la app de WhatsApp Business y puede seguir contestando desde el celular." },
       { question: "¿Cuánto pago a Meta aparte?", answer: "Meta da 1.000 respuestas gratis al mes por número. Las plantillas y las respuestas por encima de eso las cobra Meta directo a la agencia, según el país del turista. Por ejemplo, 3.600 respuestas en un mes a números de Estados Unidos cuestan unos $9." },
       { question: "¿En qué idiomas responde?", answer: "En el idioma en que le escriba el cliente." },
-      { question: "¿Hay contrato?", answer: "No. El primer mes es gratis y después puede cancelar cuando quiera." },
+      { question: "¿Hay contrato?", answer: "No. Paga mes a mes y cancela cuando quiera." },
       { question: "¿Cuánto tarda en estar funcionando?", answer: "Una llamada de 40 minutos." },
     ],
   },
@@ -516,7 +515,7 @@ const es: LandingContent = {
     title: "Su próximo cliente le está escribiendo ahora mismo.",
     body: "Cada consulta sin responder es una reserva que se va a otra agencia. Lo dejamos funcionando en una sola llamada.",
     button: "Escribirnos por WhatsApp",
-    checks: ["Lo configuramos nosotros", "Primer mes gratis", "Sin contrato"],
+    checks: ["Lo configuramos nosotros", "Sin contrato"],
   },
   footer: {
     tagline: "IA de WhatsApp para agencias de tours. Hecho en Costa Rica, por gente que creció dentro de una agencia de tours.",
@@ -546,7 +545,7 @@ const en: LandingContent = {
     demo: "Hi, I'd like to see Tourfy working with my tours.",
   },
   announcement: {
-    tag: "First month free",
+    tag: "No contract",
     text: "We'll have it answering your WhatsApp after a single call.",
     link: "Get started",
   },
@@ -833,7 +832,6 @@ const en: LandingContent = {
       },
     ],
     promises: [
-      { value: "1 month", label: "Free to start", note: "You pay nothing the first month. If it doesn't convince you, cancel." },
       { value: "0", label: "Contracts", note: "Pay month to month and cancel anytime." },
       { value: "1 call", label: "To get it running", note: "We set it up with you." },
     ],
@@ -850,7 +848,7 @@ const en: LandingContent = {
       { question: "Do I have to change my number?", answer: "No. We connect the number you already use on the WhatsApp Business app, and you can keep replying from your phone." },
       { question: "How much do I pay Meta on top?", answer: "Meta gives 1,000 free replies per month per number. Templates and replies above that are billed by Meta directly to the agency, based on the traveler's country. For example, 3,600 replies in a month to US numbers cost about $9." },
       { question: "Which languages does it reply in?", answer: "In whatever language the customer writes in." },
-      { question: "Is there a contract?", answer: "No. The first month is free and after that you can cancel anytime." },
+      { question: "Is there a contract?", answer: "No. You pay month to month and cancel anytime." },
       { question: "How long until it's running?", answer: "One 40-minute call." },
     ],
   },
@@ -859,7 +857,7 @@ const en: LandingContent = {
     title: "Your next customer is messaging you right now.",
     body: "Every unanswered inquiry is a booking that goes to another agency. We get it running in a single call.",
     button: "Message us on WhatsApp",
-    checks: ["We set it up", "First month free", "No contract"],
+    checks: ["We set it up", "No contract"],
   },
   footer: {
     tagline: "WhatsApp AI for tour agencies. Made in Costa Rica, by people who grew up inside a tour agency.",

@@ -77,7 +77,7 @@ export function Pricing({ c }: { c: LandingContent }) {
         ))}
       </div>
 
-      <div className="tf-card lp-reveal lp-promise" style={{ ...narrow, borderRadius: "var(--radius-xl)", display: "grid", gridTemplateColumns: "repeat(3, minmax(0,1fr))" }}>
+      <div className="tf-card lp-reveal lp-promise" style={{ ...narrow, borderRadius: "var(--radius-xl)", display: "grid", gridTemplateColumns: `repeat(${p.promises.length}, minmax(0,1fr))` }}>
         {p.promises.map((item, i) => (
           <div key={item.label} style={{ padding: "20px 24px", display: "flex", flexDirection: "column", gap: 4, borderLeft: i === 0 ? undefined : "1px solid var(--border)" }}>
             <span className="kpi-sm tf-num">{item.value}</span>
