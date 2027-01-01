@@ -80,11 +80,11 @@ export default function OrderCard({ order, onName }: OrderCardProps) {
           <div style={{ minWidth: 0, flex: 1 }}>
             <div className="tf-order-line">
               <span className="tf-order-name">{item.name ?? t("unnamed")}</span>
-              {item.price !== null && <span className="tf-order-price tf-num">{money(item.price * item.qty, item.currency, locale)}</span>}
+              {!!item.price && <span className="tf-order-price tf-num">{money(item.price * item.qty, item.currency, locale)}</span>}
             </div>
             <div className="tf-order-line">
               <span className="tf-doc-card-detail tf-num">
-                {item.price === null ? t("qty", { count: item.qty }) : `${item.qty} × ${money(item.price, item.currency, locale)}`}
+                {!item.price ? t("qty", { count: item.qty }) : `${item.qty} × ${money(item.price, item.currency, locale)}`}
               </span>
               {item.name && item.code && editing !== i && (
                 <button type="button" className="tf-order-edit" onClick={() => setEditing(i)} aria-label={t("change", { name: item.name })} title={t("changeShort")}>
