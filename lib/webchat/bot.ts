@@ -13,7 +13,7 @@ import { sanitizeReply } from '@/lib/bot/sanitizeReply'
 import { PICKUPS_TOOL, TRANSFER_TOOL } from '@/lib/bot/tools'
 import { refreshLead } from '@/lib/leads/sync'
 import { lookupOrgPickup } from '@/lib/pickups/orgLookup'
-import { asksContact, WEB_CHANNEL, type WebLang } from './config'
+import { asksContact, givesContact, needsContact, WEB_CHANNEL, type WebLang } from './config'
 
 // El bot de la agencia en su pagina. Mismo prompt, modelo y herramientas que en
 // WhatsApp, pero sin n8n: ese flujo manda la respuesta por Meta y junta
@@ -44,6 +44,20 @@ const WEB_NOTE =
   `- Si ya los dio en esta conversacion, no los pidas otra vez: usa transfer_to_human.\n` +
   `- Fuera de eso no le pidas correo ni telefono, salvo que esten en DATOS PARA RESERVAR.\n` +
   `Esto manda sobre "No pidas correo" y sobre pasarlo en ese mismo mensaje.`
+
+// La regla de arriba sola no alcanza: las de pasar con el equipo traen la frase
+// lista ("ya te paso con alguien del equipo para...") y el modelo la copiaba sin
+// pedir nada (visto en la cuenta de prueba el 1/1). Por eso el traspaso se frena
+// aca hasta pedirlo, y si aun asi no lo pide va ASK_CONTACT.
+const CONTACT_FIRST =
+  `Todavia NO se paso con el equipo: el cliente no dejo correo ni WhatsApp y, si cierra la pagina, nadie le puede contestar. ` +
+  `Escribele ahora, en su idioma, un mensaje corto que le diga que lo pasas con el equipo y le pregunte su nombre y su correo (o su WhatsApp) para que le contesten. ` +
+  `Si quiere reservar y hay DATOS PARA RESERVAR, mandale esa lista en su lugar. No digas que ya lo pasaste.`
+
+const ASK_CONTACT: Record<WebLang, string> = {
+  es: 'Claro, te paso con el equipo para eso. ¿Me dejas tu nombre y tu correo, o tu WhatsApp, para que te contesten?',
+  en: "I'll pass this on to our team. Could you leave your name and email, or your WhatsApp, so they can reply?",
+}
 
 const FALLBACK: Record<WebLang, string> = {
   es: 'Gracias por escribirnos. Ya le paso tu consulta a alguien del equipo. ¿Me dejas tu nombre y tu correo, o tu WhatsApp, para que te contesten?',
@@ -95,6 +109,13 @@ export async function answerWebChat(service: SupabaseClient, chat: Chat, log: Lo
       const answer = await ask(service, chat, content, recent, log)
       transfer = answer.transfer
       reply = sanitizeReply(answer.text, lang === 'en')
+      if (reply && needsContact(recent) && (transfer || promisesTeam(reply)) && !asksContact(reply)) {
+        reply = ASK_CONTACT[lang]
+        transfer = false
+      }
+      // Se le dijo que lo pasaban y dejo el dato: se pasa, lo llame el modelo o no.
+      const before = recent.find((m) => m.role === 'assistant')?.content ?? ''
+      if (givesContact(content) && asksContact(before) && promisesTeam(before)) transfer = true
       if (!reply) log.warn('web bot reply blocked', { ...bindings, raw: answer.text.slice(0, 300) })
     } catch (error) {
       log.error('web bot failed', { error, ...bindings })
@@ -178,15 +199,30 @@ async function ask(
   const tools: ChatCompletionTool[] = pickupsPro ? [TRANSFER_TOOL, PICKUPS_TOOL] : [TRANSFER_TOOL]
 
   let transfer = false
+  // Una sola vez: si insiste, lo resuelve answerWebChat.
+  let holdForContact = needsContact(recent)
   for (let step = 0; step < MAX_STEPS; step++) {
     const res = await openai().chat.completions.create({ model: MODEL, messages, tools })
     const msg = res.choices[0]?.message
-    if (!msg?.tool_calls?.length) return { text: msg?.content ?? '', transfer }
+    if (!msg?.tool_calls?.length) {
+      const text = msg?.content ?? ''
+      // Prometio al equipo sin usar la herramienta y sin pedir el contacto.
+      if (holdForContact && promisesTeam(text) && !asksContact(text)) {
+        holdForContact = false
+        messages.push({ role: 'assistant', content: text }, { role: 'system', content: CONTACT_FIRST })
+        continue
+      }
+      return { text, transfer }
+    }
     messages.push(msg)
+    let held = false
     for (const call of msg.tool_calls) {
       let output: unknown = { ok: true }
       if (call.type === 'function' && call.function.name === TRANSFER_TOOL.function.name) {
-        transfer = true
+        if (holdForContact) {
+          output = { ok: false, instruction: CONTACT_FIRST }
+          held = true
+        } else transfer = true
       } else if (call.type === 'function' && call.function.name === PICKUPS_TOOL.function.name) {
         const args = parseArgs(call.function.arguments)
         output = await lookupOrgPickup(service, chat.orgId, args.tour, args.hotel)
@@ -195,6 +231,7 @@ async function ask(
       }
       messages.push({ role: 'tool', tool_call_id: call.id, content: JSON.stringify(output) })
     }
+    if (held) holdForContact = false
   }
   return { text: '', transfer }
 }

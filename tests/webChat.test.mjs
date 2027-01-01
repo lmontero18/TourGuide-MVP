@@ -1,7 +1,7 @@
 // Chat web: reglas puras. Correr con: pnpm test
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { asksContact, findEmail, inkOn, isVisitorName, publicWebChat, visitorName, webLang } from '../lib/webchat/config.ts'
+import { asksContact, findEmail, givesContact, inkOn, isVisitorName, needsContact, publicWebChat, visitorName, webLang } from '../lib/webchat/config.ts'
 import { groupByChannel } from '../lib/metrics/channels.ts'
 import { sanitizeReply } from '../lib/bot/sanitizeReply.ts'
 import { hasWebChat } from '../lib/features.ts'
@@ -75,4 +75,26 @@ test('solo Pro, aunque el flag plans esté apagado', () => {
   assert.equal(hasWebChat({ is_beta: false, features: ['webChat'], plan: 'starter' }), false)
   assert.equal(hasWebChat({ is_beta: false, features: ['webChat'], plan: 'pro' }), true)
   assert.equal(hasWebChat({ is_beta: false, features: [], plan: 'pro' }), false)
+})
+
+test('contacto: correo o teléfono, no una fecha ni un precio', () => {
+  assert.ok(givesContact('Laura, laura@x.com'))
+  assert.ok(givesContact('mi whatsapp es +506 8888-7777'))
+  assert.equal(givesContact('somos 2 personas y seria 12 de febrero'), false)
+  assert.equal(givesContact('el 12/02/2027 a las 8:00'), false)
+  assert.equal(givesContact('el 2027-02-12'), false)
+})
+
+// La conversación de Luis en la cuenta de prueba (1/1): pasaba sin pedir nada.
+test('antes de pasar hay que pedir el contacto, una sola vez', () => {
+  const chat = [
+    { role: 'user', content: 'que hay en manuel antonio?' },
+    { role: 'assistant', content: '¿Para qué fecha exacta de febrero y cuántas personas son?' },
+    { role: 'user', content: 'somos 2 personas y seria 12 de febrero' },
+  ]
+  assert.ok(needsContact(chat))
+  const asked = { role: 'assistant', content: '¿Me dejas tu nombre y tu correo, o tu WhatsApp, para que te contesten?' }
+  assert.equal(needsContact([...chat, asked]), false)
+  assert.equal(needsContact([...chat, { role: 'assistant', content: 'Me faltan estos datos:\nNombre completo:\nCorreo:\nPaís:' }]), false)
+  assert.equal(needsContact([{ role: 'user', content: 'quiero reservar, soy ana@x.com' }]), false)
 })
