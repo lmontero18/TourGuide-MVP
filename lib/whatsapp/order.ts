@@ -6,6 +6,7 @@ export interface OrderItem {
   // product_retailer_id de Meta. null = no vino: no se le puede poner nombre.
   code: string | null
   qty: number
+  // null = el catalogo no tiene precio (Meta manda 0). Los pedidos del 31/12 guardaron 0.
   price: number | null
   currency: string | null
   name: string | null
@@ -38,7 +39,7 @@ export function parseOrder(raw: unknown): OrderData | null {
     return {
       code: code && code.length <= MAX_CODE ? code : null,
       qty: Math.max(1, Math.trunc(Number(item.quantity)) || 1),
-      price: price && Number(price) >= 0 ? Number(price) : null,
+      price: price && Number(price) > 0 ? Number(price) : null,
       currency: /^[A-Z]{3}$/.test(currency) ? currency : null,
       name: null,
     }
@@ -59,7 +60,7 @@ export function orderTotal(order: OrderData): { amount: number; currency: string
   const currency = order.items[0]?.currency ?? null
   let amount = 0
   for (const i of order.items) {
-    if (i.price === null || i.currency !== currency) return null
+    if (!i.price || i.currency !== currency) return null
     amount += i.price * i.qty
   }
   return order.items.length ? { amount: Math.round(amount * 100) / 100, currency } : null
@@ -77,7 +78,7 @@ export function detailedOrderContent(order: OrderData): string {
   const total = orderTotal(order)
   return [
     `[Pedido: ${count} ${count === 1 ? 'producto' : 'productos'} del catálogo]`,
-    ...order.items.map((i) => `${i.qty} × ${i.name ?? UNNAMED}${i.price === null ? '' : ` (${money(i.price, i.currency)} c/u)`}`),
+    ...order.items.map((i) => `${i.qty} × ${i.name ?? UNNAMED}${!i.price ? '' : ` (${money(i.price, i.currency)} c/u)`}`),
     ...(total ? [`Total: ${money(total.amount, total.currency)}`] : []),
     ...(order.text ? [order.text] : []),
   ].join('\n')

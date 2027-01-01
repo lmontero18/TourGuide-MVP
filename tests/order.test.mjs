@@ -42,3 +42,14 @@ test('orderNote: pregunta solo por lo que no se sabe', () => {
   assert.match(orderNote(detailedOrderContent(withNames(order, new Map([['zip12', 'A']])))), /cuáles son los otros/)
   assert.match(orderNote(detailedOrderContent(withNames(order, new Map([['zip12', 'A'], ['night', 'B']])))), /no le preguntes qué tours/)
 })
+
+// Visto en Arenal el 31/12: su catalogo no tiene precios y salia "USD 0".
+test('precio 0 es un producto sin precio, tambien en lo ya guardado', () => {
+  const order = parseOrder({ product_items: [{ product_retailer_id: 'a', quantity: 3, item_price: 0, currency: 'USD' }] })
+  assert.equal(order.items[0].price, null)
+  const saved = { ...order, items: [{ ...order.items[0], price: 0 }] }
+  for (const o of [order, saved]) {
+    assert.equal(orderTotal(o), null)
+    assert.equal(detailedOrderContent(o), '[Pedido: 3 productos del catálogo]\n3 × producto sin nombre')
+  }
+})
