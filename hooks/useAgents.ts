@@ -42,6 +42,8 @@ export function useAgents() {
       withReload(call('/api/agents/invite', { method: 'POST', body: JSON.stringify({ email, role, full_name }) })),
     changeRole: (id: string, role: Role) =>
       withReload(call(`/api/agents/${id}`, { method: 'PATCH', body: JSON.stringify({ role }) })),
+    setShared: (id: string, is_shared: boolean) =>
+      withReload(call(`/api/agents/${id}`, { method: 'PATCH', body: JSON.stringify({ is_shared }) })),
     remove: (id: string) => withReload(call(`/api/agents/${id}`, { method: 'DELETE' })),
     resend: (id: string) => call(`/api/agents/${id}/resend`, { method: 'POST' }),
     // Optimista: el control cambia al instante y vuelve atras si falla.

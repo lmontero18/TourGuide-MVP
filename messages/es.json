@@ -1035,7 +1035,13 @@
           "fast": "Menos de 15 min",
           "medium": "15 a 60 min",
           "slow": "Más de 1 h"
-        }
+        },
+        "account": "Cuenta: {name}",
+        "unnamed": "Cuenta compartida, sin nombre",
+        "phone": "Desde el celular",
+        "phoneHint": "App de WhatsApp, no se sabe quién",
+        "phoneChats": "{count, plural, one {# chat} other {# chats}}",
+        "sharedAccount": "Cuenta compartida"
       },
       "business": {
         "kpi": {
@@ -1453,7 +1459,8 @@
         "emailTaken": "Ese correo ya tiene una cuenta de Tourfy con otra agencia.",
         "role": "No pudimos cambiar el rol.",
         "resend": "No pudimos reenviar la invitación.",
-        "remove": "No pudimos quitar a este miembro."
+        "remove": "No pudimos quitar a este miembro.",
+        "shared": "No pudimos guardar el cambio. Intenta de nuevo."
       },
       "notifications": {
         "title": "Avisos del equipo",
@@ -1491,7 +1498,18 @@
       "adminHelp": "Ve métricas, cambia la configuración y gestiona el equipo.",
       "agentHelp": "Ve y responde conversaciones, y mueve leads por el embudo.",
       "neverInTitle": "{count, plural, one {1 persona nunca entró} other {# personas nunca entraron}}",
-      "neverInText": "Reenvíales la invitación para que puedan atender."
+      "neverInText": "Reenvíales la invitación para que puedan atender.",
+      "sharedTag": "Compartida",
+      "makeShared": "La usan varias personas",
+      "makePersonal": "La usa una sola persona",
+      "nowShared": "Listo. Esta cuenta va a pedir el nombre en cada chat.",
+      "nowPersonal": "Listo. Esta cuenta ya no pide el nombre.",
+      "sharedNames": {
+        "title": "Nombres de las cuentas compartidas",
+        "help": "Cada quien toca su nombre antes de contestar. Saca los que no son de una persona, como \"Reservas\".",
+        "nameLabel": "Nombre",
+        "add": "Agregar"
+      }
     },
     "notifications": {
       "open": "Ver",
@@ -2076,7 +2094,12 @@
       "removeError": "No se pudo sacar el nombre. Intenta de nuevo.",
       "answeringAs": "Atendiendo: {name}",
       "change": "Cambiar",
-      "required": "Elige quién está atendiendo para escribir"
+      "required": "Elige quién está atendiendo para escribir",
+      "addName": "Agregar nombre",
+      "back": "Volver",
+      "lockTitle": "¿Quién va a contestar este chat?",
+      "saleTitle": "¿Quién hizo esta venta?",
+      "saleDescription": "Toca su nombre y la venta queda marcada."
     }
   },
   "blog": {
@@ -2208,6 +2231,7 @@
     "pickupsUnreadable": "No pudimos abrir ese Excel. Si tiene clave, quítasela y vuelve a subirlo.",
     "bookingSaveFailed": "No pudimos guardar la reserva. Intenta de nuevo.",
     "bookingNotFound": "No encontramos esa reserva.",
-    "webChatTextOnly": "En el chat de la página web solo se puede mandar texto."
+    "webChatTextOnly": "En el chat de la página web solo se puede mandar texto.",
+    "saleAttendantRequired": "Elige quién hizo la venta para poder marcarla."
   }
 }

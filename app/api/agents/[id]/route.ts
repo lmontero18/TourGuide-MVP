@@ -3,16 +3,21 @@ import { getTranslations } from 'next-intl/server'
 import { z } from 'zod'
 import { createServiceClient } from '@/lib/supabase/server'
 import { requireAdmin } from '@/lib/auth/requireAdmin'
+import { orgHasFeature } from '@/lib/features'
 import { createLogger } from '@/lib/logger'
 
 const log = createLogger({ route: 'agents/[id]' })
 
-const patchSchema = z.object({ role: z.enum(['admin', 'agent']) })
+const patchSchema = z.union([
+  z.object({ role: z.enum(['admin', 'agent']) }).strict(),
+  // La usan varias personas: pide el nombre en cada chat (flag attendantLock).
+  z.object({ is_shared: z.boolean() }).strict(),
+])
 
 // Carga el miembro objetivo validando que sea de la misma org y no sea quien
 // hace el request. Cambiarse el propio rol o borrarse a si mismo es la forma
 // mas facil de dejar una org sin ningun admin.
-async function loadTarget(orgId: string, selfId: string, targetId: string) {
+async function loadTarget(orgId: string, selfId: string | null, targetId: string) {
   const t = await getTranslations('apiErrors')
   if (targetId === selfId) {
     return { error: NextResponse.json({ error: t('cannotChangeOwnAccess') }, { status: 400 }) }
@@ -51,19 +56,24 @@ export async function PATCH(
     return NextResponse.json({ error: t('invalidInput'), issues: parsed.error.issues }, { status: 400 })
   }
 
-  const loaded = await loadTarget(ctx.orgId, ctx.userId, id)
+  const patch = parsed.data
+  // Marcar la cuenta propia como compartida no le quita el acceso a nadie.
+  const loaded = await loadTarget(ctx.orgId, 'role' in patch ? ctx.userId : null, id)
   if ('error' in loaded) return loaded.error
+  if ('is_shared' in patch && !(await orgHasFeature(loaded.service, ctx.orgId, 'attendantLock'))) {
+    return NextResponse.json({ error: t('invalidInput') }, { status: 400 })
+  }
 
   // Service client: authenticated no tiene UPDATE sobre users.role (grants por
   // columna, ver 20260727120000_rls_lockdown.sql).
   const { error } = await loaded.service
     .from('users')
-    .update({ role: parsed.data.role })
+    .update(patch)
     .eq('id', id)
     .eq('org_id', ctx.orgId)
 
   if (error) {
-    log.error('failed to update agent role', { error, org_id: ctx.orgId, agent_id: id })
+    log.error('failed to update agent', { error, org_id: ctx.orgId, agent_id: id })
     return NextResponse.json({ error: t('roleUpdateFailed') }, { status: 500 })
   }
   return NextResponse.json({ success: true })

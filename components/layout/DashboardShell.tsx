@@ -12,6 +12,7 @@ import { HtmlTheme } from "@/components/layout/ThemeToggle";
 import type { AppTheme } from "@/components/layout/theme";
 import UsageTracker from "@/components/usage/UsageTracker";
 import AttendantPicker from "@/components/team/AttendantPicker";
+import { SaleAttendantModal } from "@/components/team/AttendantChoice";
 import { activeConversationId } from "@/lib/conversations/path";
 
 interface DashboardShellProps {
@@ -48,6 +49,8 @@ export default function DashboardShell({ theme, children }: DashboardShellProps)
           <NewVersionNotice />
           {/* Flag attendants: sin el flag no muestra nada. */}
           <AttendantPicker />
+          {/* Flag attendantLock: solo sale si la API pide el nombre. */}
+          <SaleAttendantModal />
         </div>
       </ConversationsProvider>
     </AuthProvider>

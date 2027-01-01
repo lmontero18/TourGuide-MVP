@@ -7,6 +7,7 @@ import type { LeadDetails, LeadField } from '@/types'
 import { trackUsage } from '@/lib/usage/server'
 import { getOrgFeatureFlags } from '@/lib/supabase/queries/organizations'
 import { hasProFeature } from '@/lib/features'
+import { checkSaleAttendant } from '@/lib/conversations/attendant'
 
 const log = createLogger({ route: 'leads/[id]' })
 
@@ -39,6 +40,8 @@ const patchSchema = z
     amount: z.number().nonnegative().max(10_000_000).nullable().optional(),
     currency: z.string().regex(/^[A-Z]{3}$/).nullable().optional(),
     fields: fieldsSchema.optional(),
+    // Quien hizo la venta (flag attendantLock, cuentas compartidas).
+    attendantId: z.string().uuid().optional(),
   })
   .refine((v) => Object.keys(v).length > 0)
 
@@ -70,11 +73,19 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   // El estado del lead es de la ficha completa (Pro, CODE-203). En Starter se
   // corrigen datos y el monto, no el estado. La DB lo frena igual (trigger
   // leads_status_pro_only); aca se corta antes con un mensaje claro.
-  if (input.status && input.status !== lead.status && !hasProFeature(await getOrgFeatureFlags(lead.org_id), 'leadsBoard')) {
+  const flags = input.status && input.status !== lead.status ? await getOrgFeatureFlags(lead.org_id) : null
+  if (input.status && input.status !== lead.status && !hasProFeature(flags, 'leadsBoard')) {
     return NextResponse.json({ error: t('proOnly') }, { status: 403 })
   }
 
   const update: Record<string, unknown> = {}
+
+  // Sin nombre no se marca la venta en una cuenta compartida.
+  if (input.status === 'converted' && lead.status !== 'converted') {
+    const seller = await checkSaleAttendant(supabase, flags, lead.org_id, user.id, input.attendantId)
+    if (!seller.ok) return NextResponse.json({ error: t('saleAttendantRequired'), code: seller.code }, { status: 400 })
+    if (seller.attendantId !== undefined) update.closed_by_attendant_id = seller.attendantId
+  }
 
   if (input.status) {
     update.status = input.status
