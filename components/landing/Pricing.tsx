@@ -3,9 +3,9 @@ import { ButtonLink, Icon, Tag } from "@/components/ui/tourfy";
 import { whatsappLink, type LandingContent } from "@/lib/landing/content";
 import { SectionHeading } from "./SectionHeading";
 
-// Precios escondidos de la landing (17/12/2026): se dan en la demo. La seccion
-// y los links "Precios" del header y del footer vuelven al poner true.
-export const SHOW_PRICING = false;
+// Poner false esconde la seccion de precios y los links "Precios" del header
+// y del footer. Visibles desde el 31/12/2026, a pedido de Luis.
+export const SHOW_PRICING: boolean = true;
 
 const narrow = { maxWidth: 880, margin: "0 auto", width: "100%", boxSizing: "border-box" } as const;
 
