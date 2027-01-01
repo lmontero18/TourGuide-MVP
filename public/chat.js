@@ -1,4 +1,5 @@
-/* Chat web de Tourfy. Se pega una vez en la pagina de la agencia:
+/* Chat web de Tourfy. Lo carga el codigo que pega la agencia en su pagina
+   (webChatSnippet en lib/webchat/config.ts). Tambien sirve asi:
    <script src="https://www.tourfy.app/chat.js" data-agencia="mi-agencia" async></script>
    Pone el boton y, al tocarlo, el chat en un iframe (app/web-chat/[slug]). Corre
    en paginas de terceros: JavaScript sin compilar, sin dependencias, todo dentro
@@ -9,7 +10,6 @@
   var script = document.currentScript || document.querySelector('script[src*="/chat.js"][data-agencia]')
   if (!script) return
   var src = new URL(script.src)
-  // ?agencia= para Google Tag Manager, que borra los atributos data-.
   var slug = script.getAttribute('data-agencia') || src.searchParams.get('agencia')
   if (!slug) return
   window.__tourfyChat = true

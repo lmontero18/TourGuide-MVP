@@ -1399,6 +1399,7 @@
         "install": {
           "title": "Ponlo en tu página",
           "sub": "Se pega una sola vez. Lo que cambies aquí después sale solo en tu página.",
+          "wordpress": "En WordPress: instala el plugin gratis WPCode, entra a Code Snippets > Header & Footer y pega el código en Footer.",
           "copy": "Copiar código",
           "copied": "Código copiado",
           "copyError": "No pudimos copiarlo. Selecciona el código y cópialo.",

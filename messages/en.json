@@ -1399,6 +1399,7 @@
         "install": {
           "title": "Add it to your website",
           "sub": "You paste it once. Anything you change here later shows up on your website by itself.",
+          "wordpress": "On WordPress: install the free WPCode plugin, go to Code Snippets > Header & Footer and paste the code under Footer.",
           "copy": "Copy code",
           "copied": "Code copied",
           "copyError": "We couldn’t copy it. Select the code and copy it.",

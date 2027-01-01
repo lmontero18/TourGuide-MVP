@@ -32,15 +32,20 @@ Leads, métricas). Solo Pro: `hasWebChat()` en `lib/features.ts` (flag `webChat`
   la frase de traspaso de `lib/bot/limits.ts` y pasaba sin pedirlo.
 - **Solo texto.** Sin adjuntos, stickers ni reacciones, y sin la ventana de 24 h.
 - No cuenta en los costos de WhatsApp (`get_org_monthly_usage`).
+- **1000 respuestas del bot por agencia en 24 h** (`WEB_BOT_REPLIES_PER_DAY`, contadas en
+  la base). Pasado eso no se llama a la IA: pide el contacto y pasa el chat al equipo.
 - Topes: mensajes por IP, por chat y por agencia (`lib/ratelimit.ts`, apagados
   sin Upstash) y 60 chats nuevos por agencia y hora (en la base, siempre).
 
 ## Probarlo
 
-`/web-chat/<slug>` abre el chat solo. En una página, pegar:
+`/web-chat/<slug>` abre el chat solo. En una página, pegar el código de
+Configuración > Chat web (`webChatSnippet`).
 
-```html
-<script src="https://www.tourfy.app/chat.js" data-agencia="<slug>" async></script>
-```
-
-Google Tag Manager borra los `data-`: ahí usar `chat.js?agencia=<slug>`.
+Ese código carga `chat.js` desde adentro, no con `<script src>`. En WordPress 7.2,
+LiteSpeed Cache (minificar o juntar) y SiteGround Optimizer (juntar) copiaban el
+archivo a la página de la agencia: se perdía el `data-agencia` o el dominio de
+Tourfy y el chat no salía. Con este código sale en los dos, y también con
+Autoptimize, WP-Optimize, WP Fastest Cache, Flying Scripts, Elementor (widget
+HTML) y WPCode. Un usuario con rol Autor no puede pegarlo: WordPress le borra los
+`<script>`.

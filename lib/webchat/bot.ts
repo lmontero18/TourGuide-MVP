@@ -13,7 +13,7 @@ import { sanitizeReply } from '@/lib/bot/sanitizeReply'
 import { PICKUPS_TOOL, TRANSFER_TOOL } from '@/lib/bot/tools'
 import { refreshLead } from '@/lib/leads/sync'
 import { lookupOrgPickup } from '@/lib/pickups/orgLookup'
-import { asksContact, givesContact, needsContact, WEB_CHANNEL, type WebLang } from './config'
+import { asksContact, givesContact, needsContact, WEB_BOT_REPLIES_PER_DAY, WEB_CHANNEL, type WebLang } from './config'
 
 // El bot de la agencia en su pagina. Mismo prompt, modelo y herramientas que en
 // WhatsApp, pero sin n8n: ese flujo manda la respuesta por Meta y junta
@@ -89,6 +89,20 @@ async function recentMessages(service: SupabaseClient, conversationId: string): 
   return data ?? []
 }
 
+// Cuenta en la base y no en Redis: tiene que valer aunque falte Upstash. Si la
+// cuenta falla, contesta igual.
+async function dailyLimitReached(service: SupabaseClient, chat: Chat, log: Logger): Promise<boolean> {
+  const { count, error } = await service
+    .from('messages')
+    .select('id, conversations!inner(org_id)', { count: 'exact', head: true })
+    .eq('conversations.org_id', chat.orgId)
+    .eq('channel', WEB_CHANNEL)
+    .eq('role', 'assistant')
+    .gte('created_at', new Date(Date.now() - 86_400_000).toISOString())
+  if (error) log.warn('web chat daily limit check failed', { error, org_id: chat.orgId })
+  return (count ?? 0) >= WEB_BOT_REPLIES_PER_DAY
+}
+
 // Responde lo que el visitante dejo pendiente. Si escribe otra cosa mientras el
 // modelo piensa, esta respuesta se descarta y contesta la llamada de ese
 // mensaje, con todo junto. Nunca lanza.
@@ -106,6 +120,7 @@ export async function answerWebChat(service: SupabaseClient, chat: Chat, log: Lo
     let reply: string | null = null
     let transfer = false
     try {
+      if (await dailyLimitReached(service, chat, log)) throw new Error('web chat daily limit reached')
       const answer = await ask(service, chat, content, recent, log)
       transfer = answer.transfer
       reply = sanitizeReply(answer.text, lang === 'en')
