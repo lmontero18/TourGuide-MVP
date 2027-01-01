@@ -1,6 +1,7 @@
 import 'server-only'
 import OpenAI from 'openai'
-import type { LeadDetails, LeadIntent } from '@/types'
+import type { BookingSignal, LeadDetails, LeadIntent } from '@/types'
+import { findBookingSignal } from './bookingSignal'
 import { cleanText } from './emptyValue'
 
 // Extractor de la ficha del lead. gpt-4o-mini: sacar campos a un JSON es una
@@ -20,11 +21,14 @@ export interface ExtractedLead extends LeadDetails {
   intent: LeadIntent | null
   summary: string | null
   next_step: string | null
+  // Flag bookingPrompt: parece vendido, y la fecha del mensaje que lo prueba.
+  booking?: { signal: BookingSignal; at: string } | null
 }
 
 export interface TranscriptLine {
   role: 'user' | 'assistant' | 'agent'
   content: string
+  created_at?: string
 }
 
 // Estatico y primero: OpenAI cachea el prefijo (mas barato en cada llamada).
@@ -78,6 +82,18 @@ const CONTACT_KEYS = ['travel_time', 'full_name', 'email', 'country'] as const
 const WEB_PROMPT = `
 - phone: su teléfono o WhatsApp, copiado exacto, si lo escribió.`
 
+// Flag bookingPrompt. La evidencia se comprueba contra el chat en findBookingSignal.
+const BOOKING_PROMPT = `
+
+Señal de venta, solo para preguntarle al equipo si ya reservó:
+- booking_signal: receipt = el Cliente mandó un comprobante de pago a la agencia; said_paid = el Cliente dice que YA pagó, transfirió o depositó; team_confirmed = el Agente (nunca el Bot) dice que la reserva quedó confirmada, que recibió el pago, o se despide dando la reserva por hecha ("los esperamos el martes a las 8"). Si hay varias, la más reciente. null si el pago es a futuro ("mañana pago", "¿cómo pago?"), si solo pregunta o pide datos, si el pago falló, si el comprobante es de otro comercio, si el Agente lo condiciona ("cuando pague queda confirmada") o si después se canceló.
+- booking_evidence: las primeras palabras (máximo 15) del mensaje que lo prueba, copiadas exactas y sin el nombre de quien habla. null si booking_signal es null.`
+
+const BOOKING_PROPERTIES = {
+  booking_signal: { type: ['string', 'null'], enum: ['receipt', 'said_paid', 'team_confirmed', null] },
+  booking_evidence: { type: ['string', 'null'] },
+} as const
+
 const nullableText = { type: ['string', 'null'] } as const
 
 const CONTACT_SCHEMA = {
@@ -111,23 +127,31 @@ export async function extractLead(input: {
   contact?: boolean
   // Chat web: los datos de contacto siempre, y el telefono que escriba.
   web?: boolean
+  // Flag bookingPrompt: detectar si parece vendido.
+  booking?: boolean
 }): Promise<ExtractedLead> {
   const contact = input.contact || input.web
   const catalog = input.tourNames.length ? input.tourNames.slice(0, 100).join('\n') : '(sin catálogo)'
   const chat = input.transcript.map((m) => `${ROLE_LABEL[m.role]}: ${m.content}`).join('\n')
 
+  const system = [SYSTEM_PROMPT, contact && CONTACT_PROMPT, input.web && WEB_PROMPT, input.booking && BOOKING_PROMPT].filter(Boolean).join('')
+  const base = input.web ? WEB_SCHEMA : contact ? CONTACT_SCHEMA : SCHEMA
+  const schema = input.booking
+    ? { ...base, required: [...base.required, ...Object.keys(BOOKING_PROPERTIES)], properties: { ...base.properties, ...BOOKING_PROPERTIES } }
+    : base
+
   const completion = await getClient().chat.completions.create({
     model: MODEL,
     temperature: 0,
-    max_tokens: 500,
+    max_tokens: 600,
     messages: [
-      { role: 'system', content: contact ? SYSTEM_PROMPT + CONTACT_PROMPT + (input.web ? WEB_PROMPT : '') : SYSTEM_PROMPT },
+      { role: 'system', content: system },
       {
         role: 'user',
         content: `Hoy es ${input.today} (zona horaria ${input.timezone}).\n\nCatálogo de tours:\n${catalog}\n\n${input.note ? `${input.note}\n\n` : ''}Conversación:\n${chat}`,
       },
     ],
-    response_format: { type: 'json_schema', json_schema: { name: 'lead_card', strict: true, schema: input.web ? WEB_SCHEMA : contact ? CONTACT_SCHEMA : SCHEMA } },
+    response_format: { type: 'json_schema', json_schema: { name: 'lead_card', strict: true, schema } },
   })
 
   const raw = JSON.parse(completion.choices[0]?.message?.content ?? '{}') as Record<string, unknown>
@@ -152,5 +176,6 @@ export async function extractLead(input: {
         }
       : {}),
     ...(input.web ? { phone: clip(raw.phone, 40) } : {}),
+    ...(input.booking ? { booking: findBookingSignal(raw.booking_signal, raw.booking_evidence, input.transcript) } : {}),
   }
 }

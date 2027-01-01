@@ -676,6 +676,21 @@
       "otherAgentBanner": "{name} está atendiendo esta conversación",
       "heldByOtherPlaceholder": "{name} está atendiendo. Toma la conversación para escribir…",
       "takeOver": "Tomar conversación",
+      "booking": {
+        "mark": "Marcar reservado",
+        "title": "¿Ya reservó?",
+        "notYet": "Todavía no",
+        "resolveTitle": "Antes de cerrar: ¿reservó?",
+        "resolveNo": "No, solo cerrar",
+        "amount": "Monto de la venta",
+        "save": "Guardar",
+        "chip": "¿Reservó?",
+        "reasons": {
+          "said_paid": "Dijo que ya pagó.",
+          "receipt": "Mandó un comprobante.",
+          "team_confirmed": "El equipo confirmó la reserva."
+        }
+      },
       "takeOverConfirm": "{name} está atendiendo esta conversación. ¿Quieres tomarla tú?",
       "takeOverYes": "Sí, tomarla",
       "cancel": "Cancelar",

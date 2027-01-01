@@ -16,7 +16,8 @@ import { Bot, Clock } from "lucide-react";
 import { Avatar, Badge, Chip, SearchInput, Segmented, StageChip, TempChip } from "@/components/ui/tourfy";
 import { noticeText, parseReaction } from "@/lib/whatsapp/placeholders";
 import { track } from "@/lib/usage/client";
-import { hasFeature } from "@/lib/features";
+import { pendingBookingSignal } from "@/lib/leads/bookingSignal";
+import { hasFeature, hasProFeature } from "@/lib/features";
 
 // Bandeja por lo que hay que hacer (prueba de diseno, flag inboxPreview):
 // "Por responder" = le toca al equipo: el cliente escribio ultimo y no lo
@@ -92,6 +93,7 @@ function stamp(iso: string | null, locale: string, yesterday: string, now: numbe
 export default function InboxList({ activeId }: { activeId?: string }) {
   const { user, orgId, loading: authLoading, featureFlags } = useAuth();
   const splitBusiness = hasFeature(featureFlags, "businessContacts");
+  const asksBooking = hasFeature(featureFlags, "bookingPrompt") && hasProFeature(featureFlags, "leadsBoard");
   const tabs = BASE_TABS;
   const inTab = useMemo(() => tabFilters(user?.id, splitBusiness), [user?.id, splitBusiness]);
   const { conversations, loading } = useConversationsContext();
@@ -271,7 +273,9 @@ export default function InboxList({ activeId }: { activeId?: string }) {
                       </Chip>
                     )}
                     {business && <Chip tone="negocio">{t("businessTag")}</Chip>}
-                    {lead && (
+                    {lead && asksBooking && pendingBookingSignal(lead) ? (
+                      <StageChip stage="reservado">{tChat("booking.chip")}</StageChip>
+                    ) : lead && (
                       <StageChip stage={STAGE_KEY[lead.status]}>
                         {lead.status === "converted" && lead.amount != null
                           ? `${tStage(lead.status)} - ${formatMoney(lead.amount, lead.currency, locale)}`

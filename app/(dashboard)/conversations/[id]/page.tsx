@@ -64,6 +64,7 @@ export default function ConversationDetailPage() {
           initialBotActive={conv.bot_active}
           initialStatus={conv.status}
           initialAssignee={toAssignee(conv.assigned_agent)}
+          conversationLead={business ? undefined : conversationLead}
           leadButton={business ? undefined : <ConversationLeadButton {...conversationLead} className={showPanel ? "tf-conv-wide-hide" : ""} />}
           subtitle={preview && tour ? `${tour} · ${contactLine}` : contactLine}
           channel={preview ? conv.contact?.channel : undefined}

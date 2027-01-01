@@ -1,5 +1,8 @@
 "use client";
 
+import BookingPrompt from "@/components/chat/BookingPrompt";
+import { useBookingPrompt } from "@/hooks/useBookingPrompt";
+import type { ConversationLead } from "@/hooks/useLeads";
 import Link from "next/link";
 import { Fragment, useRef, useEffect, useState, useMemo } from "react";
 import { usePathname, useRouter } from "next/navigation";
@@ -41,6 +44,9 @@ interface ChatWindowProps {
   initialStatus?: ConversationStatus;
   // Boton Ficha: lo arma la pagina, que tambien muestra el panel de la ficha.
   leadButton?: React.ReactNode;
+  // Ficha del cliente, para "Marcar reservado" y el aviso "¿Ya reservó?"
+  // (flag bookingPrompt). Sin ella (negocios) no salen.
+  conversationLead?: ConversationLead;
   // Prueba de diseno (flag inboxPreview): linea bajo el nombre y aviso sobre el
   // cuadro de texto.
   subtitle?: string;
@@ -100,6 +106,8 @@ function dayLabel(ms: number, locale: string, today: string, yesterday: string) 
   return label.charAt(0).toUpperCase() + label.slice(1);
 }
 
+const NO_UPDATE: ConversationLead["update"] = async () => ({ ok: false, error: "" });
+
 export default function ChatWindow({
   conversationId,
   contactName,
@@ -108,6 +116,7 @@ export default function ChatWindow({
   initialAssignee = null,
   initialStatus = "open",
   leadButton,
+  conversationLead,
   subtitle,
   insight,
   channel,
@@ -124,6 +133,7 @@ export default function ChatWindow({
   const tA = useTranslations("dashboard.attendant");
   const locale = useLocale();
   const { user, featureFlags } = useAuth();
+  const booking = useBookingPrompt({ lead: conversationLead?.lead, update: conversationLead?.update ?? NO_UPDATE });
   const chatFile = useSendChatFile(conversationId, {
     compressPhotos: hasFeature(featureFlags, "compressAgentPhotos"),
   });
@@ -588,10 +598,15 @@ export default function ChatWindow({
                 <TakeControlButton botActive={botActive} heldByOther={heldByOther} unassigned={!assignee} onToggle={handleToggleBot} className="tf-chat-take" />
               )}
               <AssignMenu conversationId={conversationId} assignee={assignee} onAssigned={() => void refreshControl()} />
-              <Button variant="secondary" icon={Check} onClick={() => setStatusRemote("resolved")} disabled={toggling} title={t("resolve")} aria-label={t("resolve")} className="tf-btn-collapse">
+              <Button variant="secondary" icon={Check} onClick={() => (booking.signal ? booking.askBeforeResolve() : void setStatusRemote("resolved"))} disabled={toggling} title={t("resolve")} aria-label={t("resolve")} className="tf-btn-collapse">
                 <span className="tf-btn-label">{t("resolve")}</span>
               </Button>
             </>
+          )}
+          {booking.canBook && (
+            <Button variant="success" onClick={() => void booking.book()} disabled={booking.busy} className="tf-chat-book">
+              {t("booking.mark")}
+            </Button>
           )}
           {leadButton}
           <div style={{ position: "relative", marginLeft: "auto" }} ref={menuRef}>
@@ -715,6 +730,9 @@ export default function ChatWindow({
       </div>
 
       {insight}
+      {conversationLead?.lead && (
+        <BookingPrompt key={conversationLead.lead.id} booking={booking} lead={conversationLead.lead} onResolve={() => void setStatusRemote("resolved")} />
+      )}
 
       {/* Campo para escribir: solo con el control de la conversacion */}
       {windowClosed && pickingTemplate ? (

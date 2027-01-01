@@ -14,6 +14,8 @@ export interface LeadPatch {
   status?: LeadStatus
   amount?: number | null
   currency?: string | null
+  // "Todavía no" en el aviso "¿Ya reservó?"
+  bookingDismissed?: true
   fields?: Partial<Record<'tour_interest' | 'summary' | 'next_step' | keyof LeadDetails, string | null>>
 }
 
