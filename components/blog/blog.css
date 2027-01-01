@@ -67,6 +67,9 @@
   .bl-lead { font-size: 16px; line-height: 26px; }
   .tf-landing .bl-prose { font-size: 16px; line-height: 27px; }
   .tf-landing .bl-prose h2 { font-size: 24px; line-height: 31px; margin-top: 44px; }
+  /* Tablas anchas: se deslizan de lado dentro del articulo */
+  .tf-landing .bl-prose table { display: block; overflow-x: auto; font-size: 14px; line-height: 20px; }
+  .tf-landing .bl-prose th, .tf-landing .bl-prose td { padding: 8px; }
   .bl-card { padding: 22px; }
   /* El autor baja a su propia linea, sin el punto separador */
   .bl-meta > span:nth-child(3) { flex-basis: 100%; }
