@@ -60,9 +60,18 @@ const homeJsonLd = {
       description:
         "Responde el WhatsApp de agencias de tours en Costa Rica en español e inglés.",
       publisher: { "@id": ORGANIZATION_ID },
-      // TODO: agregar `offers` (precio de los planes) cuando se defina que
-      // precio publicar. Sin `offers` Google no muestra el rich result de
-      // software, pero el marcado sigue siendo valido.
+      // Los mismos precios que se ven en la pagina (lib/landing/content.ts)
+      ...(SHOW_PRICING
+        ? {
+            offers: getLandingContent("es").pricing.plans.map((plan) => ({
+              "@type": "Offer",
+              name: plan.name,
+              price: plan.price.replace("$", ""),
+              priceCurrency: "USD",
+              url: `${SITE_URL}/#precios`,
+            })),
+          }
+        : {}),
     },
   ],
 };
