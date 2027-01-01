@@ -3,7 +3,7 @@ import { getTranslations } from 'next-intl/server'
 import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 import { createLogger } from '@/lib/logger'
-import type { LeadDetails, LeadField } from '@/types'
+import type { LeadDetails, LeadField, LeadMetadata } from '@/types'
 import { trackUsage } from '@/lib/usage/server'
 import { getOrgFeatureFlags } from '@/lib/supabase/queries/organizations'
 import { hasProFeature } from '@/lib/features'
@@ -40,6 +40,8 @@ const patchSchema = z
     amount: z.number().nonnegative().max(10_000_000).nullable().optional(),
     currency: z.string().regex(/^[A-Z]{3}$/).nullable().optional(),
     fields: fieldsSchema.optional(),
+    // "Todavía no" en el aviso "¿Ya reservó?" del chat.
+    bookingDismissed: z.literal(true).optional(),
     // Quien hizo la venta (flag attendantLock, cuentas compartidas).
     attendantId: z.string().uuid().optional(),
   })
@@ -116,6 +118,11 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     }
     update.metadata = metadata
     update.locked_fields = [...locked]
+  }
+
+  if (input.bookingDismissed) {
+    const metadata = (update.metadata ?? lead.metadata ?? {}) as LeadMetadata
+    update.metadata = { ...metadata, booking_dismissed_at: new Date().toISOString() }
   }
 
   const { data, error } = await supabase

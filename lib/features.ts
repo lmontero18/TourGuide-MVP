@@ -127,6 +127,10 @@ export const FEATURES = {
   // ("Página web"). Solo Pro: preguntar con hasWebChat(), no con hasFeature().
   // Se configura en Configuracion > Chat web. Ver docs/web-chat.md.
   webChat: 'beta',
+  // "Marcar reservado" en el chat y el aviso "¿Ya reservó?" cuando el cliente
+  // dice que pago, manda un comprobante o el equipo confirma
+  // (lib/leads/bookingSignal.ts). Live de entrada, pedido de Luis (1/1/27).
+  bookingPrompt: 'live',
 } as const satisfies Record<string, FeatureStage>
 
 export type FeatureKey = keyof typeof FEATURES

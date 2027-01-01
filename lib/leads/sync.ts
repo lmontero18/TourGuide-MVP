@@ -6,7 +6,7 @@ import { isBusinessContact } from '@/lib/contacts/business'
 import { hasFeature, type OrgFeatureFlags } from '@/lib/features'
 import { extractLead, type ExtractedLead, type TranscriptLine } from '@/lib/leads/extract'
 import { isVisitorName } from '@/lib/webchat/config'
-import type { LeadDetails, LeadField, LeadStatus } from '@/types'
+import type { LeadDetails, LeadField, LeadMetadata, LeadStatus } from '@/types'
 
 const log = createLogger({ module: 'leads' })
 
@@ -26,7 +26,7 @@ interface LeadRow {
   id: string
   status: LeadStatus
   tour_interest: string | null
-  metadata: LeadDetails | null
+  metadata: LeadMetadata | null
   summary: string | null
   next_step: string | null
   locked_fields: LeadField[] | null
@@ -75,6 +75,16 @@ export async function ensureOpenLead(
     throw new Error(`lead insert failed: ${error.message}`)
   }
   return created as LeadRow
+}
+
+async function findOpenLead(service: SupabaseClient, conversationId: string): Promise<LeadRow | null> {
+  const { data } = await service
+    .from('leads')
+    .select(LEAD_COLUMNS)
+    .eq('conversation_id', conversationId)
+    .not('status', 'in', '(converted,lost)')
+    .maybeSingle()
+  return data as LeadRow | null
 }
 
 function nextStatus(current: LeadStatus, extracted: ExtractedLead): LeadStatus {
@@ -170,7 +180,8 @@ async function maybeReopen(
 export async function refreshLead(
   service: SupabaseClient,
   conversationId: string,
-  opts: { force?: boolean } = {}
+  // onlyOpen: no crear ni reabrir un lead (mensajes que manda la agencia).
+  opts: { force?: boolean; onlyOpen?: boolean } = {}
 ): Promise<void> {
   try {
     const { data: conv } = await service
@@ -184,8 +195,9 @@ export async function refreshLead(
     const web = contact?.channel === 'web'
     if (await isBusinessContact(service, conv.org_id, contact?.kind)) return
 
-    const lead = await ensureOpenLead(service, conv)
+    const lead = opts.onlyOpen ? await findOpenLead(service, conv.id) : await ensureOpenLead(service, conv)
     if (!lead) {
+      if (opts.onlyOpen) return
       await maybeReopen(service, conv, { ...opts, web })
       return
     }
@@ -228,7 +240,8 @@ export async function refreshLead(
     const tourNames = ((org?.tours ?? []) as { name?: string }[]).map((t) => t.name?.trim()).filter((n): n is string => !!n)
 
     const contactOn = web || hasFeature(org as OrgFeatureFlags | null, 'leadContact')
-    const extracted = await extractLead({ transcript, tourNames, today, timezone, contact: contactOn, web })
+    const booking = hasFeature(org as OrgFeatureFlags | null, 'bookingPrompt')
+    const extracted = await extractLead({ transcript, tourNames, today, timezone, contact: contactOn, web, booking })
 
     // Lo que edito una persona manda: la IA no pisa campos bloqueados. En la
     // actualizacion automatica un null de la IA no borra un dato que ya
@@ -239,7 +252,7 @@ export async function refreshLead(
     const keep = <T,>(field: LeadField, prev: T | null | undefined, next: T | null) =>
       locked.has(field) ? (prev ?? null) : opts.force ? (next ?? null) : (next ?? prev ?? null)
 
-    const metadata: LeadDetails = { ...(lead.metadata ?? {}) }
+    const metadata: LeadMetadata = { ...(lead.metadata ?? {}) }
     for (const key of DETAIL_KEYS) metadata[key] = keep(key, lead.metadata?.[key], extracted[key] ?? null)
     if (contactOn) {
       for (const key of CONTACT_KEYS) {
@@ -249,6 +262,21 @@ export async function refreshLead(
         const prev = lead.metadata?.[key]
         metadata[key] = keep(key, prev, extracted[key] ?? (PERSON_KEYS.includes(key) ? (prev ?? null) : null))
       }
+    }
+
+    if (booking) {
+      // La señal anterior sigue hasta que el equipo conteste; "Actualizar con
+      // IA" la vuelve a calcular.
+      if (extracted.booking) {
+        metadata.booking_signal = extracted.booking.signal
+        metadata.booking_signal_at = extracted.booking.at
+      } else if (opts.force) {
+        metadata.booking_signal = null
+        metadata.booking_signal_at = null
+      }
+      // Un "Todavía no" tocado mientras la IA leia no se pierde.
+      const { data: now } = await service.from('leads').select('metadata').eq('id', lead.id).maybeSingle()
+      metadata.booking_dismissed_at = (now?.metadata as LeadMetadata | null)?.booking_dismissed_at ?? null
     }
 
     const { error } = await service

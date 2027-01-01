@@ -32,6 +32,20 @@ export const CHANGELOG: ChangelogEntry[] = [
     },
   },
   {
+    id: 'booking-prompt',
+    date: '2027-01-01T23:45:00Z',
+    href: '/conversations',
+    feature: 'bookingPrompt',
+    es: {
+      title: 'Marca la reserva sin salir del chat',
+      body: '"Marcar reservado" ahora está arriba del chat. Y cuando el cliente dice que ya pagó, manda un comprobante o tu equipo confirma, Tourfy te pregunta si ya reservó, con el monto cotizado listo.',
+    },
+    en: {
+      title: 'Mark the booking without leaving the chat',
+      body: '"Mark as booked" is now at the top of the chat. And when the customer says they paid, sends a receipt or your team confirms, Tourfy asks if they booked, with the quoted amount ready.',
+    },
+  },
+  {
     id: 'web-chat',
     date: '2027-01-01T08:00:00Z',
     href: '/settings/web-chat',

@@ -3,6 +3,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { z } from 'zod'
 import type { Logger } from '@/lib/logger'
 import { orgHasFeature } from '@/lib/features'
+import { refreshLead } from '@/lib/leads/sync'
 import { isAppAutoReply } from './autoReply'
 import { STICKER_CONTENT, noticeContent } from './placeholders'
 import { applyReaction } from './reactions'
@@ -124,6 +125,7 @@ export async function applyMessageEchoes(
   rawEchoes: unknown[],
   log: Logger
 ) {
+  const touched = new Set<string>()
   for (const raw of rawEchoes) {
     const parsed = messageEchoSchema.safeParse(raw)
     if (!parsed.success) {
@@ -215,7 +217,11 @@ export async function applyMessageEchoes(
 
     const media = await echoMedia(service, orgId, echo, log)
     await insertEcho(service, conversation.id, echo.id, media?.content ?? content, sentAt, log, media)
+    // Lo que la agencia acuerda desde el celular tambien va a la ficha, y es
+    // donde suele confirmar la reserva. Sin lead abierto no crea uno.
+    touched.add(conversation.id)
   }
+  for (const id of touched) await refreshLead(service, id, { onlyOpen: true })
 }
 
 interface EchoMedia {

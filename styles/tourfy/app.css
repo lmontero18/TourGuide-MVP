@@ -305,6 +305,15 @@ button.tf-chip.tf-chip--negocio { color: var(--negocio-text); background: var(--
 .tf-toast .tf-toast-close.tf-toast-close svg { width: 14px; height: 14px; }
 .tf-spin { animation: tf-spin .7s linear infinite; }
 
+/* "¿Ya reservó?" sobre la caja de texto; en el celular los botones bajan. */
+/* Pegado a otra seccion con borde (elegir quien atiende) necesita aire abajo. */
+.tf-booking-wrap { padding: 8px 20px 0; }
+.tf-booking-wrap:has(+ section) { padding-bottom: 12px; }
+.tf-alert.tf-booking { align-items: center; flex-wrap: wrap; }
+.tf-alert.tf-booking > .tf-ic { margin-top: 0; }
+.tf-booking .tf-alert-body { min-width: 110px; }
+.tf-booking .tf-alert-actions { margin-left: auto; }
+
 /* Encabezado del chat angosto (celular, o chat con bandeja y ficha al lado):
    las acciones van en su propia fila; "Tomar el control" se estira y Resolver
    y Ficha quedan como botones cuadrados (el nombre va en title/aria-label). */
@@ -316,6 +325,8 @@ button.tf-chip.tf-chip--negocio { color: var(--negocio-text); background: var(--
 @container (max-width: 26rem) {
   .tf-chat-actions { gap: 6px; }
   .tf-chat-actions .tf-chat-take { flex: 1; min-width: 0; }
+  .tf-chat-actions:has(.tf-chat-book) { flex-wrap: wrap !important; }
+  .tf-chat-actions .tf-chat-book { order: 1; flex: 1 0 100%; }
 }
 
 /* Tablas en el celular: columnas secundarias afuera y la primera puede bajar

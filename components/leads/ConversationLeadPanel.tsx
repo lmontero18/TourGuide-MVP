@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { useContactLeads, type ConversationLead, type LeadPatch, type LeadWithContact } from "@/hooks/useLeads";
 import type { LeadField, LeadStatus } from "@/types";
 import { FICHA_FIELDS, STAGES, STAGE_COLOR, STAGE_KEY, TEMPERATURE, TEMP_KEY, formatMoney, isCurrentLead, showsTemperature, timeAgo } from "./leadMeta";
+import { CURRENCIES, numericOnly, toNumber } from "./amount";
 import type { LucideIcon } from "lucide-react";
 import { ArrowRight, Banknote, Calendar, Check, ChevronDown, Clock, Copy, Globe, HeartHandshake, Languages, Mail, MapPin, Map as MapIcon, MessageSquare, Phone, Sparkles, User, Users, X } from "lucide-react";
 import { Alert, Button, ButtonLink, Icon, StageChip, TempChip } from "@/components/ui/tourfy";
@@ -31,7 +32,6 @@ interface ConversationLeadPanelProps extends ConversationLead {
   lastMessageIso: string | null;
 }
 
-const CURRENCIES = ["USD", "NIO", "CRC", "MXN", "PEN", "COP", "GTQ", "EUR"];
 // El proximo paso va en su propia seccion, no entre los datos del viaje.
 // Orden del diseño: tour, fecha, grupo, recogida, idioma, cotizado (+ necesidades).
 const PANEL_ORDER: LeadField[] = ["tour_interest", "travel_date", "group_size", "pickup", "language", "quote", "needs"];
@@ -169,16 +169,6 @@ function InlineText({
     </div>
   );
 }
-
-// Solo digitos y separador decimal: los montos no aceptan letras.
-const numericOnly = (v: string) => v.replace(/[^\d.,]/g, "");
-
-function toNumber(raw: string): number | null {
-  if (!raw.trim()) return null;
-  const n = Number(raw.replace(",", "."));
-  return Number.isFinite(n) && n >= 0 ? n : NaN;
-}
-
 
 // Etapa: chip con el color de la etapa que abre la lista de etapas.
 function StageMenu({ value, onChange }: { value: LeadStatus; onChange: (s: LeadStatus) => void }) {
@@ -385,6 +375,7 @@ export default function ConversationLeadPanel({ lead, update, refresh, contactNa
       contactPhone={contactPhone}
       stale={!!lead && !isCurrentLead(lead, lastMessageIso)}
       className="tf-conv-panel"
+      bookInChat
     />
   );
 }
@@ -402,10 +393,12 @@ interface LeadSidePanelProps extends Pick<ConversationLead, "update" | "refresh"
   conversationHref?: string | null;
   /** Al marcar Reservado desde el tablero: abre el monto */
   focusAmount?: boolean;
+  /** Panel fijo del chat: "Marcar reservado" ya esta en el chat (flag bookingPrompt) */
+  bookInChat?: boolean;
 }
 
 // La ficha (SidePanel del diseño), igual en el chat y en el tablero de leads.
-export function LeadSidePanel({ lead, update, refresh, contactName, contactPhone, stale = false, className, style, onClose, conversationHref, focusAmount }: LeadSidePanelProps) {
+export function LeadSidePanel({ lead, update, refresh, contactName, contactPhone, stale = false, className, style, onClose, conversationHref, focusAmount, bookInChat }: LeadSidePanelProps) {
   const t = useTranslations("dashboard.leads");
   const tTemp = useTranslations("dashboard.leads.temperature");
   const name = contactName || contactPhone || t("unknownContact");
@@ -450,7 +443,7 @@ export function LeadSidePanel({ lead, update, refresh, contactName, contactPhone
           {[0, 1, 2, 3, 4].map((i) => <div key={i} className="tf-skel" style={{ height: 16 }} />)}
         </div>
       ) : lead ? (
-        <PanelBody key={lead.id} lead={lead} update={update} refresh={refresh} stale={stale} focusAmount={focusAmount} />
+        <PanelBody key={lead.id} lead={lead} update={update} refresh={refresh} stale={stale} focusAmount={focusAmount} bookInChat={bookInChat} />
       ) : (
         <p className="tf-panel-sec body" style={{ margin: 0, color: "var(--text-2)" }}>{t("noLeadYet")}</p>
       )}
@@ -482,7 +475,7 @@ function PanelStage({ lead, update }: Pick<ConversationLead, "update"> & { lead:
   return <StageMenu value={lead.status} onChange={setStage} />;
 }
 
-function PanelBody({ lead, update, refresh, stale, focusAmount }: Pick<ConversationLead, "update" | "refresh"> & { lead: LeadWithContact; stale: boolean; focusAmount?: boolean }) {
+function PanelBody({ lead, update, refresh, stale, focusAmount, bookInChat }: Pick<ConversationLead, "update" | "refresh"> & { lead: LeadWithContact; stale: boolean; focusAmount?: boolean; bookInChat?: boolean }) {
   const t = useTranslations("dashboard.leads");
   const tp = useTranslations("dashboard.leads.panel");
   const locale = useLocale();
@@ -667,7 +660,7 @@ function PanelBody({ lead, update, refresh, stale, focusAmount }: Pick<Conversat
               void run({ amount, currency });
             }}
           />
-        ) : (
+        ) : bookInChat && hasFeature(featureFlags, "bookingPrompt") ? null : (
           <Button variant="success" size="lg" icon={Check} onClick={markBooked} style={{ width: "100%" }}>
             {suggestion ? tp("markBookedAmount", { amount: formatMoney(suggestion.amount, suggestion.currency, locale) }) : tp("markBooked")}
           </Button>

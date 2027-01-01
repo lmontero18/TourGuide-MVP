@@ -287,6 +287,16 @@ export interface LeadDetails {
   phone?: string | null
 }
 
+// Por que parece que ya se vendio (flag bookingPrompt, lib/leads/bookingSignal.ts).
+export type BookingSignal = 'said_paid' | 'receipt' | 'team_confirmed'
+
+export interface LeadMetadata extends LeadDetails {
+  booking_signal?: BookingSignal | null
+  // Fecha del mensaje que lo prueba y del ultimo "Todavía no" del equipo.
+  booking_signal_at?: string | null
+  booking_dismissed_at?: string | null
+}
+
 export type LeadField = 'tour_interest' | keyof LeadDetails | 'summary' | 'next_step'
 
 export interface Lead {
@@ -296,7 +306,7 @@ export interface Lead {
   conversation_id: string | null
   tour_interest: string | null
   status: LeadStatus
-  metadata: LeadDetails
+  metadata: LeadMetadata
   summary: string | null
   next_step: string | null
   intent: LeadIntent | null
