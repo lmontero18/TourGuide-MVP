@@ -1,7 +1,7 @@
 // Chat web: reglas puras. Correr con: pnpm test
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { asksContact, findEmail, givesContact, inkOn, isVisitorName, needsContact, publicWebChat, visitorName, webLang } from '../lib/webchat/config.ts'
+import { asksContact, findEmail, givesContact, inkOn, isVisitorName, needsContact, publicWebChat, visitorName, webChatSnippet, webLang } from '../lib/webchat/config.ts'
 import { groupByChannel } from '../lib/metrics/channels.ts'
 import { sanitizeReply } from '../lib/bot/sanitizeReply.ts'
 import { hasWebChat } from '../lib/features.ts'
@@ -97,4 +97,14 @@ test('antes de pasar hay que pedir el contacto, una sola vez', () => {
   assert.equal(needsContact([...chat, asked]), false)
   assert.equal(needsContact([...chat, { role: 'assistant', content: 'Me faltan estos datos:\nNombre completo:\nCorreo:\nPaís:' }]), false)
   assert.equal(needsContact([{ role: 'user', content: 'quiero reservar, soy ana@x.com' }]), false)
+})
+
+// Sin data- ni src en la etiqueta: los plugins de caché de WordPress los rompían.
+test('el código que pega la agencia carga chat.js con su agencia', () => {
+  const code = webChatSnippet('https://www.tourfy.app', 'mi-agencia')
+  assert.match(code, /^<script>.*<\/script>$/)
+  const added = []
+  const document = { createElement: () => ({}), head: { appendChild: (s) => added.push(s) } }
+  new Function('document', code.replace(/<\/?script>/g, ''))(document)
+  assert.deepEqual(added, [{ src: 'https://www.tourfy.app/chat.js?agencia=mi-agencia', async: true }])
 })

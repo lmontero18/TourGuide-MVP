@@ -16,7 +16,7 @@ import { queryKeys } from "@/lib/query/keys";
 import { SITE_URL } from "@/lib/seo";
 import {
   WEB_BUTTON_MAX, WEB_COLOR, WEB_COLORS, WEB_GREETING_MAX, WEB_TOURS_MAX,
-  publicWebChat, webDefaults, webLang, type WebLang,
+  publicWebChat, webChatSnippet, webDefaults, webLang, type WebLang,
 } from "@/lib/webchat/config";
 import type { Organization, WebChatSettings as Settings } from "@/types";
 
@@ -59,7 +59,7 @@ function Form({ org }: { org: Organization }) {
   const tours = (org.tours ?? []).filter((tour) => tour.name.trim());
   // Un tour borrado de la lista no cuenta para el tope.
   const picked = value.tours.filter((id) => tours.some((tour) => tour.id === id));
-  const code = `<script src="${SITE_URL}/chat.js" data-agencia="${org.slug}" async></script>`;
+  const code = webChatSnippet(SITE_URL, org.slug);
   const mail = `mailto:?subject=${encodeURIComponent(t("install.mailSubject", { agency: org.name }))}&body=${encodeURIComponent(t("install.mailBody", { code }))}`;
 
   const save = async (next: typeof value, message: string) => {
@@ -210,6 +210,7 @@ function Form({ org }: { org: Organization }) {
           <div style={sectionStyle}>
             <h2 className="section-title" style={{ margin: 0 }}>{t("install.title")}</h2>
             <p className="body" style={{ margin: 0, color: "var(--text-2)" }}>{t("install.sub")}</p>
+            <p className="body" style={{ margin: 0, color: "var(--text-2)" }}>{t("install.wordpress")}</p>
           </div>
           <code className="mono tf-code">{code}</code>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>

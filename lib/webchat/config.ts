@@ -85,6 +85,18 @@ export function inkOn(hex: string): string {
   return 1.05 / (l + 0.05) >= (l + 0.05) / (luminance('#17211b') + 0.05) ? '#ffffff' : '#17211b'
 }
 
+// Lo que pega la agencia en su pagina. Carga chat.js desde adentro, como Google
+// Tag Manager, en vez de un <script src>: los plugins de cache de WordPress
+// (LiteSpeed, SiteGround) copian ese archivo a la pagina de la agencia o lo
+// juntan con otros, y ahi perdia de que agencia era y el chat no salia.
+export const webChatSnippet = (site: string, slug: string) =>
+  `<script>(function(){var s=document.createElement('script');s.src='${site}/chat.js?agencia=${encodeURIComponent(slug)}';s.async=true;document.head.appendChild(s)})()</script>`
+
+// Respuestas del bot por agencia en 24 h, sumando todos sus chats web. Los otros
+// topes son por chat: sin este, quien abre muchos chats puede gastar IA sin fin.
+// Una agencia con 50 visitantes al dia, a 6 respuestas cada uno, usa 300.
+export const WEB_BOT_REPLIES_PER_DAY = 1000
+
 // El visitante no tiene telefono ni nombre de perfil: se llama asi en la
 // bandeja hasta que dice su nombre (lib/leads/sync.ts).
 export const visitorName = (n: number) => `Visitante ${1000 + (Math.abs(Math.trunc(n)) % 9000)}`
