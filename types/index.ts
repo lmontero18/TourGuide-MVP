@@ -355,7 +355,13 @@ export type MetricsPeriod = '7d' | '30d' | '90d' | `month:${string}`
 export interface TeamMemberMetrics {
   id: string
   name: string
-  role: Role
+  // null = un nombre de la cuenta compartida (no tiene rol propio).
+  role: Role | null
+  // Solo por persona (flag attendantLock). unnamed = lo que salio de una cuenta
+  // compartida sin decir quien.
+  kind?: 'account' | 'attendant' | 'unnamed'
+  // Cuenta compartida desde la que escribe (kind attendant).
+  account?: string | null
   chats: number
   messages: number
   response_minutes: number | null
@@ -371,6 +377,8 @@ export interface TeamMemberMetrics {
 
 export interface TeamMetrics {
   members: TeamMemberMetrics[]
+  // Lo que se contesto desde la app de WhatsApp: no se sabe quien (flag attendantLock).
+  phone?: { chats: number; messages: number; last_used: string | null }
   team: {
     response_minutes: number | null
     response_samples: number
@@ -453,6 +461,8 @@ export interface TeamMember {
   is_self: boolean
   notify_scope: NotifyScope
   notify_sound: boolean
+  // La usan varias personas (flag attendantLock).
+  is_shared?: boolean
 }
 
 // Que avisos de "cliente necesita atencion" recibe cada persona (CODE-195).

@@ -95,7 +95,7 @@ async function prepareAnySend(
   if (!profile?.org_id || profile.role === 'owner') return fail({ error: t('forbidden') }, 403)
 
   // Sin nombre de quien atiende no sale (flag attendants). Antes del claim.
-  const attendant = await checkAttendant(supabase, profile.org_id, attendantId)
+  const attendant = await checkAttendant(supabase, profile.org_id, user.id, attendantId)
   if (!attendant.ok) return fail({ error: t('attendantRequired'), code: attendant.code }, 400)
 
   const { data: conv } = await supabase

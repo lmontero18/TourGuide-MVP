@@ -2,10 +2,10 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import MetricCard from "./MetricCard";
-import { Avatar, Table } from "@/components/ui/tourfy";
+import { Avatar, Icon, Table } from "@/components/ui/tourfy";
 import { formatMoney, timeAgo } from "@/components/leads/leadMeta";
-import type { BusinessMetrics, TeamMetrics as TeamMetricsData } from "@/types";
-import { Banknote, CalendarCheck, Clock } from "lucide-react";
+import type { BusinessMetrics, TeamMemberMetrics, TeamMetrics as TeamMetricsData } from "@/types";
+import { Banknote, CalendarCheck, Clock, Smartphone } from "lucide-react";
 import WaitingBanner from "./WaitingBanner";
 import { ProLockFor } from "@/components/plans/ProGate";
 
@@ -52,10 +52,27 @@ interface TeamMetricsProps {
   linkConversations?: boolean;
 }
 
+// Lo que se contesto desde la app de WhatsApp: WhatsApp no dice quien escribio.
+function PhonePerson() {
+  const t = useTranslations("dashboard.metrics.team");
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+      <Avatar size={32}><Icon icon={Smartphone} small /></Avatar>
+      <div style={{ minWidth: 0 }}>
+        <p style={{ margin: 0 }}>{t("phone")}</p>
+        <p className="caption" style={{ margin: 0, color: "var(--text-3)" }}>{t("phoneHint")}</p>
+      </div>
+    </div>
+  );
+}
+
 export default function TeamMetrics({ data, showSales, v2, business, linkConversations = true }: TeamMetricsProps) {
   const t = useTranslations("dashboard.metrics.team");
   const locale = useLocale();
   const { team, members } = data;
+  const phone = data.phone && data.phone.messages > 0 ? data.phone : null;
+  const subtitle = (m: TeamMemberMetrics) =>
+    m.kind === "attendant" ? (m.account ? t("account", { name: m.account }) : t("sharedAccount")) : m.kind === "unnamed" ? t("unnamed") : m.role ? t(`roles.${m.role}`) : "";
   const unanswered = members.reduce((sum, m) => sum + m.unanswered, 0);
   // Los que no hicieron nada en el periodo van al final, atenuados.
   const sorted = [...members].sort((a, b) => b.chats - a.chats || (b.sales ?? 0) - (a.sales ?? 0) || a.name.localeCompare(b.name));
@@ -97,7 +114,7 @@ export default function TeamMetrics({ data, showSales, v2, business, linkConvers
                       <Avatar size={32}>{initials(m.name)}</Avatar>
                       <div style={{ minWidth: 0 }}>
                         <p className="tf-strong" style={{ margin: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: 200 }}>{m.name}</p>
-                        <p className="caption" style={{ margin: 0, color: "var(--text-3)" }}>{t(`roles.${m.role}`)}</p>
+                        <p className="caption" style={{ margin: 0, color: "var(--text-3)" }}>{subtitle(m)}</p>
                       </div>
                     </div>
                   </td>
@@ -124,6 +141,15 @@ export default function TeamMetrics({ data, showSales, v2, business, linkConvers
                 </tr>
               );
             })}
+            {phone && (
+              <tr style={{ color: "var(--text-3)" }}>
+                <td><PhonePerson /></td>
+                <td className="tf-r">—</td>
+                <td className="tf-r tf-num">{t("phoneChats", { count: phone.chats })}</td>
+                <td>—</td>
+                <td className="tf-r caption">{phone.last_used ? timeAgo(phone.last_used, locale) : "—"}</td>
+              </tr>
+            )}
           </tbody>
         </Table>
 
@@ -180,7 +206,7 @@ export default function TeamMetrics({ data, showSales, v2, business, linkConvers
                     <Avatar size={32}>{initials(m.name)}</Avatar>
                     <div style={{ minWidth: 0 }}>
                       <p className="tf-strong" style={{ margin: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{m.name}</p>
-                      <p className="caption" style={{ margin: 0, color: "var(--text-3)" }}>{t(`roles.${m.role}`)}</p>
+                      <p className="caption" style={{ margin: 0, color: "var(--text-3)" }}>{subtitle(m)}</p>
                     </div>
                   </div>
                 </td>
@@ -211,6 +237,22 @@ export default function TeamMetrics({ data, showSales, v2, business, linkConvers
               </tr>
             );
           })}
+            {phone && (
+              <tr style={{ color: "var(--text-3)" }}>
+                <td><PhonePerson /></td>
+                <td className="tf-r tf-num">{phone.chats}</td>
+                <td className="tf-r">—</td>
+                <td className="tf-r">—</td>
+                {showSales && (
+                  <>
+                    <td className="tf-r">—</td>
+                    <td className="tf-r">—</td>
+                    <td className="tf-r">—</td>
+                  </>
+                )}
+                <td className="tf-r caption">{phone.last_used ? timeAgo(phone.last_used, locale) : "—"}</td>
+              </tr>
+            )}
         </tbody>
       </Table>
 

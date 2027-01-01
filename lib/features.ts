@@ -86,6 +86,11 @@ export const FEATURES = {
   // aparato) y sin nombre no se puede mandar un mensaje. Cada mensaje lleva
   // quien lo mando (messages.attendant_id). Ver lib/conversations/attendant.ts.
   attendants: 'beta',
+  // Obliga a decir quien atiende (necesita `attendants`): en las cuentas que el
+  // admin marca como compartidas el campo para escribir sale bloqueado en cada
+  // chat hasta tocar un nombre, y marcar una venta tambien lo pide. Metricas >
+  // Equipo pasa a una fila por persona (get_team_metrics_by_person).
+  attendantLock: 'beta',
   // Al devolverle un chat, el bot contesta lo que el cliente dejo pendiente
   // (lib/bot/answerPending.ts). Antes solo contestaba el mensaje siguiente.
   answerOnReturn: 'beta',

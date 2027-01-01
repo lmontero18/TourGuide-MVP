@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { getTranslations } from 'next-intl/server'
 import { createServiceClient } from '@/lib/supabase/server'
 import { requireAdmin } from '@/lib/auth/requireAdmin'
+import { orgHasFeature } from '@/lib/features'
 import { createLogger } from '@/lib/logger'
 
 const log = createLogger({ route: 'agents' })
@@ -27,6 +28,13 @@ export async function GET() {
     return NextResponse.json({ error: (await getTranslations('apiErrors'))('teamLoadFailed') }, { status: 500 })
   }
 
+  // Cuentas que usan varias personas (flag attendantLock).
+  const shared = new Set<string>()
+  if (await orgHasFeature(service, ctx.orgId, 'attendantLock')) {
+    const { data } = await service.from('users').select('id').eq('org_id', ctx.orgId).eq('is_shared', true)
+    for (const u of data ?? []) shared.add(u.id)
+  }
+
   // Equipos chicos (decenas): un getUserById por miembro. listUsers pagina
   // sobre TODOS los usuarios del proyecto, no sirve para filtrar por org.
   const agents = await Promise.all(
@@ -44,6 +52,7 @@ export async function GET() {
         is_self: m.id === ctx.userId,
         notify_scope: m.notify_scope,
         notify_sound: m.notify_sound,
+        is_shared: shared.has(m.id),
       }
     })
   )

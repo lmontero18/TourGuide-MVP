@@ -6,18 +6,20 @@ import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import TemplatePreview from "@/components/templates/TemplatePreview";
 import { useTemplates } from "@/hooks/useTemplates";
-import type { WhatsAppTemplate } from "@/types";
+import type { Attendant, WhatsAppTemplate } from "@/types";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAttendant } from "@/hooks/useAttendant";
 
 interface TemplatePickerProps {
   conversationId: string;
   contactName: string | null;
+  // Cuenta compartida (flag attendantLock): el nombre elegido en este chat.
+  lock: { active: boolean; current: Attendant | null; forget: () => void };
   onClose: () => void;
 }
 
 // Retomar una conversacion pasada la ventana de 24h con una plantilla aprobada (CODE-174).
-export default function TemplatePicker({ conversationId, contactName, onClose }: TemplatePickerProps) {
+export default function TemplatePicker({ conversationId, contactName, lock, onClose }: TemplatePickerProps) {
   const t = useTranslations("dashboard.chat.templates");
   const { templates, error } = useTemplates();
   const queryClient = useQueryClient();
@@ -45,7 +47,7 @@ export default function TemplatePicker({ conversationId, contactName, onClose }:
     const res = await fetch(`/api/conversations/${conversationId}/template`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: selected.name, language: selected.language, values, attendantId: attendant.current?.id ?? null }),
+      body: JSON.stringify({ name: selected.name, language: selected.language, values, attendantId: (lock.active ? lock.current : attendant.current)?.id ?? null }),
     });
     const body = await res.json().catch(() => ({}));
     setSending(false);
@@ -55,7 +57,7 @@ export default function TemplatePicker({ conversationId, contactName, onClose }:
       toast.success(t("sent"));
       onClose();
     } else {
-      if (body.code === "attendant_required") attendant.forget();
+      if (body.code === "attendant_required") (lock.active ? lock : attendant).forget();
       toast.error(body.error ?? t("error"));
     }
   }

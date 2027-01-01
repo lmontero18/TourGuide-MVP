@@ -1050,7 +1050,13 @@
           "fast": "Under 15 min",
           "medium": "15 to 60 min",
           "slow": "Over 1 h"
-        }
+        },
+        "account": "Account: {name}",
+        "unnamed": "Shared account, no name",
+        "phone": "From the phone",
+        "phoneHint": "WhatsApp app, no way to know who",
+        "phoneChats": "{count, plural, one {# chat} other {# chats}}",
+        "sharedAccount": "Shared account"
       },
       "business": {
         "kpi": {
@@ -1468,7 +1474,8 @@
         "emailTaken": "That email already has a Tourfy account with another agency.",
         "role": "We couldn't change the role.",
         "resend": "We couldn't resend the invitation.",
-        "remove": "We couldn't remove this member."
+        "remove": "We couldn't remove this member.",
+        "shared": "We couldn't save the change. Try again."
       },
       "notifications": {
         "title": "Team notifications",
@@ -1506,7 +1513,18 @@
       "adminHelp": "Sees metrics, changes settings and manages the team.",
       "agentHelp": "Sees and replies to conversations, and moves leads through the funnel.",
       "neverInTitle": "{count, plural, one {1 person never signed in} other {# people never signed in}}",
-      "neverInText": "Resend their invitation so they can help."
+      "neverInText": "Resend their invitation so they can help.",
+      "sharedTag": "Shared",
+      "makeShared": "Several people use it",
+      "makePersonal": "Only one person uses it",
+      "nowShared": "Done. This account will ask for a name in every chat.",
+      "nowPersonal": "Done. This account no longer asks for a name.",
+      "sharedNames": {
+        "title": "Names on shared accounts",
+        "help": "Everyone taps their name before replying. Remove the ones that aren't a person, like \"Bookings\".",
+        "nameLabel": "Name",
+        "add": "Add"
+      }
     },
     "notifications": {
       "open": "Open",
@@ -2091,7 +2109,12 @@
       "removeError": "Couldn't remove the name. Try again.",
       "answeringAs": "Answering: {name}",
       "change": "Change",
-      "required": "Choose who is answering to type"
+      "required": "Choose who is answering to type",
+      "addName": "Add name",
+      "back": "Back",
+      "lockTitle": "Who is answering this chat?",
+      "saleTitle": "Who made this sale?",
+      "saleDescription": "Tap their name and the sale is marked."
     }
   },
   "blog": {
@@ -2223,6 +2246,7 @@
     "pickupsUnreadable": "We couldn't open that spreadsheet. If it has a password, remove it and upload it again.",
     "bookingSaveFailed": "We couldn't save the booking. Try again.",
     "bookingNotFound": "We couldn't find that booking.",
-    "webChatTextOnly": "The website chat only supports text messages."
+    "webChatTextOnly": "The website chat only supports text messages.",
+    "saleAttendantRequired": "Choose who made the sale to mark it."
   }
 }

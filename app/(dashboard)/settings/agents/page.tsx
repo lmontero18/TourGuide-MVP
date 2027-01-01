@@ -11,11 +11,12 @@ import { hasFeature } from "@/lib/features";
 import AgentRow from "@/components/agents/AgentRow";
 import { useAgents } from "@/hooks/useAgents";
 import type { Role } from "@/types";
+import SharedNames from "@/components/agents/SharedNames";
 import { AgentRowsSkeleton } from "@/components/skeletons/AgentsSkeleton";
 
 export default function AgentsPage() {
   const t = useTranslations("dashboard.agents");
-  const { agents, error, invite, changeRole, remove, resend } = useAgents();
+  const { agents, error, invite, changeRole, setShared, remove, resend } = useAgents();
   const [showInvite, setShowInvite] = useState(false);
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteName, setInviteName] = useState("");
@@ -23,6 +24,8 @@ export default function AgentsPage() {
   const [sending, setSending] = useState(false);
   const [query, setQuery] = useState("");
   const { featureFlags } = useAuth();
+  // Cuentas que usan varias personas: piden el nombre en cada chat.
+  const canShare = hasFeature(featureFlags, "attendants") && hasFeature(featureFlags, "attendantLock");
   const tTeam = useTranslations("dashboard.metrics.team");
   // Chats y tiempo de respuesta de 7 dias: el mismo dato de Metricas > Equipo.
   const team = useTeamMetrics("7d", hasFeature(featureFlags, "teamMetrics"));
@@ -107,6 +110,15 @@ export default function AgentsPage() {
                         const res = await changeRole(agent.id, role);
                         if (!res.ok) toast.error(t("errors.role"));
                       }}
+                      onSetShared={
+                        canShare
+                          ? async (shared) => {
+                              const res = await setShared(agent.id, shared);
+                              if (res.ok) toast.success(t(shared ? "nowShared" : "nowPersonal"));
+                              else toast.error(t("errors.shared"));
+                            }
+                          : undefined
+                      }
                       onResend={async () => {
                         const res = await resend(agent.id);
                         if (res.ok) toast.success(t("resent", { email: agent.email }));
@@ -123,6 +135,7 @@ export default function AgentsPage() {
               </tbody>
             </Table>
           )}
+          {canShare && agents?.some((a) => a.is_shared) && <SharedNames />}
         </section>
 
         <aside className="tf-card tf-hide-sm" style={{ alignSelf: "stretch", padding: 16, display: "flex", flexDirection: "column", gap: 16, borderRadius: "var(--radius-xl)" }}>
