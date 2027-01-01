@@ -4,6 +4,9 @@ import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import ChatWindow from "@/components/chat/ChatWindow";
 import ChatSkeleton from "@/components/chat/ChatSkeleton";
+import { useState } from "react";
+import { Button } from "@/components/ui/tourfy";
+import BookingPrompt from "@/components/chat/BookingPrompt";
 import ChatInsight from "@/components/chat/ChatInsight";
 import ConversationLeadButton from "@/components/leads/ConversationLeadButton";
 import ConversationLeadPanel from "@/components/leads/ConversationLeadPanel";
@@ -36,6 +39,13 @@ export default function ConversationDetailPage() {
   // Un negocio no lleva ficha de lead.
   const business = contactKind === "business";
 
+  const [dismissed, setDismissed] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const l = conversationLead.lead;
+  const open = !business && !!l && l.status !== "converted" && l.status !== "lost";
+  const reason = (l?.metadata as { booking_signal?: string } | undefined)?.booking_signal ?? null;
+  const prompt = open && (asking || (!!reason && !dismissed));
+
   // La bandeja vive en conversations/layout.tsx: aca solo el chat.
   // Una conversacion ya abierta sale de la cache de TanStack Query al instante.
   if (isPending) return <ChatSkeleton />;
@@ -64,6 +74,8 @@ export default function ConversationDetailPage() {
           initialBotActive={conv.bot_active}
           initialStatus={conv.status}
           initialAssignee={toAssignee(conv.assigned_agent)}
+          bookButton={open && !prompt ? <Button variant="success" onClick={() => setAsking(true)}>Marcar reservado</Button> : undefined}
+          bookingPrompt={prompt ? <BookingPrompt key={String(asking)} {...conversationLead} reason={reason} editing={asking} onDismiss={() => { setDismissed(true); setAsking(false); }} /> : undefined}
           leadButton={business ? undefined : <ConversationLeadButton {...conversationLead} className={showPanel ? "tf-conv-wide-hide" : ""} />}
           subtitle={preview && tour ? `${tour} · ${contactLine}` : contactLine}
           channel={preview ? conv.contact?.channel : undefined}

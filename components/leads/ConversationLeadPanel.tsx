@@ -450,7 +450,7 @@ export function LeadSidePanel({ lead, update, refresh, contactName, contactPhone
           {[0, 1, 2, 3, 4].map((i) => <div key={i} className="tf-skel" style={{ height: 16 }} />)}
         </div>
       ) : lead ? (
-        <PanelBody key={lead.id} lead={lead} update={update} refresh={refresh} stale={stale} focusAmount={focusAmount} />
+        <PanelBody key={lead.id} lead={lead} update={update} refresh={refresh} stale={stale} focusAmount={focusAmount} inChat={!onClose} />
       ) : (
         <p className="tf-panel-sec body" style={{ margin: 0, color: "var(--text-2)" }}>{t("noLeadYet")}</p>
       )}
@@ -482,7 +482,7 @@ function PanelStage({ lead, update }: Pick<ConversationLead, "update"> & { lead:
   return <StageMenu value={lead.status} onChange={setStage} />;
 }
 
-function PanelBody({ lead, update, refresh, stale, focusAmount }: Pick<ConversationLead, "update" | "refresh"> & { lead: LeadWithContact; stale: boolean; focusAmount?: boolean }) {
+function PanelBody({ lead, update, refresh, stale, focusAmount, inChat }: Pick<ConversationLead, "update" | "refresh"> & { lead: LeadWithContact; stale: boolean; inChat: boolean; focusAmount?: boolean }) {
   const t = useTranslations("dashboard.leads");
   const tp = useTranslations("dashboard.leads.panel");
   const locale = useLocale();
@@ -667,7 +667,7 @@ function PanelBody({ lead, update, refresh, stale, focusAmount }: Pick<Conversat
               void run({ amount, currency });
             }}
           />
-        ) : (
+        ) : inChat ? null : (
           <Button variant="success" size="lg" icon={Check} onClick={markBooked} style={{ width: "100%" }}>
             {suggestion ? tp("markBookedAmount", { amount: formatMoney(suggestion.amount, suggestion.currency, locale) }) : tp("markBooked")}
           </Button>

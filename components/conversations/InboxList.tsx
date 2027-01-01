@@ -272,10 +272,11 @@ export default function InboxList({ activeId }: { activeId?: string }) {
                     )}
                     {business && <Chip tone="negocio">{t("businessTag")}</Chip>}
                     {lead && (
-                      <StageChip stage={STAGE_KEY[lead.status]}>
+                      <StageChip stage={(lead.metadata as { booking_signal?: string }).booking_signal && lead.status === "qualified" ? "reservado" : STAGE_KEY[lead.status]}>
+                        {(lead.metadata as { booking_signal?: string }).booking_signal && lead.status === "qualified" ? "¿Reservó?" : null}
                         {lead.status === "converted" && lead.amount != null
                           ? `${tStage(lead.status)} - ${formatMoney(lead.amount, lead.currency, locale)}`
-                          : tStage(lead.status)}
+                          : (lead.metadata as { booking_signal?: string }).booking_signal ? null : tStage(lead.status)}
                       </StageChip>
                     )}
                     {lead?.intent && lead.status !== "converted" && lead.status !== "lost" && (

@@ -40,6 +40,8 @@ interface ChatWindowProps {
   initialAssignee?: Assignee | null;
   initialStatus?: ConversationStatus;
   // Boton Ficha: lo arma la pagina, que tambien muestra el panel de la ficha.
+  bookButton?: React.ReactNode;
+  bookingPrompt?: React.ReactNode;
   leadButton?: React.ReactNode;
   // Prueba de diseno (flag inboxPreview): linea bajo el nombre y aviso sobre el
   // cuadro de texto.
@@ -107,6 +109,8 @@ export default function ChatWindow({
   initialBotActive = true,
   initialAssignee = null,
   initialStatus = "open",
+  bookButton,
+  bookingPrompt,
   leadButton,
   subtitle,
   insight,
@@ -593,6 +597,7 @@ export default function ChatWindow({
               </Button>
             </>
           )}
+          {bookButton}
           {leadButton}
           <div style={{ position: "relative", marginLeft: "auto" }} ref={menuRef}>
             <Button variant="ghost" iconOnly icon={Ellipsis} onClick={() => setMenuOpen((v) => !v)} title={t("moreOptions")} aria-label={t("moreOptions")} aria-expanded={menuOpen} />
@@ -715,6 +720,7 @@ export default function ChatWindow({
       </div>
 
       {insight}
+      {bookingPrompt}
 
       {/* Campo para escribir: solo con el control de la conversacion */}
       {windowClosed && pickingTemplate ? (
