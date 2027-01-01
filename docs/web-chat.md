@@ -25,6 +25,9 @@ Leads, métricas). Solo Pro: `hasWebChat()` en `lib/features.ts` (flag `webChat`
 - **Nada se crea al abrir el chat**, recién con el primer mensaje.
 - **El correo sale si el visitante no vio la respuesta** en 40 s. Contestar ese
   correo llega al correo de la agencia, no a Tourfy.
+- **Antes de pasar al equipo se pide el contacto**, una vez, y lo obliga el código
+  (`needsContact` en `lib/webchat/config.ts`), no solo el prompt: el modelo copiaba
+  la frase de traspaso de `lib/bot/limits.ts` y pasaba sin pedirlo.
 - **Solo texto.** Sin adjuntos, stickers ni reacciones, y sin la ventana de 24 h.
 - No cuenta en los costos de WhatsApp (`get_org_monthly_usage`).
 - Topes: mensajes por IP, por chat y por agencia (`lib/ratelimit.ts`, apagados

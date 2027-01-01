@@ -99,7 +99,21 @@ export function findEmail(text: string | null | undefined): string | null {
 
 // "¿Me dejas tu nombre y tu correo para que el equipo te conteste?": nombra al
 // equipo pero todavia no lo paso, espera el dato. Sin esto el seguro de
-// promisesTeam lo pasaba antes de tenerlo.
+// promisesTeam lo pasaba antes de tenerlo. La lista de DATOS PARA RESERVAR
+// ("Correo:") tambien lo pide, sin signo de pregunta.
 export function asksContact(reply: string): boolean {
+  if (/^[\s*•-]*(correo|e-?mail)[^:\n]{0,40}:[\s*]*$/im.test(reply)) return true
   return (reply.match(/[^.?!\n]+\?/g) ?? []).some((q) => /\b(correo|e-?mail|whats ?app|tel[eé]fono|phone|contact)/i.test(q))
+}
+
+// ¿El visitante dejo como contactarlo? Un correo, o un numero de 8 digitos o mas
+// (una fecha como 12/02/2027 no cuenta).
+export function givesContact(text: string): boolean {
+  return !!findEmail(text) || /\+?\d(?:[ .()-]{0,2}\d){7,}/.test(text.replace(/\b\d{1,4}([/.-])\d{1,2}\1\d{1,4}\b/g, ''))
+}
+
+// Sin correo ni WhatsApp, si cierra la pagina nadie le puede contestar: hay que
+// pedirlo antes de pasarlo con el equipo, una sola vez. `turns`: el chat entero.
+export function needsContact(turns: { role: string; content: string }[]): boolean {
+  return !turns.some((m) => (m.role === 'user' ? givesContact(m.content) : m.role === 'assistant' && asksContact(m.content)))
 }
