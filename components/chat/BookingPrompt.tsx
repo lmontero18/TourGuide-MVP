@@ -30,7 +30,7 @@ export default function BookingPrompt({ booking, lead, onResolve }: BookingPromp
   };
 
   return (
-    <div style={{ padding: "8px 20px 0" }}>
+    <div className="tf-booking-wrap">
       {step === "amount" ? (
         <AmountStep lead={lead} booking={booking} />
       ) : (

@@ -306,6 +306,9 @@ button.tf-chip.tf-chip--negocio { color: var(--negocio-text); background: var(--
 .tf-spin { animation: tf-spin .7s linear infinite; }
 
 /* "¿Ya reservó?" sobre la caja de texto; en el celular los botones bajan. */
+/* Pegado a otra seccion con borde (elegir quien atiende) necesita aire abajo. */
+.tf-booking-wrap { padding: 8px 20px 0; }
+.tf-booking-wrap:has(+ section) { padding-bottom: 12px; }
 .tf-alert.tf-booking { align-items: center; flex-wrap: wrap; }
 .tf-alert.tf-booking > .tf-ic { margin-top: 0; }
 .tf-booking .tf-alert-body { min-width: 110px; }
