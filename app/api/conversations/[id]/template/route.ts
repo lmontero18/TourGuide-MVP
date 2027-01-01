@@ -38,7 +38,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   if (!parsed.success) return NextResponse.json({ error: t('invalidInput') }, { status: 400 })
 
   // Sin nombre de quien atiende no sale (flag attendants).
-  const attendant = await checkAttendant(supabase, profile.org_id, parsed.data.attendantId)
+  const attendant = await checkAttendant(supabase, profile.org_id, user.id, parsed.data.attendantId)
   if (!attendant.ok) return NextResponse.json({ error: t('attendantRequired'), code: attendant.code }, { status: 400 })
 
   const { data: conv } = await supabase

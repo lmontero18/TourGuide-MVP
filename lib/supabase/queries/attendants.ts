@@ -40,3 +40,10 @@ export async function archiveAttendant(supabase: SupabaseClient, id: string): Pr
   const { error } = await supabase.from('attendants').update({ archived_at: new Date().toISOString() }).eq('id', id)
   if (error) throw error
 }
+
+// La cuenta la usan varias personas (lo marca el admin en Agentes).
+export async function getIsSharedAccount(supabase: SupabaseClient, userId: string): Promise<boolean> {
+  const { data, error } = await supabase.from('users').select('is_shared').eq('id', userId).single()
+  if (error) throw error
+  return data.is_shared
+}

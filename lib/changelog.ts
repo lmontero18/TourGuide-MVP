@@ -17,6 +17,21 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: 'attendant-per-chat',
+    date: '2027-01-02T00:00:00Z',
+    href: '/settings/agents',
+    adminOnly: true,
+    feature: 'attendantLock',
+    es: {
+      title: 'Mide a cada persona aunque compartan un correo',
+      body: 'En Agentes marca qué cuentas usan varias personas. Ahí cada quien toca su nombre antes de contestar un chat o marcar una venta, y Métricas muestra una fila por persona.',
+    },
+    en: {
+      title: 'Measure each person even on a shared login',
+      body: 'In Agents, mark which accounts several people use. There, everyone taps their name before answering a chat or marking a sale, and Metrics shows one row per person.',
+    },
+  },
+  {
     id: 'web-chat',
     date: '2027-01-01T08:00:00Z',
     href: '/settings/web-chat',

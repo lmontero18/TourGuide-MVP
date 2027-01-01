@@ -81,7 +81,7 @@ export default function MetricsPage() {
   const countries = useCountryMetrics(period, showTeam && pro && v2 && activeTab === "business");
   const withChannels = hasWebChat(featureFlags);
   const channels = useChannelMetrics(period, withChannels && showTeam && v2 && activeTab === "business");
-  const team = useTeamMetrics(period, showTeam && (activeTab === "team" || (pro && activeTab === "business")));
+  const team = useTeamMetrics(period, showTeam && (activeTab === "team" || (pro && activeTab === "business")), hasFeature(featureFlags, "attendantLock"));
 
   const active = data?.active_conversations ?? 0;
   // En el modelo de Tourfy el bot prepara al cliente y el agente cierra: la

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { createClient } from '@/lib/supabase/client'
 import { queryKeys } from '@/lib/query/keys'
+import { askSaleAttendant } from '@/hooks/useSaleAttendant'
 import type { Lead, LeadDetails, LeadStatus } from '@/types'
 
 export interface LeadWithContact extends Lead {
@@ -25,14 +26,20 @@ const LEAD_SELECT =
 // Los cerrados (reservado/perdido) se muestran hasta 60 dias; los abiertos, todos.
 const CLOSED_WINDOW_DAYS = 60
 
-async function patchLead(id: string, patch: LeadPatch): Promise<PatchResult> {
+async function patchLead(id: string, patch: LeadPatch, attendantId?: string): Promise<PatchResult> {
   const res = await fetch(`/api/leads/${id}`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(patch),
+    body: JSON.stringify({ ...patch, attendantId }),
   })
   if (res.ok) return { ok: true }
   const body = await res.json().catch(() => ({}))
+  // Cuenta compartida: falta decir quien hizo la venta. Si cierra sin elegir,
+  // la venta no se marca.
+  if (body.code === 'attendant_required' && !attendantId) {
+    const seller = await askSaleAttendant()
+    if (seller) return patchLead(id, patch, seller.id)
+  }
   return { ok: false, error: body.error ?? '' }
 }
 

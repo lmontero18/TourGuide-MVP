@@ -2,7 +2,7 @@
 
 import { useCallback, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Ellipsis, MailPlus, Trash2, UserCog } from "lucide-react";
+import { Ellipsis, MailPlus, Trash2, User, UserCog, Users } from "lucide-react";
 import type { Role, TeamMember } from "@/types";
 import { timeAgo } from "@/components/leads/leadMeta";
 import { useDismiss, useFixedMenu } from "@/hooks/useDismiss";
@@ -17,6 +17,8 @@ interface AgentRowProps {
   onChangeRole: (role: Role) => Promise<void>;
   onResend: () => Promise<void>;
   onRemove: () => Promise<void>;
+  /** La usan varias personas (flag attendantLock). Sin el flag no viene. */
+  onSetShared?: (shared: boolean) => Promise<void>;
 }
 
 function initials(agent: TeamMember): string {
@@ -30,7 +32,7 @@ function initials(agent: TeamMember): string {
 }
 
 // Fila de la tabla de Agentes (15-Agentes) con su menu de acciones.
-export default function AgentRow({ agent, chats, response, lastUsed, onChangeRole, onResend, onRemove }: AgentRowProps) {
+export default function AgentRow({ agent, chats, response, lastUsed, onChangeRole, onResend, onRemove, onSetShared }: AgentRowProps) {
   const t = useTranslations("dashboard.agents");
   const locale = useLocale();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -65,6 +67,7 @@ export default function AgentRow({ agent, chats, response, lastUsed, onChangeRol
               <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{name}</span>
               {agent.is_self && <Tag>{t("youTag")}</Tag>}
               {pending && <Tag>{t("pendingTag")}</Tag>}
+              {agent.is_shared && <Tag>{t("sharedTag")}</Tag>}
             </span>
             {agent.full_name && <span className="caption" style={{ color: "var(--text-3)" }}>{agent.email}</span>}
             {/* Celular: el rol va aca (la columna Rol no entra) */}
@@ -81,7 +84,7 @@ export default function AgentRow({ agent, chats, response, lastUsed, onChangeRol
       <td className="tf-r tf-num tf-col-opt tf-col-md" style={response ? undefined : { color: "var(--text-3)" }}>{response ?? t("noData")}</td>
       <td className="tf-col-opt" style={last ? undefined : { color: "var(--warning-text)" }}>{last ? timeAgo(last, locale) : t("neverSignedIn")}</td>
       <td className="tf-r">
-        {!agent.is_self && (
+        {(!agent.is_self || onSetShared) && (
           <div ref={ref} style={{ position: "relative", display: "inline-block" }}>
             <Button
               variant="ghost"
@@ -99,28 +102,38 @@ export default function AgentRow({ agent, chats, response, lastUsed, onChangeRol
             />
             {menuOpen && (
               <div role="menu" className="tf-menu" style={menu.style}>
-                <button type="button" role="menuitem" className="tf-menu-item" onClick={() => run(() => onChangeRole(agent.role === "admin" ? "agent" : "admin"))}>
-                  <Icon icon={UserCog} />
-                  {agent.role === "admin" ? t("makeAgent") : t("makeAdmin")}
-                </button>
-                {pending && (
-                  <button type="button" role="menuitem" className="tf-menu-item" onClick={() => run(onResend)}>
-                    <Icon icon={MailPlus} />
-                    {t("resend")}
+                {onSetShared && (
+                  <button type="button" role="menuitem" className="tf-menu-item" onClick={() => run(() => onSetShared(!agent.is_shared))}>
+                    <Icon icon={agent.is_shared ? User : Users} />
+                    {agent.is_shared ? t("makePersonal") : t("makeShared")}
                   </button>
                 )}
-                <button
-                  type="button"
-                  role="menuitem"
-                  className="tf-menu-item tf-menu-item--danger"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    setConfirmRemove(true);
-                  }}
-                >
-                  <Icon icon={Trash2} />
-                  {t("remove")}
-                </button>
+                {!agent.is_self && (
+                  <>
+                    <button type="button" role="menuitem" className="tf-menu-item" onClick={() => run(() => onChangeRole(agent.role === "admin" ? "agent" : "admin"))}>
+                      <Icon icon={UserCog} />
+                      {agent.role === "admin" ? t("makeAgent") : t("makeAdmin")}
+                    </button>
+                    {pending && (
+                      <button type="button" role="menuitem" className="tf-menu-item" onClick={() => run(onResend)}>
+                        <Icon icon={MailPlus} />
+                        {t("resend")}
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="tf-menu-item tf-menu-item--danger"
+                      onClick={() => {
+                        setMenuOpen(false);
+                        setConfirmRemove(true);
+                      }}
+                    >
+                      <Icon icon={Trash2} />
+                      {t("remove")}
+                    </button>
+                  </>
+                )}
               </div>
             )}
           </div>

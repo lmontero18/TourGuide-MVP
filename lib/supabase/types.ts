@@ -482,6 +482,7 @@ export type Database = {
           amount: number | null
           closed_at: string | null
           closed_by: string | null
+          closed_by_attendant_id: string | null
           contact_id: string
           conversation_id: string | null
           created_at: string
@@ -502,6 +503,7 @@ export type Database = {
           amount?: number | null
           closed_at?: string | null
           closed_by?: string | null
+          closed_by_attendant_id?: string | null
           contact_id: string
           conversation_id?: string | null
           created_at?: string
@@ -522,6 +524,7 @@ export type Database = {
           amount?: number | null
           closed_at?: string | null
           closed_by?: string | null
+          closed_by_attendant_id?: string | null
           contact_id?: string
           conversation_id?: string | null
           created_at?: string
@@ -539,6 +542,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "leads_closed_by_attendant_id_fkey"
+            columns: ["closed_by_attendant_id"]
+            isOneToOne: false
+            referencedRelation: "attendants"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "leads_closed_by_fkey"
             columns: ["closed_by"]
@@ -1079,6 +1089,7 @@ export type Database = {
           email_daily_summary: boolean
           full_name: string | null
           id: string
+          is_shared: boolean
           notify_scope: string
           notify_sound: boolean
           org_id: string | null
@@ -1092,6 +1103,7 @@ export type Database = {
           email_daily_summary?: boolean
           full_name?: string | null
           id: string
+          is_shared?: boolean
           notify_scope?: string
           notify_sound?: boolean
           org_id?: string | null
@@ -1105,6 +1117,7 @@ export type Database = {
           email_daily_summary?: boolean
           full_name?: string | null
           id?: string
+          is_shared?: boolean
           notify_scope?: string
           notify_sound?: boolean
           org_id?: string | null
@@ -1256,6 +1269,10 @@ export type Database = {
         Returns: Json
       }
       get_team_metrics: {
+        Args: { p_from: string; p_to: string }
+        Returns: Json
+      }
+      get_team_metrics_by_person: {
         Args: { p_from: string; p_to: string }
         Returns: Json
       }

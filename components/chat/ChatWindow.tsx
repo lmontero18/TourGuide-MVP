@@ -22,8 +22,9 @@ import { useAuth } from "@/hooks/useAuth";
 import { AttendantRequiredError, useSendChatFile } from "@/hooks/useSendChatFile";
 import { useStickers, type StickerWithUrl } from "@/hooks/useStickers";
 import { useQuickReplies } from "@/hooks/useQuickReplies";
-import { useAttendant } from "@/hooks/useAttendant";
+import { useAttendant, useAttendantLock } from "@/hooks/useAttendant";
 import { AttendantBar } from "@/components/team/AttendantPicker";
+import { AttendantLock } from "@/components/team/AttendantChoice";
 import { useConversationsContext } from "@/components/providers/ConversationsProvider";
 import { inboxHref } from "@/lib/conversations/path";
 import { hasFeature } from "@/lib/features";
@@ -134,10 +135,13 @@ export default function ChatWindow({
   const [stickerSaves, setStickerSaves] = useState<Record<string, "saving" | "saved" | undefined>>({});
   const quickReplies = useQuickReplies();
   // Quien esta atendiendo (flag attendants): sin nombre no se escribe.
-  const attendant = useAttendant();
-  const needsAttendant = attendant.enabled && !attendant.current;
+  const perDevice = useAttendant();
+  // Cuenta compartida (flag attendantLock): el nombre se pide en cada chat.
+  const lock = useAttendantLock(conversationId);
+  const attendant = lock.active ? lock : perDevice;
+  const needsAttendant = lock.active ? lock.checking || (lock.required && !lock.current) : perDevice.enabled && !perDevice.current;
   const canReact = !web && hasFeature(featureFlags, "messageReactions");
-  const { messages, loading, setAgentReaction, refresh: refreshMessages } = useMessages(conversationId, { withAttendant: attendant.enabled, withReactions: canReact, withOrders: hasFeature(featureFlags, "catalogOrders") });
+  const { messages, loading, setAgentReaction, refresh: refreshMessages } = useMessages(conversationId, { withAttendant: lock.active || perDevice.enabled, withReactions: canReact, withOrders: hasFeature(featureFlags, "catalogOrders") });
   const { botActive, assignee, status, setState: setControl, refresh: refreshControl } = useConversationControl(
     conversationId,
     { botActive: initialBotActive, assignee: initialAssignee, status: initialStatus }
@@ -260,6 +264,9 @@ export default function ChatWindow({
   const windowLeftMs = lastClientAt === null ? 0 : lastClientAt + WINDOW_MS - now;
   const windowClosed = !web && !loading && windowLeftMs <= 0;
   const windowClosing = !web && !windowClosed && windowLeftMs < WINDOW_WARN_MS;
+
+  // Con la ventana cerrada solo se pide al ir a mandar una plantilla.
+  const locked = lock.required && !lock.current && !loading && !botActive && !heldByOther && (!windowClosed || pickingTemplate);
 
   const handleSend = async (content: string) => {
     const tempId = `opt-${crypto.randomUUID()}`;
@@ -716,9 +723,14 @@ export default function ChatWindow({
 
       {insight}
 
+      {/* Cuenta compartida: sin tocar un nombre no hay campo para escribir. Lo
+          escrito queda guardado (el campo se esconde, no se desmonta). */}
+      {locked && <AttendantLock attendants={lock.attendants} loading={lock.loading} onChoose={lock.choose} onAdd={lock.add} />}
+
       {/* Campo para escribir: solo con el control de la conversacion */}
+      <div style={{ display: locked ? "none" : "contents" }} onKeyDownCapture={lock.touch} onPointerDownCapture={lock.touch}>
       {windowClosed && pickingTemplate ? (
-        <TemplatePicker conversationId={conversationId} contactName={contactName} onClose={() => setPickingTemplate(false)} />
+        <TemplatePicker conversationId={conversationId} contactName={contactName} lock={lock} onClose={() => setPickingTemplate(false)} />
       ) : windowClosed ? (
         <div style={{ padding: "16px 20px 20px" }}>
           <WindowNotice
@@ -747,6 +759,9 @@ export default function ChatWindow({
             </p>
           )}
           {!botActive && !heldByOther && <AttendantBar />}
+          {!botActive && !heldByOther && lock.current && (
+            <p className="caption" style={{ margin: 0, padding: "8px 20px 0", color: "var(--text-3)" }}>{tA("answeringAs", { name: lock.current.name })}</p>
+          )}
           <ChatInput
             onSend={handleSend}
             onSendFiles={canAttach ? handleSendFiles : undefined}
@@ -779,6 +794,7 @@ export default function ChatWindow({
           />
         </>
       )}
+      </div>
       </div>
     </div>
   );
