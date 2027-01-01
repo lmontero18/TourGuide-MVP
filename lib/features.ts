@@ -118,6 +118,10 @@ export const FEATURES = {
   // Pedido del catalogo de WhatsApp como tarjeta: productos, cantidad, precio y
   // total (messages.order_data). El equipo dice una vez que tour es cada codigo.
   catalogOrders: 'live',
+  // Chat web: el bot de la agencia dentro de su pagina, como un canal mas
+  // ("Página web"). Solo Pro: preguntar con hasWebChat(), no con hasFeature().
+  // Se configura en Configuracion > Chat web. Ver docs/web-chat.md.
+  webChat: 'beta',
 } as const satisfies Record<string, FeatureStage>
 
 export type FeatureKey = keyof typeof FEATURES
@@ -173,6 +177,7 @@ export const PRO_FEATURES = [
   'emailSummaries', // Resumen diario y mensual por correo (CODE-206)
   'branding', // Logo de la agencia en el panel (CODE-207)
   'csvExport', // Exportar a CSV
+  'webChat', // Chat con el bot en la pagina de la agencia
 ] as const
 
 export type ProFeature = (typeof PRO_FEATURES)[number]
@@ -185,6 +190,12 @@ export function hasPlan(org: OrgFeatureFlags | null | undefined, required: PlanT
 
 export function hasProFeature(org: OrgFeatureFlags | null | undefined, feature: ProFeature): boolean {
   return PRO_FEATURES.includes(feature) ? hasPlan(org, 'pro') : true
+}
+
+// Chat web: nace solo para Pro. Mira el plan de verdad y no hasPlan(), que con
+// el flag `plans` en beta responde que si a todas las agencias.
+export function hasWebChat(org: OrgFeatureFlags | null | undefined): boolean {
+  return hasFeature(org, 'webChat') && org?.plan === 'pro'
 }
 
 // Para webhook / crons / API routes con service client. Si la consulta falla

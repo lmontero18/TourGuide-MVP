@@ -6,8 +6,10 @@ import MetricCard from "./MetricCard";
 import { STAGE_COLOR, formatMoney, timeAgo } from "@/components/leads/leadMeta";
 import { Banknote, CalendarCheck, Info, MessageSquare, Target } from "lucide-react";
 import SalesFunnel from "./SalesFunnel";
+import ChannelTable from "./ChannelTable";
 import CountryDemand from "./CountryDemand";
 import type { CountryStat } from "@/hooks/useCountryMetrics";
+import type { ChannelStat } from "@/lib/metrics/channels";
 import TourDemand from "./TourDemand";
 import WaitingBanner from "./WaitingBanner";
 import { Alert, Badge, Card, Funnel, Icon, type FunnelStep } from "@/components/ui/tourfy";
@@ -23,6 +25,8 @@ interface BusinessMetricsProps {
   v2?: boolean;
   // Consultas por pais del numero (useCountryMetrics). null = cargando.
   countries?: CountryStat[] | null;
+  // Consultas por canal (flag webChat). Sin el flag, undefined: no sale.
+  channels?: ChannelStat[] | null;
 }
 
 const FUNNEL: LeadStatus[] = ["new", "contacted", "qualified", "converted"];
@@ -61,7 +65,7 @@ function minutes(value: number | null, lessThanMinute: string): string {
 // Vista Negocio de Metricas (flag teamMetrics): lo que el dueño mira primero.
 // Ventas, consultas, embudo, tours mas pedidos, quien espera y como atiende el
 // equipo.
-export default function BusinessMetrics({ data, team, linkConversations, v2, countries }: BusinessMetricsProps) {
+export default function BusinessMetrics({ data, team, linkConversations, v2, countries, channels }: BusinessMetricsProps) {
   const t = useTranslations("dashboard.metrics.business");
   const locale = useLocale();
   const conversion = data.leads > 0 ? `${Math.round((data.funnel.converted / data.leads) * 100)}%` : "—";
@@ -103,6 +107,12 @@ export default function BusinessMetrics({ data, team, linkConversations, v2, cou
             <TourDemand tours={data.top_tours} />
           </Card>
         </div>
+
+        {channels !== undefined && (
+          <Card title={t("channels.title")} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+            {channels ? <ChannelTable channels={channels} /> : <div className="tf-skel" style={{ height: 96 }} aria-hidden />}
+          </Card>
+        )}
 
         <Card title={t("countries.title")} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           <p className="caption" style={{ margin: "-8px 0 0", color: "var(--text-3)" }}>{t("countries.sub")}</p>

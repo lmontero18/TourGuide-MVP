@@ -17,6 +17,21 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: 'web-chat',
+    date: '2027-01-01T08:00:00Z',
+    href: '/settings/web-chat',
+    adminOnly: true,
+    feature: 'webChat',
+    es: {
+      title: 'Tu bot también contesta en tu página web',
+      body: 'Pega una línea de código y tus visitantes hablan con tu bot sin salir de tu página. Cada chat entra a tu bandeja marcado como "Página web". Si ya la cerraron, tu respuesta les llega por correo.',
+    },
+    en: {
+      title: 'Your bot now answers on your website too',
+      body: 'Paste one line of code and visitors talk to your bot without leaving your website. Every chat lands in your inbox marked "Website". If they already closed it, your reply goes to their email.',
+    },
+  },
+  {
     id: 'catalog-orders',
     date: '2026-12-31T23:30:00Z',
     href: '/conversations',

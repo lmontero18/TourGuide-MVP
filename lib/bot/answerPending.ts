@@ -5,11 +5,15 @@ import type { Logger } from '@/lib/logger'
 import { orgHasFeature } from '@/lib/features'
 import { isBusinessContact } from '@/lib/contacts/business'
 import { isPlaceholder } from '@/lib/whatsapp/placeholders'
+import { answerWebChat } from '@/lib/webchat/bot'
+import { WEB_CHANNEL } from '@/lib/webchat/config'
+import { conversationLang } from '@/lib/webchat/session'
 import { askBot } from './askBot'
 import { mediaNoteFor, pendingFromCustomer, teamChatNote, type PendingMessage } from './pending'
 
 // Alguien del equipo le devolvio el chat al bot: si el cliente dejo algo sin
-// respuesta, el bot lo contesta ahora (flag answerOnReturn). Si falla, el cron
+// respuesta, el bot lo contesta ahora (en WhatsApp, flag answerOnReturn; en
+// el chat web, siempre). Si falla, el cron
 // de "sin respuesta" lo pasa al equipo a los 2 min. Nunca lanza.
 export async function answerPending(
   service: SupabaseClient,
@@ -18,11 +22,10 @@ export async function answerPending(
   log: Logger
 ): Promise<void> {
   try {
-    if (!(await orgHasFeature(service, orgId, 'answerOnReturn'))) return
     const [{ data: conv }, { data: recent }, { data: wa }] = await Promise.all([
       service
         .from('conversations')
-        .select('bot_active, contact:contacts(name, phone, kind)')
+        .select('bot_active, contact_id, contact:contacts(name, phone, kind, channel)')
         .eq('id', conversationId)
         .eq('org_id', orgId)
         .maybeSingle(),
@@ -39,10 +42,16 @@ export async function answerPending(
         .eq('status', 'active')
         .maybeSingle(),
     ])
-    const contact = conv?.contact as unknown as { name: string | null; phone: string; kind: string } | null
+    const contact = conv?.contact as unknown as { name: string | null; phone: string; kind: string; channel: string } | null
     // Se vuelve a mirar bot_active: alguien pudo tomarla de nuevo.
-    if (!conv?.bot_active || !contact || !wa) return
+    if (!conv?.bot_active || !contact) return
     if (await isBusinessContact(service, orgId, contact.kind)) return
+    if (contact.channel === WEB_CHANNEL) {
+      const lang = await conversationLang(service, conversationId)
+      await answerWebChat(service, { orgId, conversationId, contactId: conv.contact_id, lang }, log)
+      return
+    }
+    if (!wa || !(await orgHasFeature(service, orgId, 'answerOnReturn'))) return
 
     const messages = ((recent ?? []) as PendingMessage[]).filter((m) => m.role !== 'user' || !isPlaceholder(m.content))
     const pending = pendingFromCustomer(messages)

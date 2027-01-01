@@ -42,9 +42,20 @@ export function kpis(items: { value: string; label: string }[]) {
   return `<table role="presentation" width="100%" cellspacing="8" cellpadding="0" style="margin:0 0 6px;border-collapse:separate">${rows.join('')}</table>`
 }
 
-export function layout(input: { title: string; body: string; cta?: { label: string; url: string }; footer?: string }) {
+export function layout(input: {
+  title: string
+  body: string
+  cta?: { label: string; url: string }
+  footer?: string
+  // Correos que la agencia le manda a su cliente: su nombre y su color.
+  brand?: { name: string; color: string; ink: string }
+}) {
+  const brand = input.brand ?? { name: 'Tourfy', color: NAVY, ink: '#ffffff' }
+  const legal = input.brand
+    ? `Powered by <a href="https://www.tourfy.app" style="color:${MUTED}">Tourfy</a>`
+    : `Tourfy · ${esc(LEGAL_NAME)} · ${esc(LEGAL_ADDRESS)}`
   const cta = input.cta
-    ? `<a href="${esc(input.cta.url)}" style="display:inline-block;background:${NAVY};color:#ffffff;font-weight:700;font-size:14px;border-radius:10px;padding:11px 18px;text-decoration:none">${esc(input.cta.label)}</a>`
+    ? `<a href="${esc(input.cta.url)}" style="display:inline-block;background:${brand.color};color:${brand.ink};font-weight:700;font-size:14px;border-radius:10px;padding:11px 18px;text-decoration:none">${esc(input.cta.label)}</a>`
     : ''
   // color-scheme "light": pide a los clientes que respetan la meta (Apple Mail,
   // Outlook) no invertir los colores en modo oscuro; la cabecera navy y las
@@ -52,7 +63,7 @@ export function layout(input: { title: string; body: string; cta?: { label: stri
   return `<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"></head><body style="margin:0;background:#f5f6fa;font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif">
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center" style="padding:24px 12px">
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;background:#ffffff;border:1px solid ${LINE};border-radius:14px;overflow:hidden">
-      <tr><td style="background:${NAVY};padding:16px 22px;color:#ffffff;font-size:16px;font-weight:800">Tourfy</td></tr>
+      <tr><td style="background:${brand.color};padding:16px 22px;color:${brand.ink};font-size:16px;font-weight:800">${esc(brand.name)}</td></tr>
       <tr><td style="padding:22px">
         <h1 style="margin:0 0 12px;font-size:19px;color:${NAVY}">${input.title}</h1>
         ${input.body}
@@ -60,7 +71,7 @@ export function layout(input: { title: string; body: string; cta?: { label: stri
       </td></tr>
       <tr><td style="border-top:1px solid ${LINE};padding:14px 22px;font-size:12px;color:${MUTED}">${
         input.footer ?? 'Recibes este correo porque tu agencia usa Tourfy.'
-      }<div style="margin-top:8px;font-size:11px;color:${MUTED}">Tourfy · ${esc(LEGAL_NAME)} · ${esc(LEGAL_ADDRESS)}</div></td></tr>
+      }<div style="margin-top:8px;font-size:11px;color:${MUTED}">${legal}</div></td></tr>
     </table>
   </td></tr></table></body></html>`
 }

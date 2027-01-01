@@ -460,3 +460,24 @@ button.tf-chip.tf-chip--negocio { color: var(--negocio-text); background: var(--
 .tf-react-row-text > span { overflow: hidden; text-overflow: ellipsis; }
 .tf-react-row-text .caption { color: var(--text-2); }
 .tf-react-row-emoji { font-size: 22px; line-height: 1; }
+
+/* Configuracion > Chat web: el formulario y, al lado, como se ve en la pagina */
+.tf-settings:has(.tf-webchat) { grid-template-columns: 200px minmax(0, 1100px); }
+.tf-webchat { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 404px); gap: 24px; align-items: start; }
+.tf-webchat-preview { position: sticky; top: 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+@media (max-width: 1240px) { .tf-webchat { grid-template-columns: minmax(0, 1fr); } .tf-webchat-preview { position: static; } }
+@media (max-width: 820px) { .tf-settings:has(.tf-webchat) { grid-template-columns: minmax(0, 1fr); } }
+/* La pagina de la agencia es clara, sea cual sea el tema del panel. */
+.tf-webchat-page { display: flex; flex-direction: column; gap: 14px; padding: 16px; border-radius: var(--radius-xl); background: #e9eee9; color: #17211b; }
+.tf-webchat-off { align-self: stretch; margin: 0; font: 500 14px/20px var(--font-sans); text-align: center; }
+.tf-webchat-frame { width: 100%; max-width: 372px; height: 560px; overflow: hidden; border-radius: 20px; box-shadow: 0 16px 48px rgba(12, 28, 20, .28); }
+.tf-webchat-button { display: inline-flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 22px 0 18px; border-radius: 28px; font: 600 16px/20px system-ui, sans-serif; }
+.tf-swatch { width: 36px; height: 36px; border: 3px solid var(--surface-1); border-radius: 50%; outline: 1px solid var(--border-strong); cursor: pointer; }
+.tf-swatch[aria-pressed="true"] { outline: 2px solid var(--text); }
+.tf-swatch:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.tf-swatch-custom { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; font: 400 13px/20px var(--font-sans); color: var(--text-2); cursor: pointer; }
+.tf-swatch-custom input { width: 36px; height: 28px; padding: 0; border: 0; background: none; cursor: pointer; }
+.tf-check-row { display: flex; align-items: center; gap: 10px; min-height: 36px; font: 400 14px/20px var(--font-sans); cursor: pointer; }
+.tf-check-row input { width: 16px; height: 16px; flex: none; accent-color: var(--accent); }
+.tf-check-row:has(input:disabled) { color: var(--text-3); cursor: not-allowed; }
+.tf-code { display: block; padding: 14px; border-radius: var(--radius-lg); border: 1px solid var(--border); background: var(--bg); font-size: 13px; line-height: 20px; overflow-wrap: anywhere; }

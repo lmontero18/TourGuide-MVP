@@ -297,13 +297,14 @@ export function useConversations(
       .on(
         'postgres_changes',
         // Contacto marcado como negocio / cliente (por la IA o una persona):
-        // la conversacion cambia de pestaña sin recargar.
+        // la conversacion cambia de pestaña sin recargar. Tambien el nombre: un
+        // visitante de la pagina web deja de ser "Visitante 4821" al decirlo.
         { event: 'UPDATE', schema: 'public', table: 'contacts', filter: `org_id=eq.${orgId}` },
         (payload) => {
           const row = payload.new as { id: string; kind: string | null; name: string | null }
           const kind: ContactKind = row.kind === 'business' ? 'business' : 'customer'
-          if (!listRef.current.some((c) => c.contactId === row.id && c.contactKind !== kind)) return
-          commit(listRef.current.map((c) => (c.contactId === row.id ? { ...c, contactKind: kind } : c)))
+          if (!listRef.current.some((c) => c.contactId === row.id && (c.contactKind !== kind || c.contactName !== row.name))) return
+          commit(listRef.current.map((c) => (c.contactId === row.id ? { ...c, contactKind: kind, contactName: row.name } : c)))
         }
       )
       .on(

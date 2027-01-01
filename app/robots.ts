@@ -18,6 +18,7 @@ export default function robots(): MetadataRoute.Robots {
         '/tours',
         '/templates',
         '/dashboard',
+        '/web-chat',
       ],
     },
     sitemap: absoluteUrl('/sitemap.xml'),

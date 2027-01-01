@@ -7,7 +7,7 @@ import { queryKeys } from '@/lib/query/keys'
 import type { Lead, LeadDetails, LeadStatus } from '@/types'
 
 export interface LeadWithContact extends Lead {
-  contact: { name: string | null; phone: string } | null
+  contact: { name: string | null; phone: string | null; channel: string } | null
 }
 
 export interface LeadPatch {
@@ -20,7 +20,7 @@ export interface LeadPatch {
 type PatchResult = { ok: true } | { ok: false; error: string }
 
 const LEAD_SELECT =
-  'id, org_id, contact_id, conversation_id, tour_interest, status, metadata, summary, next_step, intent, locked_fields, amount, currency, extracted_at, closed_at, created_at, updated_at, contact:contacts(name, phone)'
+  'id, org_id, contact_id, conversation_id, tour_interest, status, metadata, summary, next_step, intent, locked_fields, amount, currency, extracted_at, closed_at, created_at, updated_at, contact:contacts(name, phone, channel)'
 
 // Los cerrados (reservado/perdido) se muestran hasta 60 dias; los abiertos, todos.
 const CLOSED_WINDOW_DAYS = 60

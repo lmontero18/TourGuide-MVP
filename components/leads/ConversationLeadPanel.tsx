@@ -7,11 +7,13 @@ import { useContactLeads, type ConversationLead, type LeadPatch, type LeadWithCo
 import type { LeadField, LeadStatus } from "@/types";
 import { FICHA_FIELDS, STAGES, STAGE_COLOR, STAGE_KEY, TEMPERATURE, TEMP_KEY, formatMoney, isCurrentLead, showsTemperature, timeAgo } from "./leadMeta";
 import type { LucideIcon } from "lucide-react";
-import { ArrowRight, Banknote, Calendar, Check, ChevronDown, Clock, Copy, Globe, HeartHandshake, Languages, Mail, MapPin, Map as MapIcon, MessageSquare, Sparkles, User, Users, X } from "lucide-react";
+import { ArrowRight, Banknote, Calendar, Check, ChevronDown, Clock, Copy, Globe, HeartHandshake, Languages, Mail, MapPin, Map as MapIcon, MessageSquare, Phone, Sparkles, User, Users, X } from "lucide-react";
 import { Alert, Button, ButtonLink, Icon, StageChip, TempChip } from "@/components/ui/tourfy";
 import { useDismiss } from "@/hooks/useDismiss";
 import { formatPhone } from "@/lib/utils";
 import { phoneCountry } from "@/lib/phone/country";
+import { WEB_CHANNEL } from "@/lib/webchat/config";
+import ChannelIcon from "@/components/conversations/ChannelIcon";
 import CountryFlag from "@/components/conversations/CountryFlag";
 import { formatQuote, groupCount, parseQuote, suggestAmount, type SuggestedAmount } from "@/lib/leads/quoteAmount";
 import { cleanText } from "@/lib/leads/emptyValue";
@@ -37,6 +39,8 @@ const TRIP_FIELDS = PANEL_ORDER.filter((f) => (FICHA_FIELDS as LeadField[]).incl
 // Ficha simple de Starter (CODE-203): el nombre y el telefono van arriba.
 // Datos para reservar (flag leadContact): van en su propia seccion.
 const CONTACT_FIELDS: LeadField[] = ["full_name", "email", "country"];
+// Chat web: es lo unico que hay para contactarlo.
+const WEB_CONTACT_FIELDS: LeadField[] = ["full_name", "email", "phone", "country"];
 const SIMPLE_FIELDS = TRIP_FIELDS.filter((f) => f === "tour_interest" || f === "travel_date" || f === "group_size");
 
 function fieldValue(lead: LeadWithContact, key: LeadField): string {
@@ -59,6 +63,7 @@ const FIELD_ICON: Partial<Record<LeadField, LucideIcon>> = {
   full_name: User,
   email: Mail,
   country: Globe,
+  phone: Phone,
 };
 
 // Texto que se lee como texto y se edita con un clic. Al guardarlo queda
@@ -428,6 +433,7 @@ export function LeadSidePanel({ lead, update, refresh, contactName, contactPhone
           )}
           {lead && (
             <div className="tf-row">
+              {lead.contact?.channel === WEB_CHANNEL && <ChannelIcon channel={WEB_CHANNEL} variant="pill" />}
               <PanelStage lead={lead} update={update} />
               {lead.intent && showsTemperature(lead.status) && <TempChip temp={TEMP_KEY[lead.intent]}>{tTemp(TEMPERATURE[lead.intent].key)}</TempChip>}
             </div>
@@ -503,7 +509,8 @@ function PanelBody({ lead, update, refresh, stale, focusAmount }: Pick<Conversat
     void run({ status: "converted" }).then((ok) => ok && celebrate());
   };
 
-  const withContact = hasFeature(featureFlags, "leadContact");
+  const web = lead.contact?.channel === WEB_CHANNEL;
+  const withContact = web || hasFeature(featureFlags, "leadContact");
   const fields = (simple ? SIMPLE_FIELDS : TRIP_FIELDS).flatMap((f): LeadField[] => (f === "travel_date" && withContact ? [f, "travel_time"] : [f]));
   // Precio por persona × grupo, para no sacar la calculadora.
   const quote = parseQuote(fieldValue(lead, "quote"));
@@ -569,7 +576,7 @@ function PanelBody({ lead, update, refresh, stale, focusAmount }: Pick<Conversat
         <div className="tf-panel-sec">
           <div className="tf-panel-sec-title">{tp("customer")}</div>
           <dl className="tf-dl">
-            {CONTACT_FIELDS.map((f) => (
+            {(web ? WEB_CONTACT_FIELDS : CONTACT_FIELDS).map((f) => (
               <Fragment key={`${f}-${fieldValue(lead, f)}`}>
                 <dt>
                   <Icon icon={FIELD_ICON[f]!} small />

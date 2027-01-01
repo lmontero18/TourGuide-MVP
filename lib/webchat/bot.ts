@@ -1,0 +1,211 @@
+import 'server-only'
+import OpenAI from 'openai'
+import type { ChatCompletionMessageParam, ChatCompletionTool } from 'openai/resources/chat/completions'
+import type { SupabaseClient } from '@supabase/supabase-js'
+import * as Sentry from '@sentry/nextjs'
+import type { Logger } from '@/lib/logger'
+import { handOffToTeam } from '@/lib/bot/handOff'
+import { detectLanguage } from '@/lib/bot/language'
+import { pendingFromCustomer, teamChatNote, type PendingMessage } from '@/lib/bot/pending'
+import { promisesTeam } from '@/lib/bot/promisesTeam'
+import { loadSystemPrompt } from '@/lib/bot/promptContext'
+import { sanitizeReply } from '@/lib/bot/sanitizeReply'
+import { PICKUPS_TOOL, TRANSFER_TOOL } from '@/lib/bot/tools'
+import { refreshLead } from '@/lib/leads/sync'
+import { lookupOrgPickup } from '@/lib/pickups/orgLookup'
+import { asksContact, WEB_CHANNEL, type WebLang } from './config'
+
+// El bot de la agencia en su pagina. Mismo prompt, modelo y herramientas que en
+// WhatsApp, pero sin n8n: ese flujo manda la respuesta por Meta y junta
+// mensajes 15 s, y aca el visitante esta mirando la pantalla.
+
+// El del nodo "OpenAI Chat Model" de n8n/workflows/prod.json.
+const MODEL = process.env.WEB_CHAT_MODEL || 'gpt-5.4-mini'
+const MAX_STEPS = 5
+const HISTORY = 30
+
+let client: OpenAI | null = null
+function openai(): OpenAI {
+  const apiKey = process.env.OPENAI_API_KEY
+  if (!apiKey) throw new Error('OPENAI_API_KEY no está configurada')
+  client ??= new OpenAI({ apiKey, timeout: 25_000, maxRetries: 1 })
+  return client
+}
+
+// Va despues de las reglas de WhatsApp (lib/bot/limits.ts) y cambia dos: aca no
+// hay un telefono para contestarle despues, asi que el correo hay que pedirlo.
+const WEB_NOTE =
+  `## ESTE CHAT ES EN LA PAGINA WEB DE LA AGENCIA\n` +
+  `El cliente no te escribe por WhatsApp: escribe en el chat de la pagina web de la agencia, que ya lo saludo. No saludes de nuevo ni digas que esto es WhatsApp.\n` +
+  `No tienes su telefono ni su correo. Si cierra la pagina, el equipo solo puede contestarle si dejo un correo o un WhatsApp. Por eso, aqui cambia como lo pasas con el equipo:\n` +
+  `- Cuando haya que pasarlo con el equipo y todavia no dio su correo ni su WhatsApp, NO uses transfer_to_human todavia: pidele en una frase corta su nombre y su correo (o su WhatsApp, si prefiere) para que el equipo le conteste. ` +
+  `Ejemplo: "Claro, te paso con el equipo para eso. ¿Me dejas tu nombre y tu correo, o tu WhatsApp, para que te contesten?"\n` +
+  `- En cuanto los de, usa transfer_to_human. Si no quiere darlos, responde otra cosa o ya se los pediste una vez, usa transfer_to_human igual: no insistas.\n` +
+  `- Si ya los dio en esta conversacion, no los pidas otra vez: usa transfer_to_human.\n` +
+  `- Fuera de eso no le pidas correo ni telefono, salvo que esten en DATOS PARA RESERVAR.\n` +
+  `Esto manda sobre "No pidas correo" y sobre pasarlo en ese mismo mensaje.`
+
+const FALLBACK: Record<WebLang, string> = {
+  es: 'Gracias por escribirnos. Ya le paso tu consulta a alguien del equipo. ¿Me dejas tu nombre y tu correo, o tu WhatsApp, para que te contesten?',
+  en: "Thanks for your message! I'm passing your question to someone on our team. Could you leave your name and email, or your WhatsApp, so they can reply?",
+}
+
+interface Chat {
+  orgId: string
+  conversationId: string
+  contactId: string
+  lang: WebLang
+}
+
+interface Turn {
+  id: string
+  role: string
+  content: string
+  created_at: string
+}
+
+async function recentMessages(service: SupabaseClient, conversationId: string): Promise<Turn[]> {
+  const { data, error } = await service
+    .from('messages')
+    .select('id, role, content, created_at')
+    .eq('conversation_id', conversationId)
+    .order('created_at', { ascending: false })
+    .limit(HISTORY)
+  if (error) throw new Error(`web chat history failed: ${error.message}`)
+  return data ?? []
+}
+
+// Responde lo que el visitante dejo pendiente. Si escribe otra cosa mientras el
+// modelo piensa, esta respuesta se descarta y contesta la llamada de ese
+// mensaje, con todo junto. Nunca lanza.
+export async function answerWebChat(service: SupabaseClient, chat: Chat, log: Logger): Promise<void> {
+  const bindings = { org_id: chat.orgId, conversation_id: chat.conversationId }
+  try {
+    const recent = await recentMessages(service, chat.conversationId)
+    const pending = pendingFromCustomer(recent as PendingMessage[])
+    if (pending.length === 0) return
+    const newest = recent[0].id
+    const content = pending.map((m) => m.content).join('\n').slice(0, 8192)
+    const detected = detectLanguage(content)
+    const lang: WebLang = detected ? (detected === 'es' ? 'es' : 'en') : chat.lang
+
+    let reply: string | null = null
+    let transfer = false
+    try {
+      const answer = await ask(service, chat, content, recent, log)
+      transfer = answer.transfer
+      reply = sanitizeReply(answer.text, lang === 'en')
+      if (!reply) log.warn('web bot reply blocked', { ...bindings, raw: answer.text.slice(0, 300) })
+    } catch (error) {
+      log.error('web bot failed', { error, ...bindings })
+      Sentry.captureException(error, { tags: { route: 'webchat/bot', org_id: chat.orgId }, extra: bindings })
+    }
+    if (!reply) {
+      reply = FALLBACK[lang]
+      transfer = true
+    }
+
+    // Alguien la tomo, o el visitante siguio escribiendo.
+    const [{ data: conv }, { data: last }] = await Promise.all([
+      service.from('conversations').select('bot_active').eq('id', chat.conversationId).maybeSingle(),
+      service
+        .from('messages')
+        .select('id')
+        .eq('conversation_id', chat.conversationId)
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle(),
+    ])
+    if (!conv?.bot_active) return
+    if (last?.id !== newest && !transfer) return
+
+    const { error: insertError } = await service.from('messages').insert({
+      conversation_id: chat.conversationId,
+      role: 'assistant',
+      content: reply,
+      from_bot: true,
+      channel: WEB_CHANNEL,
+    })
+    if (insertError) throw new Error(`web bot reply insert failed: ${insertError.message}`)
+    await service.from('conversations').update({ last_message_at: new Date().toISOString() }).eq('id', chat.conversationId)
+
+    // Mismo seguro que save-bot-reply: si prometio al equipo, se pasa. Menos
+    // cuando esta pidiendo el correo para pasarlo despues.
+    if (transfer || (promisesTeam(reply) && !asksContact(reply))) {
+      const { error } = await handOffToTeam(
+        service,
+        { id: chat.conversationId, org_id: chat.orgId, contact_id: chat.contactId },
+        log,
+        'webchat/bot'
+      )
+      if (!error) return
+    }
+    await refreshLead(service, chat.conversationId)
+  } catch (error) {
+    // El cron de "sin respuesta" lo pasa al equipo a los 2 min.
+    log.error('answerWebChat failed', { error, ...bindings })
+    Sentry.captureException(error, { tags: { route: 'webchat/bot', org_id: chat.orgId }, extra: bindings })
+  }
+}
+
+async function ask(
+  service: SupabaseClient,
+  chat: Chat,
+  content: string,
+  recent: Turn[],
+  log: Logger
+): Promise<{ text: string; transfer: boolean }> {
+  const { systemPrompt, pickupsPro } = await loadSystemPrompt(
+    service,
+    {
+      orgId: chat.orgId,
+      conversationId: chat.conversationId,
+      contactName: null,
+      content,
+      chatNote: teamChatNote(recent as PendingMessage[]),
+      channelNote: WEB_NOTE,
+      greeted: true,
+    },
+    log
+  )
+  const messages: ChatCompletionMessageParam[] = [
+    { role: 'system', content: systemPrompt },
+    ...[...recent].reverse().map((m): ChatCompletionMessageParam => ({
+      role: m.role === 'user' ? 'user' : 'assistant',
+      content: m.content,
+    })),
+  ]
+  const tools: ChatCompletionTool[] = pickupsPro ? [TRANSFER_TOOL, PICKUPS_TOOL] : [TRANSFER_TOOL]
+
+  let transfer = false
+  for (let step = 0; step < MAX_STEPS; step++) {
+    const res = await openai().chat.completions.create({ model: MODEL, messages, tools })
+    const msg = res.choices[0]?.message
+    if (!msg?.tool_calls?.length) return { text: msg?.content ?? '', transfer }
+    messages.push(msg)
+    for (const call of msg.tool_calls) {
+      let output: unknown = { ok: true }
+      if (call.type === 'function' && call.function.name === TRANSFER_TOOL.function.name) {
+        transfer = true
+      } else if (call.type === 'function' && call.function.name === PICKUPS_TOOL.function.name) {
+        const args = parseArgs(call.function.arguments)
+        output = await lookupOrgPickup(service, chat.orgId, args.tour, args.hotel)
+      } else {
+        output = { error: 'unknown tool' }
+      }
+      messages.push({ role: 'tool', tool_call_id: call.id, content: JSON.stringify(output) })
+    }
+  }
+  return { text: '', transfer }
+}
+
+function parseArgs(raw: string): { tour: string | null; hotel: string | null } {
+  let args: Record<string, unknown> = {}
+  try {
+    args = JSON.parse(raw || '{}') as Record<string, unknown>
+  } catch {
+    // Argumentos mal armados: sin tour ni hotel devuelve la lista de hoteles.
+  }
+  const text = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, 200) : null)
+  return { tour: text(args.tour), hotel: text(args.hotel) }
+}

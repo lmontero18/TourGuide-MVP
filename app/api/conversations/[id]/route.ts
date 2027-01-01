@@ -47,6 +47,9 @@ const assignSchema = z.object({ assign_to: z.string().uuid().nullable() })
 
 const patchSchema = z.union([controlSchema, statusSchema, assignSchema])
 
+// Al devolver un chat web, el bot contesta en after() (answerPending).
+export const maxDuration = 90
+
 const log = createLogger({ route: 'conversations/[id]' })
 
 // Nombre visible de un miembro: full_name o la parte local del email.

@@ -21,6 +21,7 @@ const FIELDS: [keyof LeadDetails, string][] = [
   ['full_name', 'Nombre completo'],
   ['email', 'Correo'],
   ['country', 'Pais'],
+  ['phone', 'Telefono'],
 ]
 
 export function leadContext(lead: LeadCard | null): string {
