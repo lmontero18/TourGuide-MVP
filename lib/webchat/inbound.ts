@@ -22,8 +22,10 @@ import { createSession, type WebSession } from './session'
 // Chats nuevos por agencia y hora. Muy por encima de una pagina con mucha
 // visita; frena a quien abre chats en bucle para gastar IA.
 const NEW_CHATS_PER_HOUR = 60
-// La gente manda varios mensajes cortos seguidos: se contestan juntos.
-const BUFFER_MS = 1500
+// La gente manda varios mensajes cortos seguidos: se contestan juntos. Ademas,
+// contestar al instante se siente robot: Luis pidio 5 a 6 s. A esto se suma lo
+// que tarda el modelo (unos 2 o 3 s); mientras tanto se ve "Escribiendo...".
+const BUFFER_MS = 5500
 
 export async function tooManyNewChats(service: SupabaseClient, orgId: string): Promise<boolean> {
   const { count } = await service
