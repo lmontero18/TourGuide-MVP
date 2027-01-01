@@ -18,6 +18,7 @@ export function whatsappLink(text?: string): string {
 }
 
 export const ECOTERRA_URL = "https://ecoterracostarica.com/es/";
+export const ARENAL_MUNDO_AVENTURA_URL = "https://www.arenalmundoaventura.com/";
 export const LOGIN_PATH = "/login";
 export const BLOG_PATH = "/blog";
 
@@ -131,7 +132,7 @@ export interface LandingContent {
       updated: string;
     };
   };
-  logos: { sectionLabel: string; title: string; ecoterraLabel: string; ecoterraTitle: string };
+  logos: { sectionLabel: string; title: string; ecoterraLabel: string; ecoterraTitle: string; arenalLabel: string; arenalTitle: string };
   features: {
     overline: string;
     title: string;
@@ -313,6 +314,8 @@ const es: LandingContent = {
     title: "Agencias de tours que confían en Tourfy",
     ecoterraLabel: "Ecoterra Costa Rica (abre su sitio web)",
     ecoterraTitle: "Ecoterra Costa Rica",
+    arenalLabel: "Arenal Mundo Aventura (abre su sitio web)",
+    arenalTitle: "Arenal Mundo Aventura",
   },
   features: {
     overline: "Características",
@@ -655,6 +658,8 @@ const en: LandingContent = {
     title: "Tour agencies that trust Tourfy",
     ecoterraLabel: "Ecoterra Costa Rica (opens their website)",
     ecoterraTitle: "Ecoterra Costa Rica",
+    arenalLabel: "Arenal Mundo Aventura (opens their website)",
+    arenalTitle: "Arenal Mundo Aventura",
   },
   features: {
     overline: "Features",

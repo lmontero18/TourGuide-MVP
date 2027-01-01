@@ -147,8 +147,9 @@
 .lp-logos { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 16px 40px; }
 .lp-logo { display: flex; align-items: center; gap: 10px; height: 48px; }
 a.lp-logo { border-radius: var(--radius-md); }
-a.lp-logo:hover .lp-logo-eco { background: var(--text); }
+a.lp-logo:hover .lp-logo-eco, a.lp-logo:hover .lp-logo-arenal { background: var(--text); }
 .lp-logo-eco { display: block; width: 44px; height: 54px; background: var(--text-2); transition: background .2s; -webkit-mask: url(/landing/logo-ecoterra.png) center / contain no-repeat; mask: url(/landing/logo-ecoterra.png) center / contain no-repeat; }
+.lp-logo-arenal { display: block; width: 150px; height: 44px; background: var(--text-2); transition: background .2s; -webkit-mask: url(/landing/logo-arenal-mundo-aventura.png) center / contain no-repeat; mask: url(/landing/logo-arenal-mundo-aventura.png) center / contain no-repeat; }
 
 /* Como funciona: numero del paso y etiquetas de abajo */
 .lp-step-n { align-self: flex-start; min-width: 32px; height: 32px; font-size: 14px; }

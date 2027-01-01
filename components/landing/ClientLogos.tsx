@@ -1,4 +1,4 @@
-import { ECOTERRA_URL, type LandingContent } from "@/lib/landing/content";
+import { ARENAL_MUNDO_AVENTURA_URL, ECOTERRA_URL, type LandingContent } from "@/lib/landing/content";
 
 export function ClientLogos({ c }: { c: LandingContent }) {
   const l = c.logos;
@@ -11,6 +11,9 @@ export function ClientLogos({ c }: { c: LandingContent }) {
         <div className="lp-logos">
           <a className="lp-logo" href={ECOTERRA_URL} target="_blank" rel="noopener" aria-label={l.ecoterraLabel} title={l.ecoterraTitle} style={{ height: 56 }}>
             <span className="lp-logo-eco" aria-hidden="true" />
+          </a>
+          <a className="lp-logo" href={ARENAL_MUNDO_AVENTURA_URL} target="_blank" rel="noopener" aria-label={l.arenalLabel} title={l.arenalTitle} style={{ height: 56 }}>
+            <span className="lp-logo-arenal" aria-hidden="true" />
           </a>
         </div>
       </div>
