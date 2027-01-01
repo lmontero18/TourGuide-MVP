@@ -20,6 +20,8 @@ Leads, métricas). Solo Pro: `hasWebChat()` en `lib/features.ts` (flag `webChat`
 - **No pasa por n8n.** Ese flujo manda la respuesta por Meta y espera 15 s para
   juntar mensajes. Si cambia el prompt, las herramientas o la limpieza de la
   respuesta en n8n, revisar `lib/bot/tools.ts` y `lib/bot/sanitizeReply.ts`.
+- **El bot espera 5,5 s antes de contestar** (`BUFFER_MS` en `lib/webchat/inbound.ts`):
+  se siente más natural y junta los mensajes que llegan seguidos.
 - **El visitante no tiene cuenta.** Un token al azar en su navegador abre solo su
   chat; en la base queda el sha256 (`web_chat_sessions`, solo service role).
 - **Nada se crea al abrir el chat**, recién con el primer mensaje.
