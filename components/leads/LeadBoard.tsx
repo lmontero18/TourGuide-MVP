@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Calendar, Check, Languages, MapPin, RefreshCw, Users } from "lucide-react";
+import { Calendar, Check, Globe, Languages, MapPin, RefreshCw, Users } from "lucide-react";
 import type { LeadWithContact } from "@/hooks/useLeads";
 import type { LeadStatus } from "@/types";
 import { STAGES, STAGE_COLOR, STAGE_KEY, TEMPERATURE, TEMP_KEY, formatMoney, showsTemperature, timeAgo } from "./leadMeta";
@@ -42,6 +42,7 @@ const OPEN: LeadStatus[] = ["new", "contacted", "qualified"];
 function BoardCard({ lead, selected, onSelect, onMove, history }: { lead: LeadWithContact; selected: boolean; onSelect: () => void; onMove: LeadBoardProps["onMove"]; history?: History }) {
   const t = useTranslations("dashboard.leads");
   const tp = useTranslations("dashboard.leads.panel");
+  const tChannel = useTranslations("dashboard.inbox.channels");
   const locale = useLocale();
   const m = lead.metadata ?? {};
   const date = cleanText(m.travel_date);
@@ -86,6 +87,7 @@ function BoardCard({ lead, selected, onSelect, onMove, history }: { lead: LeadWi
             {date ? <span><Icon icon={Calendar} small />{date}</span> : open && <span className="tf-missing"><Icon icon={Calendar} small />{tp("missing.travel_date")}</span>}
             {group ? <span><Icon icon={Users} small />{group}</span> : open && <span className="tf-missing"><Icon icon={Users} small />{tp("missing.group_size")}</span>}
             {lang && <span><Icon icon={Languages} small />{lang}</span>}
+            {lead.contact?.channel === "web" && <span><Icon icon={Globe} small />{tChannel("web")}</span>}
             {pickup && <span><Icon icon={MapPin} small />{pickup}</span>}
           </>
         }

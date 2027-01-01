@@ -84,6 +84,19 @@ export interface BotConfig {
   // Monedas en que cobra la agencia: [principal, segunda?]. Con dos, cada
   // precio del tour tiene monto en las dos y el bot da el de la principal.
   currencies?: string[]
+  // Chat web (flag `webChat`): como se ve el bot en la pagina de la agencia.
+  web_chat?: WebChatSettings
+}
+
+// Lo que no esta puesto sale con el valor de lib/webchat/config.ts.
+export interface WebChatSettings {
+  enabled?: boolean
+  color?: string                          // #rrggbb
+  greeting?: { es?: string; en?: string }
+  button?: { es?: string; en?: string }
+  side?: 'right' | 'left'
+  tours?: string[]                        // ids de organizations.tours, en orden
+  reply_email?: string                    // a donde llega si el cliente contesta el correo
 }
 
 export interface FAQ {
@@ -270,6 +283,8 @@ export interface LeadDetails {
   full_name?: string | null
   email?: string | null
   country?: string | null
+  // Solo en el chat web: el telefono o WhatsApp que escribio el cliente.
+  phone?: string | null
 }
 
 export type LeadField = 'tour_interest' | keyof LeadDetails | 'summary' | 'next_step'

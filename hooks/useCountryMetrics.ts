@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/client'
 import { queryKeys } from '@/lib/query/keys'
 import { periodRange } from '@/lib/metrics/periodRange'
 import { phoneCountry } from '@/lib/phone/country'
+import { WEB_CHANNEL } from '@/lib/webchat/config'
 import type { MetricsPeriod } from '@/types'
 
 export interface CountryStat {
@@ -26,7 +27,7 @@ export function useCountryMetrics(period: MetricsPeriod, enabled: boolean) {
       const { from, to } = periodRange(period)
       const { data, error } = await createClient()
         .from('leads')
-        .select('status, contacts(phone)')
+        .select('status, contacts(phone, channel)')
         .gte('created_at', from.toISOString())
         .lt('created_at', to.toISOString())
         .limit(5000)
@@ -34,6 +35,8 @@ export function useCountryMetrics(period: MetricsPeriod, enabled: boolean) {
       const byCountry = new Map<string | null, CountryStat>()
       for (const lead of data ?? []) {
         const contact = Array.isArray(lead.contacts) ? lead.contacts[0] : lead.contacts
+        // Los de la pagina web no tienen numero.
+        if (contact?.channel === WEB_CHANNEL) continue
         const country = phoneCountry(contact?.phone)
         const row = byCountry.get(country) ?? { country, leads: 0, sales: 0 }
         row.leads += 1

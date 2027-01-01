@@ -8,7 +8,7 @@
 //   pnpm eval:bot --only recogida      solo los casos cuyo id contiene "recogida"
 //   BOT_EVAL_MODEL=gpt-5.6-terra BOT_EVAL_REASONING=none pnpm eval:bot    probar otro modelo
 import OpenAI from 'openai'
-import type { ChatCompletionMessageParam, ChatCompletionTool } from 'openai/resources/chat/completions'
+import type { ChatCompletionMessageParam } from 'openai/resources/chat/completions'
 import { compilePrompt } from '@/lib/bot/compilePrompt'
 import { buildSystemPrompt } from '@/lib/bot/systemPrompt'
 import { handoffTimeNote } from '@/lib/bot/businessHours'
@@ -17,6 +17,7 @@ import { lookupPickup, pickupInstruction } from '@/lib/pickups/lookup'
 import { CASES, type EvalCase } from './cases'
 import { AGENCY, BUSINESS_HOURS, TIMEZONE, TOURS } from './fixture'
 import { promisesTeam } from '@/lib/bot/promisesTeam'
+import { PICKUPS_TOOL, TRANSFER_TOOL } from '@/lib/bot/tools'
 
 // El mismo que el nodo "OpenAI Chat Model" de n8n/workflows/prod.json.
 const MODEL = process.env.BOT_EVAL_MODEL || 'gpt-5.4-mini'
@@ -24,33 +25,6 @@ const JUDGE_MODEL = process.env.BOT_EVAL_JUDGE_MODEL || 'gpt-5.4-mini'
 // Algunos modelos solo aceptan tools con reasoning_effort 'none' (los terra, ver
 // la prueba de modelos del 14/11). Sin la variable no se manda, como en n8n.
 const REASONING = process.env.BOT_EVAL_REASONING as 'none' | 'low' | 'medium' | 'high' | undefined
-
-// Las descripciones son las de las tools de n8n (n8n/workflows/prod.json).
-const TRANSFER: ChatCompletionTool = {
-  type: 'function',
-  function: {
-    name: 'transfer_to_human',
-    description:
-      'Pasa la conversación a alguien del equipo. Úsala cuando el cliente quiera hablar con una persona, reservar o pagar, pida un tour que no está en la lista, sea una agencia u hotel, o la consulta necesite a alguien del equipo. Llámala primero, sin escribir nada todavía. Cuando te responda, escribe tu mensaje al cliente: una frase corta diciendo que lo pasas con el equipo y cuándo le van a contestar, nombrando el tema en dos o tres palabras sin repetir su pedido. Nunca menciones el nombre de esta herramienta.',
-    parameters: { type: 'object', properties: {} },
-  },
-}
-const PICKUPS: ChatCompletionTool = {
-  type: 'function',
-  function: {
-    name: 'get_pickup_times',
-    description:
-      'Recogidas en hotel. Úsala cuando el cliente pregunte a qué hora lo recogen, si recogen en su hotel o en qué hoteles recogen. Tour y hotel pueden ir vacíos. Sigue el campo "instruction" de la respuesta.',
-    parameters: {
-      type: 'object',
-      properties: {
-        tour: { type: 'string', description: 'Nombre del tour; vacío si el cliente no lo dijo' },
-        hotel: { type: 'string', description: 'Hotel o zona donde se hospeda el cliente; vacío si no lo dijo' },
-      },
-      required: ['tour', 'hotel'],
-    },
-  },
-}
 
 // Reglas que valen para todas las respuestas.
 const GLOBAL_CHECKS: { name: string; test: (reply: string, transferred: boolean) => boolean }[] = [
@@ -107,7 +81,7 @@ async function runOnce(c: EvalCase): Promise<RunResult> {
     ...(c.history ?? []),
     { role: 'user', content: c.message },
   ]
-  const tools = [TRANSFER, ...(pickups?.plan === 'pro' ? [PICKUPS] : [])]
+  const tools = [TRANSFER_TOOL, ...(pickups?.plan === 'pro' ? [PICKUPS_TOOL] : [])]
   const called: string[] = []
 
   let reply = ''

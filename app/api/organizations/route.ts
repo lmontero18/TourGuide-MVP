@@ -4,7 +4,10 @@ import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 import { compilePrompt, type CompilePromptInput } from '@/lib/bot/compilePrompt'
 import { BOOKING_FORM_MAX } from '@/lib/bot/limits'
+import { HEX_COLOR, WEB_BUTTON_MAX, WEB_GREETING_MAX, WEB_TOURS_MAX } from '@/lib/webchat/config'
 import { checkPromptBudget } from '@/lib/bot/promptBudget'
+import { hasWebChat } from '@/lib/features'
+import { getOrgFeatureFlags } from '@/lib/supabase/queries/organizations'
 import { createLogger } from '@/lib/logger'
 import { dedupeBusiness, dedupeFaqs, dedupeTours } from '@/lib/knowledge/dedupe'
 import type { BotConfig, BotTone, BusinessSection, FAQ, KnowledgeEdits, KnowledgeSection, Tour } from '@/types'
@@ -92,6 +95,22 @@ const weeklyBusinessHoursSchema = z.object({
   days: z.array(businessHoursRangeSchema.nullable()).length(7).optional(),
 })
 
+const webChatText = (max: number) =>
+  z.object({ es: z.string().trim().max(max).optional(), en: z.string().trim().max(max).optional() }).strict()
+
+const webChatSchema = z
+  .object({
+    enabled: z.boolean(),
+    color: z.string().regex(HEX_COLOR),
+    greeting: webChatText(WEB_GREETING_MAX),
+    button: webChatText(WEB_BUTTON_MAX),
+    side: z.enum(['right', 'left']),
+    tours: z.array(z.string().min(1).max(64)).max(WEB_TOURS_MAX),
+    reply_email: z.union([z.literal(''), z.email().max(160)]),
+  })
+  .partial()
+  .strict()
+
 const botConfigSchema = z.object({
   timezone: z.string().min(1).max(64).optional(),
   business_hours: weeklyBusinessHoursSchema.optional(),
@@ -104,6 +123,7 @@ const botConfigSchema = z.object({
   partners_are_customers: z.boolean().optional(),
   currencies: z.array(z.string().trim().regex(/^[A-Z]{3}$/)).min(1).max(2)
     .refine((c) => new Set(c).size === c.length).optional(),
+  web_chat: webChatSchema.optional(),
 }).strict()
 
 // Las FAQs se persisten como [{question, answer}] (formato que lee N8N para RAG).
@@ -176,6 +196,9 @@ export async function PATCH(request: NextRequest) {
   // Solo el admin guarda: configuracion y tambien Tours y preguntas (CODE-200).
   if (profile.role !== 'admin') {
     return NextResponse.json({ error: t('adminOnly') }, { status: 403 })
+  }
+  if (parsed.data.bot_config?.web_chat && !hasWebChat(await getOrgFeatureFlags(profile.org_id))) {
+    return NextResponse.json({ error: t('forbidden') }, { status: 403 })
   }
   const knowledgeOnly = Object.keys(parsed.data).every((key) => (KNOWLEDGE_KEYS as readonly string[]).includes(key))
   const editor = profile.full_name?.trim() || profile.email

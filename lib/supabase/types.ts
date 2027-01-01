@@ -180,7 +180,7 @@ export type Database = {
           last_seen_at: string | null
           name: string | null
           org_id: string
-          phone: string
+          phone: string | null
           updated_at: string
         }
         Insert: {
@@ -194,7 +194,7 @@ export type Database = {
           last_seen_at?: string | null
           name?: string | null
           org_id: string
-          phone: string
+          phone?: string | null
           updated_at?: string
         }
         Update: {
@@ -208,7 +208,7 @@ export type Database = {
           last_seen_at?: string | null
           name?: string | null
           org_id?: string
-          phone?: string
+          phone?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -1114,6 +1114,64 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "users_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      web_chat_sessions: {
+        Row: {
+          contact_id: string
+          conversation_id: string
+          created_at: string
+          id: string
+          lang: string
+          last_seen_at: string | null
+          org_id: string
+          source: string
+          token_hash: string
+        }
+        Insert: {
+          contact_id: string
+          conversation_id: string
+          created_at?: string
+          id?: string
+          lang?: string
+          last_seen_at?: string | null
+          org_id: string
+          source?: string
+          token_hash: string
+        }
+        Update: {
+          contact_id?: string
+          conversation_id?: string
+          created_at?: string
+          id?: string
+          lang?: string
+          last_seen_at?: string | null
+          org_id?: string
+          source?: string
+          token_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "web_chat_sessions_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "web_chat_sessions_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "web_chat_sessions_org_id_fkey"
             columns: ["org_id"]
             isOneToOne: false
             referencedRelation: "organizations"

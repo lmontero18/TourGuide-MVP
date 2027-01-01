@@ -15,10 +15,12 @@ import { useConversationLead } from "@/hooks/useLeads";
 import { useConversationsContext } from "@/components/providers/ConversationsProvider";
 import { cleanText } from "@/lib/leads/emptyValue";
 import { isCurrentLead } from "@/components/leads/leadMeta";
+import { findEmail, WEB_CHANNEL } from "@/lib/webchat/config";
 
 export default function ConversationDetailPage() {
   const params = useParams();
   const t = useTranslations("dashboard.chat");
+  const tChannel = useTranslations("dashboard.inbox.channels");
   const id = params.id as string;
   const { data: conv, isPending, isError } = useConversationDetail(id);
   const conversationLead = useConversationLead(id);
@@ -45,6 +47,10 @@ export default function ConversationDetailPage() {
     );
   }
   const contactPhone = conv.contact?.phone ?? "";
+  // La lista lo trae al dia por realtime (un visitante que dijo su nombre).
+  const contactName = item?.contactName ?? conv.contact?.name ?? null;
+  // El visitante de la pagina no tiene telefono: en su lugar, de donde llego.
+  const contactLine = conv.contact?.channel === WEB_CHANNEL ? tChannel("web") : contactPhone;
   const lead = conversationLead.lead;
   const tour = lead && isCurrentLead(lead, item?.lastMessageIso ?? null) ? cleanText(lead.tour_interest) : null;
   return (
@@ -53,19 +59,20 @@ export default function ConversationDetailPage() {
         <ChatWindow
           key={conv.id}
           conversationId={conv.id}
-          contactName={conv.contact?.name ?? null}
+          contactName={contactName}
           contactPhone={contactPhone}
           initialBotActive={conv.bot_active}
           initialStatus={conv.status}
           initialAssignee={toAssignee(conv.assigned_agent)}
           leadButton={business ? undefined : <ConversationLeadButton {...conversationLead} className={showPanel ? "tf-conv-wide-hide" : ""} />}
-          subtitle={preview && tour ? `${tour} · ${contactPhone}` : undefined}
+          subtitle={preview && tour ? `${tour} · ${contactLine}` : contactLine}
           channel={preview ? conv.contact?.channel : undefined}
+          contactEmail={findEmail(lead?.metadata?.email)}
           contactKind={contactKind}
           insight={
             preview ? (
               <ChatInsight
-                className={showPanel && !business ? "tf-conv-wide-hide" : undefined} key={conv.id} lead={conversationLead.lead} item={item} contactName={conv.contact?.name ?? null} />
+                className={showPanel && !business ? "tf-conv-wide-hide" : undefined} key={conv.id} lead={conversationLead.lead} item={item} contactName={contactName} />
             ) : undefined
           }
         />
@@ -74,7 +81,7 @@ export default function ConversationDetailPage() {
         <ConversationLeadPanel
           key={conv.id}
           {...conversationLead}
-          contactName={conv.contact?.name ?? null}
+          contactName={contactName}
           contactPhone={contactPhone}
           lastMessageIso={item?.lastMessageIso ?? null}
         />

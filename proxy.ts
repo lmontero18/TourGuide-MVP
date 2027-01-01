@@ -3,7 +3,9 @@ import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import createIntlMiddleware from 'next-intl/middleware'
 import { hasFeature, type OrgFeatureFlags } from '@/lib/features'
+import { WEB_CHAT_LANG_HEADER } from '@/i18n/config'
 import { isPublicPath, routing } from '@/i18n/routing'
+import { webLang } from '@/lib/webchat/config'
 
 // Solo admins: los agentes atienden conversaciones, no configuran la agencia
 // (CLAUDE.md > Auth y roles). Las API routes validan el rol por su cuenta;
@@ -27,6 +29,14 @@ const intlMiddleware = createIntlMiddleware(routing)
 export async function proxy(request: NextRequest) {
   if (isPublicPath(request.nextUrl.pathname)) {
     return intlMiddleware(request)
+  }
+
+  // Chat de la pagina de la agencia: sin sesion, y en el idioma que dice la URL
+  // (i18n/request.ts le manda solo los textos que usa).
+  if (request.nextUrl.pathname.startsWith('/web-chat/')) {
+    const headers = new Headers(request.headers)
+    headers.set(WEB_CHAT_LANG_HEADER, webLang(request.nextUrl.searchParams.get('lang')))
+    return NextResponse.next({ request: { headers } })
   }
 
   const ctx = createMiddlewareClient(request)
@@ -106,6 +116,8 @@ export const config = {
   matcher: [
     // Sitio publico (i18n/routing.ts > isPublicPath)
     '/', '/(en|es)', '/(en|es)/:path*', '/blog', '/blog/:path*', '/terms', '/privacy', '/data-deletion',
+    // Chat web de las agencias
+    '/web-chat/:path*',
     // Panel
     '/dashboard/:path*', '/login', '/register', '/onboarding', '/conversations/:path*', '/leads/:path*', '/bookings/:path*', '/metrics/:path*', '/settings/:path*', '/tours/:path*', '/templates/:path*'],
 }

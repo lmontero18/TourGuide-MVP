@@ -5,14 +5,18 @@ import { createServiceClient } from '@/lib/supabase/server'
 import { sendTextMessage } from '@/lib/whatsapp/client'
 import { createLogger } from '@/lib/logger'
 import { refreshLead } from '@/lib/leads/sync'
-import { prepareAgentSend, sendErrorResponse } from '@/lib/conversations/agentSend'
+import { prepareTextSend, sendErrorResponse } from '@/lib/conversations/agentSend'
+import { emailTeamReply } from '@/lib/webchat/emailReply'
 import { trackUsage } from '@/lib/usage/server'
+
+// Chat web: emailTeamReply espera en after() antes de mandar el correo.
+export const maxDuration = 90
 
 const log = createLogger({ route: 'conversations/[id]/messages' })
 
 const sendSchema = z.object({
   content: z.string().trim().min(1).max(4096),
-  // Quien esta atendiendo (flag attendants): lo chequea prepareAgentSend.
+  // Quien esta atendiendo (flag attendants): lo chequea prepareTextSend.
   attendantId: z.string().uuid().nullish(),
 })
 
@@ -28,17 +32,20 @@ export async function POST(
     return NextResponse.json({ error: t('invalidInput') }, { status: 400 })
   }
 
-  const prep = await prepareAgentSend(id, t, parsed.data.attendantId)
+  const prep = await prepareTextSend(id, t, parsed.data.attendantId)
   if (!prep.ok) return prep.response
-  const { supabase, userId, orgId, to, phoneNumberId, token, attendantId } = prep.ctx
+  const { supabase, userId, orgId, channel, attendantId } = prep.ctx
 
   // wamid de Meta: el webhook lo usa para marcar entregado / leido / fallido.
   let wamid: string | null = null
-  try {
-    const sent = await sendTextMessage(phoneNumberId, token, to, parsed.data.content)
-    wamid = sent.messages?.[0]?.id ?? null
-  } catch (err) {
-    return sendErrorResponse(err, orgId, t, log)
+  if (prep.ctx.channel === 'whatsapp') {
+    const { phoneNumberId, token, to } = prep.ctx
+    try {
+      const sent = await sendTextMessage(phoneNumberId, token, to, parsed.data.content)
+      wamid = sent.messages?.[0]?.id ?? null
+    } catch (err) {
+      return sendErrorResponse(err, orgId, t, log)
+    }
   }
 
   const nowIso = new Date().toISOString()
@@ -50,6 +57,7 @@ export async function POST(
       role: 'agent',
       content: parsed.data.content,
       from_bot: false,
+      channel,
       wa_message_id: wamid,
       delivery_status: wamid ? 'sent' : null,
       sender_id: userId,
@@ -70,6 +78,11 @@ export async function POST(
 
   // Lo que el agente acuerda (montos, fechas) tambien va a la ficha del lead.
   after(async () => refreshLead(await createServiceClient(), id))
+
+  // Si el visitante cerro la pagina, le llega por correo.
+  if (channel === 'web') {
+    after(async () => emailTeamReply(await createServiceClient(), { orgId, conversationId: id, messageId: msg.id }, log))
+  }
 
   trackUsage({ orgId, userId, event: 'message_sent', props: { kind: 'text' }, userAgent: request.headers.get('user-agent') })
   return NextResponse.json({ success: true, message: msg })

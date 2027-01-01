@@ -1,5 +1,6 @@
 "use client";
 
+import ChannelIcon from "@/components/conversations/ChannelIcon";
 import CountryFlag from "@/components/conversations/CountryFlag";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -12,7 +13,7 @@ import { useConversationsContext } from "@/components/providers/ConversationsPro
 import type { ConversationListItem } from "@/hooks/useConversations";
 import { STAGE_KEY, TEMPERATURE, TEMP_KEY, formatMoney, isCurrentLead } from "@/components/leads/leadMeta";
 import { Bot, Clock } from "lucide-react";
-import { Avatar, Badge, Chip, SearchInput, StageChip, TempChip } from "@/components/ui/tourfy";
+import { Avatar, Badge, Chip, SearchInput, Segmented, StageChip, TempChip } from "@/components/ui/tourfy";
 import { noticeText, parseReaction } from "@/lib/whatsapp/placeholders";
 import { track } from "@/lib/usage/client";
 import { hasFeature } from "@/lib/features";
@@ -27,6 +28,7 @@ import { hasFeature } from "@/lib/features";
 type Tab = "toAnswer" | "mine" | "business" | "all";
 const BASE_TABS: Tab[] = ["toAnswer", "mine", "all"];
 const BUSINESS_TABS: Tab[] = ["toAnswer", "mine", "business", "all"];
+type Channel = "all" | "whatsapp" | "web";
 const DAY_MS = 86_400_000;
 const HOUR_MS = 3_600_000;
 
@@ -105,6 +107,10 @@ export default function InboxList({ activeId }: { activeId?: string }) {
   const tab: Tab = businessView ? "business" : clientTab;
   const base = businessView ? "/conversations/business" : "/conversations";
   const [search, setSearch] = useState("");
+  // Con un solo canal (sin chat web) la bandeja no cambia: ni filtro ni iconos.
+  const channels = useMemo(() => conversations.some((c) => c.channel === "web"), [conversations]);
+  const [pickedChannel, setChannel] = useState<Channel>("all");
+  const channel: Channel = channels ? pickedChannel : "all";
   // "Ahora" se mueve cada minuto para que los "Esperando X" avancen solos.
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -134,6 +140,7 @@ export default function InboxList({ activeId }: { activeId?: string }) {
     const q = search.trim().toLowerCase();
     const list = conversations.filter((c) => {
       if (!inTab[tab](c)) return false;
+      if (channel !== "all" && c.channel !== channel) return false;
       if (!q) return true;
       const lead = leadByConversation.get(c.id);
       return (
@@ -148,7 +155,7 @@ export default function InboxList({ activeId }: { activeId?: string }) {
     // primero los que esperan respuesta, porque no tiene pestaña "Por responder".
     if (tab === "business") return [...list.filter(isWaiting), ...list.filter((c) => !isWaiting(c))];
     return list;
-  }, [conversations, tab, search, leadByConversation, inTab]);
+  }, [conversations, tab, channel, search, leadByConversation, inTab]);
 
   const isLoading = authLoading || loading;
   const tTemp = useTranslations("dashboard.leads.temperature");
@@ -188,6 +195,17 @@ export default function InboxList({ activeId }: { activeId?: string }) {
           })}
         </div>
         )}
+        {channels && (
+          <Segmented
+            label={t("channelLabel")}
+            value={channel}
+            onChange={(next) => {
+              setChannel(next);
+              track("inbox_filter", { filter: `channel_${next}` });
+            }}
+            options={(["all", "whatsapp", "web"] as const).map((value) => ({ value, label: t(`channels.${value}`) }))}
+          />
+        )}
         <SearchInput
           label={t("searchLabel")}
           value={search}
@@ -225,10 +243,11 @@ export default function InboxList({ activeId }: { activeId?: string }) {
                 aria-current={active ? "true" : undefined}
                 className="tf-inbox-item"
               >
-                <span style={{ position: "relative", flex: "none" }}>
+                <span style={{ position: "relative", flex: "none", alignSelf: "flex-start" }}>
                   <Avatar size={36} style={{ fontSize: 12, ...(unread ? { background: "var(--accent)", color: "var(--on-accent)" } : {}) }}>
                     {initials(c.contactName)}
                   </Avatar>
+                  {channels && <span style={{ position: "absolute", right: -4, bottom: -2 }}><ChannelIcon channel={c.channel} /></span>}
                 </span>
                 <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 4 }}>
                   <span style={{ display: "flex", gap: 8, alignItems: "center" }}>

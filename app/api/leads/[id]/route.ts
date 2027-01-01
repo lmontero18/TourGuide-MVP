@@ -27,6 +27,7 @@ const fieldsSchema = z
     full_name: text(120),
     email: text(160),
     country: text(60),
+    phone: text(40),
     summary: text(600),
     next_step: text(300),
   })
@@ -41,7 +42,7 @@ const patchSchema = z
   })
   .refine((v) => Object.keys(v).length > 0)
 
-const DETAIL_KEYS = ['travel_date', 'group_size', 'quote', 'pickup', 'needs', 'language', 'travel_time', 'full_name', 'email', 'country'] as const
+const DETAIL_KEYS = ['travel_date', 'group_size', 'quote', 'pickup', 'needs', 'language', 'travel_time', 'full_name', 'email', 'country', 'phone'] as const
 
 // Mueve el lead de etapa y corrige su ficha (cualquier miembro de la org;
 // RLS limita a los leads de la propia org).

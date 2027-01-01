@@ -5,6 +5,7 @@ import { useCelebrateSale } from "@/hooks/useCelebrateSale";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { ArrowUpDown, Banknote, ChartNoAxesColumn, Check, Columns3, List, ListFilter, MessageSquare, Search, X } from "lucide-react";
+import ChannelIcon from "@/components/conversations/ChannelIcon";
 import LeadBoard, { LeadList } from "@/components/leads/LeadBoard";
 import LeadDrawer from "@/components/leads/LeadDrawer";
 import { STAGES, STAGE_KEY, TEMPERATURE, TEMP_KEY, formatMoney } from "@/components/leads/leadMeta";
@@ -44,6 +45,7 @@ function LeadsBoardPage() {
   const [focusAmount, setFocusAmount] = useState(false);
   const [view, setView] = useState<"board" | "list">("board");
   const [temps, setTemps] = useState<Set<LeadIntent>>(() => new Set());
+  const [channels, setChannels] = useState<Set<string>>(() => new Set());
   const [stages, setStages] = useState<Set<LeadStatus>>(() => new Set());
   const [sort, setSort] = useState<SortKey>("recent");
   const open = useCallback((id: string) => {
@@ -104,7 +106,7 @@ function LeadsBoardPage() {
   }, []);
 
   const shown = useMemo(() => {
-    const list = filtered.filter((l) => (temps.size === 0 || (l.intent != null && temps.has(l.intent))) && (stages.size === 0 || stages.has(l.status)));
+    const list = filtered.filter((l) => (temps.size === 0 || (l.intent != null && temps.has(l.intent))) && (stages.size === 0 || stages.has(l.status)) && (channels.size === 0 || channels.has(l.contact?.channel ?? "")));
     const name = (l: LeadWithContact) => (l.contact?.name || l.contact?.phone || "").toLowerCase();
     const sorters: Record<SortKey, (a: LeadWithContact, b: LeadWithContact) => number> = {
       recent: (a, b) => b.updated_at.localeCompare(a.updated_at),
@@ -113,8 +115,10 @@ function LeadsBoardPage() {
       amount: (a, b) => (b.amount ?? -1) - (a.amount ?? -1),
     };
     return [...list].sort(sorters[sort]);
-  }, [filtered, temps, stages, sort, locale]);
-  const filterCount = temps.size + stages.size;
+  }, [filtered, temps, stages, channels, sort, locale]);
+  const filterCount = temps.size + stages.size + channels.size;
+  // Con un solo canal no hay nada que filtrar.
+  const hasWeb = useMemo(() => !!leads?.some((l) => l.contact?.channel === "web"), [leads]);
 
   return (
     <div className="tf-page">
@@ -183,7 +187,7 @@ function LeadsBoardPage() {
             { value: "list", label: t("view.list"), icon: List },
           ]}
         />
-        <FilterMenu temps={temps} stages={stages} onTemps={setTemps} onStages={setStages} count={filterCount} />
+        <FilterMenu temps={temps} stages={stages} onTemps={setTemps} onStages={setStages} channels={hasWeb ? channels : null} onChannels={setChannels} count={filterCount} />
         <SortMenu value={sort} onChange={setSort} />
       </div>
 
@@ -220,8 +224,9 @@ function toggle<T>(set: Set<T>, v: T) {
 }
 
 // Filtrar por temperatura y etapa (en el navegador).
-function FilterMenu({ temps, stages, onTemps, onStages, count }: { temps: Set<LeadIntent>; stages: Set<LeadStatus>; onTemps: (s: Set<LeadIntent>) => void; onStages: (s: Set<LeadStatus>) => void; count: number }) {
+function FilterMenu({ temps, stages, onTemps, onStages, channels, onChannels, count }: { temps: Set<LeadIntent>; stages: Set<LeadStatus>; onTemps: (s: Set<LeadIntent>) => void; onStages: (s: Set<LeadStatus>) => void; channels: Set<string> | null; onChannels: (s: Set<string>) => void; count: number }) {
   const t = useTranslations("dashboard.leads");
+  const tChannel = useTranslations("dashboard.inbox.channels");
   const [isOpen, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const close = useCallback(() => setOpen(false), []);
@@ -255,6 +260,19 @@ function FilterMenu({ temps, stages, onTemps, onStages, count }: { temps: Set<Le
               <MenuCheck on={stages.has(v)} />
             </button>
           ))}
+          {channels && (
+            <>
+              <div className="tf-menu-sep" />
+              <p className="tf-panel-sec-title" style={{ margin: 0, padding: "4px 8px" }}>{t("filter.channel")}</p>
+              {(["whatsapp", "web"] as const).map((v) => (
+                <button key={v} type="button" role="menuitemcheckbox" aria-checked={channels.has(v)} className="tf-menu-item" onClick={() => onChannels(toggle(channels, v))}>
+                  <ChannelIcon channel={v} />
+                  {tChannel(v)}
+                  <MenuCheck on={channels.has(v)} />
+                </button>
+              ))}
+            </>
+          )}
           {count > 0 && (
             <>
               <div className="tf-menu-sep" />
@@ -265,6 +283,7 @@ function FilterMenu({ temps, stages, onTemps, onStages, count }: { temps: Set<Le
                 onClick={() => {
                   onTemps(new Set());
                   onStages(new Set());
+                  onChannels(new Set());
                 }}
               >
                 <Icon icon={X} />

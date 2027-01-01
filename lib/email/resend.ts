@@ -9,12 +9,24 @@ export interface EmailAttachment {
   content: string
 }
 
+const DEFAULT_FROM = 'Tourfy <no-reply@tourfy.app>'
+
+function sender(name?: string): string {
+  const from = process.env.EMAIL_FROM || DEFAULT_FROM
+  const clean = name?.replace(/["<>\\\r\n]/g, ' ').trim()
+  if (!clean) return from
+  const address = /<([^>]+)>/.exec(from)?.[1] ?? from
+  return `"${clean}" <${address}>`
+}
+
 export async function sendEmail(input: {
   to: string
   subject: string
   text: string
   html?: string
   replyTo?: string
+  // Nombre del remitente (la agencia). La direccion es siempre la de EMAIL_FROM.
+  fromName?: string
   attachments?: EmailAttachment[]
 }): Promise<boolean> {
   const key = process.env.RESEND_API_KEY
@@ -23,7 +35,7 @@ export async function sendEmail(input: {
     method: 'POST',
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      from: process.env.EMAIL_FROM || 'Tourfy <no-reply@tourfy.app>',
+      from: sender(input.fromName),
       to: [input.to],
       subject: input.subject,
       text: input.text,

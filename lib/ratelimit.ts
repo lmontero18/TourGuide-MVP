@@ -12,7 +12,7 @@ import { createLogger } from '@/lib/logger'
 
 const log = createLogger({ module: 'ratelimit' })
 
-type LimiterName = 'webhook' | 'internal'
+type LimiterName = 'webhook' | 'internal' | 'webChatIp' | 'webChatSend' | 'webChatOrg'
 
 const LIMITS: Record<LimiterName, { tokens: number; window: `${number} s` }> = {
   // Webhook de Meta, por phone_number_id: un número activo real difícilmente
@@ -20,6 +20,11 @@ const LIMITS: Record<LimiterName, { tokens: number; window: `${number} s` }> = {
   webhook: { tokens: 300, window: '60 s' },
   // Rutas internas de N8N, por ruta.
   internal: { tokens: 120, window: '60 s' },
+  // Chat web, abierto a cualquiera: lecturas por IP (un hotel comparte la suya),
+  // mensajes por IP y por agencia.
+  webChatIp: { tokens: 240, window: '60 s' },
+  webChatSend: { tokens: 20, window: '60 s' },
+  webChatOrg: { tokens: 120, window: '60 s' },
 }
 
 const limiters = new Map<LimiterName, Ratelimit | null>()

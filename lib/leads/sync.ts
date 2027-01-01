@@ -5,6 +5,7 @@ import { createLogger } from '@/lib/logger'
 import { isBusinessContact } from '@/lib/contacts/business'
 import { hasFeature, type OrgFeatureFlags } from '@/lib/features'
 import { extractLead, type ExtractedLead, type TranscriptLine } from '@/lib/leads/extract'
+import { isVisitorName } from '@/lib/webchat/config'
 import type { LeadDetails, LeadField, LeadStatus } from '@/types'
 
 const log = createLogger({ module: 'leads' })
@@ -14,8 +15,9 @@ const THROTTLE_MS = 30 * 1000
 const TRANSCRIPT_MESSAGES = 40
 
 const DETAIL_KEYS: (keyof LeadDetails)[] = ['travel_date', 'group_size', 'quote', 'pickup', 'needs', 'language']
-// Flag leadContact. Los tres primeros son de la persona, no del viaje.
-const PERSON_KEYS: (keyof LeadDetails)[] = ['full_name', 'email', 'country']
+// Flag leadContact, y siempre en el chat web (ahi no hay otro dato del cliente;
+// `phone` solo sale de ese canal). Los primeros son de la persona, no del viaje.
+const PERSON_KEYS: (keyof LeadDetails)[] = ['full_name', 'email', 'country', 'phone']
 const CONTACT_KEYS: (keyof LeadDetails)[] = [...PERSON_KEYS, 'travel_time']
 // La IA solo avanza por estas etapas; reservado/perdido los marca una persona.
 const AUTO_ORDER: Partial<Record<LeadStatus, number>> = { new: 0, contacted: 1, qualified: 2 }
@@ -96,7 +98,7 @@ const REOPEN_NOTE =
 async function maybeReopen(
   service: SupabaseClient,
   conv: { id: string; org_id: string; contact_id: string; last_message_at: string | null },
-  opts: { force?: boolean }
+  opts: { force?: boolean; web: boolean }
 ) {
   const { data: closed } = await service
     .from('leads')
@@ -130,8 +132,8 @@ async function maybeReopen(
   const timezone = (org?.bot_config as { timezone?: string } | null)?.timezone || 'America/Managua'
   const today = new Intl.DateTimeFormat('es', { timeZone: timezone, dateStyle: 'full' }).format(new Date())
   const tourNames = ((org?.tours ?? []) as { name?: string }[]).map((t) => t.name?.trim()).filter((n): n is string => !!n)
-  const contact = hasFeature(org as OrgFeatureFlags | null, 'leadContact')
-  const extracted = await extractLead({ transcript, tourNames, today, timezone, note: REOPEN_NOTE, contact })
+  const contact = opts.web || hasFeature(org as OrgFeatureFlags | null, 'leadContact')
+  const extracted = await extractLead({ transcript, tourNames, today, timezone, note: REOPEN_NOTE, contact, web: opts.web })
 
   // Marca el chequeo en el lead cerrado para no releer lo mismo.
   await service.from('leads').update({ extracted_at: new Date().toISOString() }).eq('id', closed.id)
@@ -144,7 +146,7 @@ async function maybeReopen(
   if (contact) {
     // El viaje es nuevo, la persona es la misma: no hay que pedirle todo otra vez.
     const before = (closed.metadata ?? {}) as LeadDetails
-    for (const key of PERSON_KEYS) metadata[key] = extracted[key] ?? before[key] ?? null
+    for (const key of PERSON_KEYS) if (key !== 'phone' || opts.web) metadata[key] = extracted[key] ?? before[key] ?? null
     metadata.travel_time = extracted.travel_time ?? null
   }
   const { error } = await service.from('leads').insert({
@@ -173,17 +175,18 @@ export async function refreshLead(
   try {
     const { data: conv } = await service
       .from('conversations')
-      .select('id, org_id, contact_id, last_message_at, contact:contacts(kind)')
+      .select('id, org_id, contact_id, last_message_at, contact:contacts(kind, channel, name)')
       .eq('id', conversationId)
       .maybeSingle()
     if (!conv) return
     // Contacto de negocio (agencia, proveedor): no es una venta, no lleva ficha.
-    const contact = conv.contact as unknown as { kind: string } | null
+    const contact = conv.contact as unknown as { kind: string; channel: string; name: string | null } | null
+    const web = contact?.channel === 'web'
     if (await isBusinessContact(service, conv.org_id, contact?.kind)) return
 
     const lead = await ensureOpenLead(service, conv)
     if (!lead) {
-      await maybeReopen(service, conv, opts)
+      await maybeReopen(service, conv, { ...opts, web })
       return
     }
 
@@ -224,8 +227,8 @@ export async function refreshLead(
     const today = new Intl.DateTimeFormat('es', { timeZone: timezone, dateStyle: 'full' }).format(new Date())
     const tourNames = ((org?.tours ?? []) as { name?: string }[]).map((t) => t.name?.trim()).filter((n): n is string => !!n)
 
-    const contactOn = hasFeature(org as OrgFeatureFlags | null, 'leadContact')
-    const extracted = await extractLead({ transcript, tourNames, today, timezone, contact: contactOn })
+    const contactOn = web || hasFeature(org as OrgFeatureFlags | null, 'leadContact')
+    const extracted = await extractLead({ transcript, tourNames, today, timezone, contact: contactOn, web })
 
     // Lo que edito una persona manda: la IA no pisa campos bloqueados. En la
     // actualizacion automatica un null de la IA no borra un dato que ya
@@ -240,6 +243,7 @@ export async function refreshLead(
     for (const key of DETAIL_KEYS) metadata[key] = keep(key, lead.metadata?.[key], extracted[key] ?? null)
     if (contactOn) {
       for (const key of CONTACT_KEYS) {
+        if (key === 'phone' && !web) continue
         // Los de la persona pueden venir de una reserva anterior, que la IA no
         // lee: "Actualizar con IA" no los borra.
         const prev = lead.metadata?.[key]
@@ -260,6 +264,12 @@ export async function refreshLead(
       })
       .eq('id', lead.id)
     if (error) throw new Error(`lead update failed: ${error.message}`)
+
+    // "Visitante 4821" pasa a llamarse como dijo llamarse.
+    if (web && metadata.full_name && isVisitorName(contact?.name)) {
+      const { error: nameError } = await service.from('contacts').update({ name: metadata.full_name }).eq('id', conv.contact_id)
+      if (nameError) log.warn('visitor name update failed', { error: nameError, conversation_id: conversationId })
+    }
   } catch (error) {
     log.error('lead refresh failed', { error, conversation_id: conversationId })
     Sentry.captureException(error, { tags: { module: 'leads' }, extra: { conversation_id: conversationId } })

@@ -1,6 +1,6 @@
 import { cookies, headers } from "next/headers";
 import { getRequestConfig } from "next-intl/server";
-import { LOCALES, DEFAULT_LOCALE, LOCALE_COOKIE, type Locale } from "./config";
+import { LOCALES, DEFAULT_LOCALE, LOCALE_COOKIE, WEB_CHAT_LANG_HEADER, type Locale } from "./config";
 
 export { LOCALES, DEFAULT_LOCALE, LOCALE_COOKIE, type Locale };
 
@@ -27,6 +27,14 @@ export default getRequestConfig(async ({ requestLocale }) => {
   // si no hay, el Accept-Language del navegador.
   const cookieStore = await cookies();
   const headerStore = await headers();
+
+  // Chat web: carga dentro de la pagina de la agencia, sin los textos del panel
+  // (los suyos estan en lib/webchat/texts.ts).
+  const webChat = headerStore.get(WEB_CHAT_LANG_HEADER) ?? undefined;
+  if (isLocale(webChat)) {
+    const { meta } = (await import(`../messages/${webChat}.json`)).default;
+    return { locale: webChat, messages: { meta } };
+  }
 
   const fromCookie = cookieStore.get(LOCALE_COOKIE)?.value;
   const locale: Locale = isLocale(fromCookie)

@@ -1,0 +1,222 @@
+/* Chat de la pagina de la agencia. --wc y --wc-ink (color de la agencia y el
+   texto que va encima) los pone WebChatPanel. */
+.panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: #fff;
+  color: #17211b;
+  font-size: 15px;
+  line-height: 22px;
+  text-align: left;
+}
+.header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--wc);
+  color: var(--wc-ink);
+}
+.logo {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #fff;
+  color: #17211b;
+  font-weight: 700;
+}
+.logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.who {
+  flex: 1;
+  min-width: 0;
+}
+.name {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 22px;
+}
+.subtitle {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+}
+.close {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  margin-right: -8px;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.close:hover {
+  background: color-mix(in srgb, var(--wc-ink) 15%, transparent);
+}
+.log {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+}
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 86%;
+  align-self: flex-start;
+}
+.mine {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+.label {
+  font-size: 13px;
+  line-height: 18px;
+  color: #56645b;
+}
+.bubble {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #eef2ef;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+.bubble a {
+  text-decoration: underline;
+}
+.mine .bubble {
+  background: var(--wc);
+  color: var(--wc-ink);
+}
+.pending {
+  opacity: 0.65;
+}
+.retry {
+  min-height: 32px;
+  font-size: 13px;
+  line-height: 18px;
+  color: #b3261e;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 4px;
+}
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid #cfd8d2;
+  border-radius: 12px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.option:hover {
+  background: #f0f4f1;
+  border-color: #7d8c83;
+}
+.note {
+  margin: 0;
+  padding: 4px 8px;
+  font-size: 13px;
+  line-height: 18px;
+  color: #56645b;
+  text-align: center;
+  text-wrap: balance;
+}
+.compose {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 12px 12px 4px;
+  border-top: 1px solid #e2e7e3;
+}
+.input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  max-height: 116px;
+  field-sizing: content;
+  min-height: 44px;
+  height: auto;
+  padding: 11px 16px;
+  border: 0;
+  border-radius: 22px;
+  background: #f0f4f1;
+  color: #17211b;
+  /* 16px: con menos, el iPhone hace zoom al tocarlo. */
+  font-size: 16px;
+  line-height: 22px;
+  resize: none;
+}
+.input::placeholder {
+  color: #56645b;
+  opacity: 1;
+}
+.send {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--wc);
+  color: var(--wc-ink);
+  cursor: pointer;
+}
+.send[aria-disabled='true'] {
+  background: #dfe6e1;
+  color: #56645b;
+  cursor: default;
+}
+.footer {
+  display: flex;
+  justify-content: center;
+  padding: 0 16px 4px;
+  font-size: 13px;
+  line-height: 18px;
+}
+.footer a {
+  padding: 9px 10px;
+  color: #56645b;
+}
+.footer a:hover {
+  color: #17211b;
+  text-decoration: underline;
+}
+.panel :is(button, a, textarea):focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 2px;
+}
+.header button:focus-visible {
+  outline-color: var(--wc-ink);
+  outline-offset: -4px;
+}

@@ -298,6 +298,10 @@
         "csvExport": {
           "title": "Export to CSV",
           "description": "Download your leads to use them in Excel or your CRM."
+        },
+        "webChat": {
+          "title": "Chat for your website",
+          "description": "Your bot answers on your website, and every chat lands in your inbox."
         }
       }
     },
@@ -882,7 +886,9 @@
       "markedBusiness": "Marked as business. The bot will not reply to them.",
       "markedCustomer": "Marked as customer. You can hand it back to the bot anytime.",
       "resolvedChip": "Resolved",
-      "messageLabel": "Message"
+      "messageLabel": "Message",
+      "webReplyEmail": "Your reply shows up in the chat on your website. If they closed it, it goes to {email}.",
+      "webReplyNoEmail": "Your reply shows up in the chat on your website. They left no email: if they closed it, they’ll see it when they come back."
     },
     "metrics": {
       "title": "Metrics",
@@ -1102,6 +1108,14 @@
           "leads": "{count, plural, one {# inquiry} other {# inquiries}}",
           "sales": "{count, plural, one {# booking} other {# bookings}}",
           "leadsWord": "{count, plural, one {inquiry} other {inquiries}}"
+        },
+        "channels": {
+          "title": "Where your customers come from",
+          "channel": "Channel",
+          "leads": "Inquiries",
+          "sales": "Bookings",
+          "conversion": "Conversion",
+          "sold": "Sold"
         }
       },
       "subtitle": "How your agency is doing on WhatsApp: inquiries, quotes and bookings.",
@@ -1314,7 +1328,8 @@
         "whatsapp": "WhatsApp",
         "emails": "Emails",
         "notifications": "Team alerts",
-        "billing": "Billing"
+        "billing": "Billing",
+        "webChat": "Website chat"
       },
       "subtitle": "Your agency details, business hours and connections.",
       "sectionsLabel": "Settings sections",
@@ -1346,6 +1361,59 @@
           "GTQ": "Quetzales",
           "EUR": "Euros"
         }
+      },
+      "webChat": {
+        "title": "Chat for your website",
+        "sub": "Visitors talk to your bot without leaving your website, and every chat lands in your inbox. It shows your name, your logo and your color.",
+        "show": "Show the chat",
+        "turnedOn": "The chat is now showing on your website",
+        "turnedOff": "The chat no longer shows on your website",
+        "langLabel": "View in",
+        "langs": {
+          "es": "Spanish",
+          "en": "English"
+        },
+        "langHelp": "Visitors see it in Spanish or English, based on their browser language.",
+        "button": "Button text",
+        "greeting": "Greeting",
+        "color": "Your color",
+        "colorOther": "Other color",
+        "colors": {
+          "1d6b45": "Green",
+          "1f4e8c": "Blue",
+          "a63d1f": "Terracotta",
+          "22252a": "Black"
+        },
+        "side": "Side of the page",
+        "sides": {
+          "left": "Left",
+          "right": "Right"
+        },
+        "replyEmail": "Your agency email (optional)",
+        "replyEmailHelp": "If the customer closed the page, we email them. If they answer that email, it goes here and not to Tourfy.",
+        "tours": {
+          "title": "Tours they can pick",
+          "sub": "They come from your tour list. We recommend 3 or 4.",
+          "empty": "Add your tours in Tours and questions so visitors can pick them."
+        },
+        "install": {
+          "title": "Add it to your website",
+          "sub": "You paste it once. Anything you change here later shows up on your website by itself.",
+          "copy": "Copy code",
+          "copied": "Code copied",
+          "copyError": "We couldn’t copy it. Select the code and copy it.",
+          "send": "Send to whoever runs your website",
+          "mailSubject": "Add the {agency} chat to the website",
+          "mailBody": "Hi,\n\nCould you paste this code on every page of the site, right before '</body>'?\n\n{code}\n\nIt only needs to be pasted once. Thanks."
+        },
+        "preview": "How it looks on your website",
+        "previewOff": "The chat is off: your visitors can’t see it yet.",
+        "save": "Save",
+        "saving": "Saving…",
+        "discard": "Discard",
+        "saved": "Website chat saved",
+        "errorSave": "We couldn’t save the website chat.",
+        "errorLoad": "We couldn’t load the website chat. Reload the page."
       }
     },
     "agents": {
@@ -1798,7 +1866,8 @@
           "travel_time": "Time",
           "full_name": "Name",
           "email": "Email",
-          "country": "Country"
+          "country": "Country",
+          "phone": "WhatsApp"
         },
         "missing": {
           "tour_interest": "Add tour",
@@ -1811,7 +1880,8 @@
           "travel_time": "Missing time",
           "full_name": "Missing full name",
           "email": "Missing email",
-          "country": "Missing country"
+          "country": "Missing country",
+          "phone": "Missing WhatsApp or phone"
         }
       },
       "searchLabel": "Search leads",
@@ -1824,7 +1894,8 @@
       "filter": {
         "button": "Filter",
         "temperature": "Temperature",
-        "clear": "Clear filters"
+        "clear": "Clear filters",
+        "channel": "Channel"
       },
       "sort": {
         "button": "Sort",
@@ -1976,12 +2047,15 @@
         "hide": "Hide"
       },
       "channels": {
-        "whatsapp": "WhatsApp"
+        "all": "All",
+        "whatsapp": "WhatsApp",
+        "web": "Website"
       },
       "resolved": "Resolved",
       "nobodyWaiting": "Nobody is waiting",
       "filterLabel": "Filter inbox",
-      "searchLabel": "Search conversations"
+      "searchLabel": "Search conversations",
+      "channelLabel": "Filter by channel"
     },
     "theme": {
       "dark": "Switch to dark theme",
@@ -2132,6 +2206,7 @@
     "pickupsNothingFound": "We couldn't find hotels with times in that spreadsheet. Check that hotels are in the first column and tours across the top.",
     "pickupsUnreadable": "We couldn't open that spreadsheet. If it has a password, remove it and upload it again.",
     "bookingSaveFailed": "We couldn't save the booking. Try again.",
-    "bookingNotFound": "We couldn't find that booking."
+    "bookingNotFound": "We couldn't find that booking.",
+    "webChatTextOnly": "The website chat only supports text messages."
   }
 }

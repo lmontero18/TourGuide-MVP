@@ -298,6 +298,10 @@
         "csvExport": {
           "title": "Exportar a CSV",
           "description": "Descarga tus leads para usarlos en Excel o en tu CRM."
+        },
+        "webChat": {
+          "title": "Chat para tu página web",
+          "description": "Tu bot contesta en tu página, y cada chat entra a tu bandeja."
         }
       }
     },
@@ -882,7 +886,9 @@
       "markedBusiness": "Marcado como negocio. El bot no le va a responder.",
       "markedCustomer": "Marcado como cliente. Puedes devolverlo al bot cuando quieras.",
       "resolvedChip": "Resuelta",
-      "messageLabel": "Mensaje"
+      "messageLabel": "Mensaje",
+      "webReplyEmail": "Tu respuesta le sale en el chat de tu página. Si ya la cerró, le llega a {email}.",
+      "webReplyNoEmail": "Tu respuesta le sale en el chat de tu página. No dejó su correo: si ya la cerró, la ve cuando vuelva."
     },
     "metrics": {
       "title": "Métricas",
@@ -1102,6 +1108,14 @@
           "leads": "{count, plural, one {# consulta} other {# consultas}}",
           "sales": "{count, plural, one {# reserva} other {# reservas}}",
           "leadsWord": "{count, plural, one {consulta} other {consultas}}"
+        },
+        "channels": {
+          "title": "De dónde llegan tus clientes",
+          "channel": "Canal",
+          "leads": "Consultas",
+          "sales": "Reservas",
+          "conversion": "Conversión",
+          "sold": "Vendido"
         }
       },
       "subtitle": "Cómo le va a tu agencia en WhatsApp: consultas, cotizaciones y reservas.",
@@ -1314,7 +1328,8 @@
         "whatsapp": "WhatsApp",
         "emails": "Correos",
         "notifications": "Avisos del equipo",
-        "billing": "Facturación"
+        "billing": "Facturación",
+        "webChat": "Chat web"
       },
       "subtitle": "Los datos de tu agencia, el horario de atención y las conexiones.",
       "sectionsLabel": "Secciones de configuración",
@@ -1346,6 +1361,59 @@
           "GTQ": "Quetzales",
           "EUR": "Euros"
         }
+      },
+      "webChat": {
+        "title": "Chat para tu página web",
+        "sub": "Tus visitantes hablan con tu bot sin salir de tu página, y cada chat entra a tu bandeja. Sale con tu nombre, tu logo y tu color.",
+        "show": "Mostrar el chat",
+        "turnedOn": "El chat ya se muestra en tu página",
+        "turnedOff": "El chat ya no se muestra en tu página",
+        "langLabel": "Ver en",
+        "langs": {
+          "es": "Español",
+          "en": "Inglés"
+        },
+        "langHelp": "El visitante lo ve en español o en inglés, según el idioma de su navegador.",
+        "button": "Texto del botón",
+        "greeting": "Saludo",
+        "color": "Tu color",
+        "colorOther": "Otro color",
+        "colors": {
+          "1d6b45": "Verde",
+          "1f4e8c": "Azul",
+          "a63d1f": "Terracota",
+          "22252a": "Negro"
+        },
+        "side": "Lado de la página",
+        "sides": {
+          "left": "Izquierda",
+          "right": "Derecha"
+        },
+        "replyEmail": "Correo de tu agencia (opcional)",
+        "replyEmailHelp": "Si el cliente cerró la página, le escribimos por correo. Si contesta ese correo, te llega aquí y no a Tourfy.",
+        "tours": {
+          "title": "Tours que puede elegir",
+          "sub": "Salen de tu lista de tours. Recomendamos 3 o 4.",
+          "empty": "Agrega tus tours en Tours y preguntas para que el visitante los pueda elegir."
+        },
+        "install": {
+          "title": "Ponlo en tu página",
+          "sub": "Se pega una sola vez. Lo que cambies aquí después sale solo en tu página.",
+          "copy": "Copiar código",
+          "copied": "Código copiado",
+          "copyError": "No pudimos copiarlo. Selecciona el código y cópialo.",
+          "send": "Enviar a quien maneja tu página",
+          "mailSubject": "Poner el chat de {agency} en la página web",
+          "mailBody": "Hola,\n\n¿Puedes pegar este código en todas las páginas del sitio, justo antes de '</body>'?\n\n{code}\n\nSe pega una sola vez. Gracias."
+        },
+        "preview": "Así se ve en tu página",
+        "previewOff": "El chat está apagado: tus visitantes todavía no lo ven.",
+        "save": "Guardar",
+        "saving": "Guardando…",
+        "discard": "Descartar",
+        "saved": "Chat web guardado",
+        "errorSave": "No pudimos guardar el chat web.",
+        "errorLoad": "No pudimos cargar el chat web. Recarga la página."
       }
     },
     "agents": {
@@ -1798,7 +1866,8 @@
           "travel_time": "Hora",
           "full_name": "Nombre",
           "email": "Correo",
-          "country": "País"
+          "country": "País",
+          "phone": "WhatsApp"
         },
         "missing": {
           "tour_interest": "Agregar tour",
@@ -1811,7 +1880,8 @@
           "travel_time": "Falta hora",
           "full_name": "Falta nombre completo",
           "email": "Falta correo",
-          "country": "Falta país"
+          "country": "Falta país",
+          "phone": "Falta WhatsApp o teléfono"
         }
       },
       "searchLabel": "Buscar leads",
@@ -1824,7 +1894,8 @@
       "filter": {
         "button": "Filtrar",
         "temperature": "Temperatura",
-        "clear": "Quitar filtros"
+        "clear": "Quitar filtros",
+        "channel": "Canal"
       },
       "sort": {
         "button": "Ordenar",
@@ -1976,12 +2047,15 @@
         "hide": "Ocultar"
       },
       "channels": {
-        "whatsapp": "WhatsApp"
+        "all": "Todos",
+        "whatsapp": "WhatsApp",
+        "web": "Página web"
       },
       "resolved": "Resuelta",
       "nobodyWaiting": "Nadie espera respuesta",
       "filterLabel": "Filtrar bandeja",
-      "searchLabel": "Buscar conversación"
+      "searchLabel": "Buscar conversación",
+      "channelLabel": "Filtrar por canal"
     },
     "theme": {
       "dark": "Cambiar a tema oscuro",
@@ -2132,6 +2206,7 @@
     "pickupsNothingFound": "No encontramos hoteles con horas en ese Excel. Revisa que los hoteles estén en la primera columna y los tours arriba.",
     "pickupsUnreadable": "No pudimos abrir ese Excel. Si tiene clave, quítasela y vuelve a subirlo.",
     "bookingSaveFailed": "No pudimos guardar la reserva. Intenta de nuevo.",
-    "bookingNotFound": "No encontramos esa reserva."
+    "bookingNotFound": "No encontramos esa reserva.",
+    "webChatTextOnly": "En el chat de la página web solo se puede mandar texto."
   }
 }

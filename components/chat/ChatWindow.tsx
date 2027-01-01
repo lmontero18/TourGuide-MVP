@@ -46,6 +46,8 @@ interface ChatWindowProps {
   subtitle?: string;
   insight?: React.ReactNode;
   channel?: string | null;
+  // Correo que dejo el cliente: en el chat web, a donde le llega la respuesta.
+  contactEmail?: string | null;
   // Cliente o negocio (flag businessContacts). Sin el flag no se pasa y no se
   // muestra nada.
   contactKind?: ContactKind;
@@ -109,8 +111,11 @@ export default function ChatWindow({
   subtitle,
   insight,
   channel,
+  contactEmail,
   contactKind,
 }: ChatWindowProps) {
+  // Chat de la pagina web: solo texto y sin la ventana de 24 h de WhatsApp.
+  const web = channel === "web";
   const router = useRouter();
   // Clientes o Negocios: a que bandeja se vuelve.
   const listHref = inboxHref(usePathname());
@@ -122,16 +127,16 @@ export default function ChatWindow({
   const chatFile = useSendChatFile(conversationId, {
     compressPhotos: hasFeature(featureFlags, "compressAgentPhotos"),
   });
-  const canAttach = hasFeature(featureFlags, "attachments");
+  const canAttach = !web && hasFeature(featureFlags, "attachments");
   const filePreview = hasFeature(featureFlags, "filePreview");
-  const canSticker = hasFeature(featureFlags, "stickers");
+  const canSticker = !web && hasFeature(featureFlags, "stickers");
   const stickers = useStickers(canSticker);
   const [stickerSaves, setStickerSaves] = useState<Record<string, "saving" | "saved" | undefined>>({});
   const quickReplies = useQuickReplies();
   // Quien esta atendiendo (flag attendants): sin nombre no se escribe.
   const attendant = useAttendant();
   const needsAttendant = attendant.enabled && !attendant.current;
-  const canReact = hasFeature(featureFlags, "messageReactions");
+  const canReact = !web && hasFeature(featureFlags, "messageReactions");
   const { messages, loading, setAgentReaction, refresh: refreshMessages } = useMessages(conversationId, { withAttendant: attendant.enabled, withReactions: canReact, withOrders: hasFeature(featureFlags, "catalogOrders") });
   const { botActive, assignee, status, setState: setControl, refresh: refreshControl } = useConversationControl(
     conversationId,
@@ -253,8 +258,8 @@ export default function ChatWindow({
   const lastClient = messages.findLast((m) => m.role === "user");
   const lastClientAt = lastClient ? new Date(lastClient.created_at).getTime() : null;
   const windowLeftMs = lastClientAt === null ? 0 : lastClientAt + WINDOW_MS - now;
-  const windowClosed = !loading && windowLeftMs <= 0;
-  const windowClosing = !windowClosed && windowLeftMs < WINDOW_WARN_MS;
+  const windowClosed = !web && !loading && windowLeftMs <= 0;
+  const windowClosing = !web && !windowClosed && windowLeftMs < WINDOW_WARN_MS;
 
   const handleSend = async (content: string) => {
     const tempId = `opt-${crypto.randomUUID()}`;
@@ -734,6 +739,11 @@ export default function ChatWindow({
           {windowClosing && !botActive && !heldByOther && (
             <p className="caption" style={{ margin: 0, padding: "8px 20px 0", color: "var(--warning-text)" }}>
               {t("windowClosing", { left: t("timeLeft", splitLeft(windowLeftMs)) })}
+            </p>
+          )}
+          {web && !botActive && !heldByOther && (
+            <p className="caption" style={{ margin: 0, padding: "8px 20px 0", color: "var(--text-2)" }}>
+              {contactEmail ? t("webReplyEmail", { email: contactEmail }) : t("webReplyNoEmail")}
             </p>
           )}
           {!botActive && !heldByOther && <AttendantBar />}

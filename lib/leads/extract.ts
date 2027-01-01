@@ -74,12 +74,22 @@ Campos extra, solo lo que el CLIENTE escribió sobre sí mismo o su reserva:
 - country: su país, si lo dijo. Nunca lo adivines por el idioma ni por el teléfono.`
 
 const CONTACT_KEYS = ['travel_time', 'full_name', 'email', 'country'] as const
+// Chat web: no hay un telefono en el contacto, solo el que escriba.
+const WEB_PROMPT = `
+- phone: su teléfono o WhatsApp, copiado exacto, si lo escribió.`
+
 const nullableText = { type: ['string', 'null'] } as const
 
 const CONTACT_SCHEMA = {
   ...SCHEMA,
   required: [...SCHEMA.required, ...CONTACT_KEYS],
   properties: { ...SCHEMA.properties, travel_time: nullableText, full_name: nullableText, email: nullableText, country: nullableText },
+}
+
+const WEB_SCHEMA = {
+  ...CONTACT_SCHEMA,
+  required: [...CONTACT_SCHEMA.required, 'phone'],
+  properties: { ...CONTACT_SCHEMA.properties, phone: nullableText },
 }
 
 const ROLE_LABEL: Record<TranscriptLine['role'], string> = {
@@ -99,7 +109,10 @@ export async function extractLead(input: {
   note?: string
   // Flag leadContact: sacar tambien nombre completo, correo, pais y hora.
   contact?: boolean
+  // Chat web: los datos de contacto siempre, y el telefono que escriba.
+  web?: boolean
 }): Promise<ExtractedLead> {
+  const contact = input.contact || input.web
   const catalog = input.tourNames.length ? input.tourNames.slice(0, 100).join('\n') : '(sin catálogo)'
   const chat = input.transcript.map((m) => `${ROLE_LABEL[m.role]}: ${m.content}`).join('\n')
 
@@ -108,13 +121,13 @@ export async function extractLead(input: {
     temperature: 0,
     max_tokens: 500,
     messages: [
-      { role: 'system', content: input.contact ? SYSTEM_PROMPT + CONTACT_PROMPT : SYSTEM_PROMPT },
+      { role: 'system', content: contact ? SYSTEM_PROMPT + CONTACT_PROMPT + (input.web ? WEB_PROMPT : '') : SYSTEM_PROMPT },
       {
         role: 'user',
         content: `Hoy es ${input.today} (zona horaria ${input.timezone}).\n\nCatálogo de tours:\n${catalog}\n\n${input.note ? `${input.note}\n\n` : ''}Conversación:\n${chat}`,
       },
     ],
-    response_format: { type: 'json_schema', json_schema: { name: 'lead_card', strict: true, schema: input.contact ? CONTACT_SCHEMA : SCHEMA } },
+    response_format: { type: 'json_schema', json_schema: { name: 'lead_card', strict: true, schema: input.web ? WEB_SCHEMA : contact ? CONTACT_SCHEMA : SCHEMA } },
   })
 
   const raw = JSON.parse(completion.choices[0]?.message?.content ?? '{}') as Record<string, unknown>
@@ -130,7 +143,7 @@ export async function extractLead(input: {
     intent,
     summary: clip(raw.summary, 600),
     next_step: clip(raw.next_step, 300),
-    ...(input.contact
+    ...(contact
       ? {
           travel_time: clip(raw.travel_time, 60),
           full_name: clip(raw.full_name, 120),
@@ -138,5 +151,6 @@ export async function extractLead(input: {
           country: clip(raw.country, 60),
         }
       : {}),
+    ...(input.web ? { phone: clip(raw.phone, 40) } : {}),
   }
 }

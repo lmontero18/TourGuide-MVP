@@ -28,6 +28,8 @@ export interface SystemPromptInput {
   mediaNote?: string | null
   // Charla con el equipo mientras el bot estaba en pausa (lib/bot/pending.ts)
   chatNote?: string
+  // Canal distinto de WhatsApp (chat web): que cambia ahi
+  channelNote?: string
 }
 
 export function buildSystemPrompt(input: SystemPromptInput): string {
@@ -43,6 +45,8 @@ export function buildSystemPrompt(input: SystemPromptInput): string {
     // Recogidas: Pro da la hora con la tool; Starter pasa con el equipo
     // (CODE-205). El bot responde igual en los dos planes.
     (input.pickups ? `${input.pickups === 'pro' ? BOT_PICKUPS : BOT_PICKUPS_STARTER}\n\n` : '') +
+    // Despues de las reglas a proposito: cambia algunas (pedir el correo).
+    (input.channelNote ? `${input.channelNote}\n\n` : '') +
     (input.leadNote ? `${input.leadNote}\n\n` : '') +
     (input.greetNote ? `${input.greetNote}\n\n` : '') +
     (input.chatNote ? `${input.chatNote}\n\n` : '') +

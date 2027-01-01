@@ -5,9 +5,7 @@ import { z } from 'zod'
 import { createLogger } from '@/lib/logger'
 import { safeEqual } from '@/lib/security'
 import { checkRateLimit } from '@/lib/ratelimit'
-import { orgHasFeature, orgHasPlan } from '@/lib/features'
-import { lookupPickup, pickupInstruction } from '@/lib/pickups/lookup'
-import type { PickupPlace, PickupTime, PickupTour, PickupZone, Tour } from '@/types'
+import { lookupOrgPickup } from '@/lib/pickups/orgLookup'
 
 function getServiceClient() {
   return createClient(
@@ -76,36 +74,7 @@ export async function POST(request: NextRequest) {
     }
     const orgId = conversation.org_id
 
-    // Sin el feature, o en Starter (Recogidas es Pro, CODE-205), la tool no
-    // deberia estar en el prompt; si igual llega, se responde como "sin datos"
-    // para que el bot no invente y pase con el equipo. Las recogidas cargadas
-    // no se tocan.
-    const enabled = (await orgHasFeature(supabase, orgId, 'pickups')) && (await orgHasPlan(supabase, orgId, 'pro'))
-
-    const [org, zones, places, tours, times] = enabled
-      ? await Promise.all([
-          supabase.from('organizations').select('tours').eq('id', orgId).single(),
-          supabase.from('pickup_zones').select('id, name, sort').eq('org_id', orgId).order('sort'),
-          supabase.from('pickup_places').select('id, zone_id, name, aliases').eq('org_id', orgId),
-          supabase.from('pickup_tours').select('tour_id, departures, operator, sort').eq('org_id', orgId).order('sort'),
-          supabase.from('pickup_times').select('tour_id, departure, zone_id, place_id, pickup_time').eq('org_id', orgId),
-        ])
-      : []
-
-    const error = org?.error ?? zones?.error ?? places?.error ?? tours?.error ?? times?.error
-    if (error) throw error
-
-    const result = lookupPickup(
-      {
-        zones: (zones?.data ?? []) as PickupZone[],
-        places: (places?.data ?? []) as PickupPlace[],
-        tours: (tours?.data ?? []) as PickupTour[],
-        times: (times?.data ?? []) as PickupTime[],
-      },
-      (Array.isArray(org?.data?.tours) ? org.data.tours : []) as unknown as Tour[],
-      parsed.tour ?? null,
-      parsed.hotel ?? null
-    )
+    const result = await lookupOrgPickup(supabase, orgId, parsed.tour, parsed.hotel)
 
     log.info('pickup lookup', {
       org_id: orgId,
@@ -113,7 +82,7 @@ export async function POST(request: NextRequest) {
       status: result.status,
     })
 
-    return NextResponse.json({ ...result, instruction: pickupInstruction(result) })
+    return NextResponse.json(result)
   } catch (error) {
     log.error('pickup lookup failed', { error, conversation_id: parsed.conversation_id })
     Sentry.captureException(error, { tags: { route: 'internal/pickups' } })
