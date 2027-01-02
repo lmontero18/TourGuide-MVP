@@ -1,15 +1,14 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { useSelectedLayoutSegments } from "next/navigation";
 import { Toaster } from "sonner";
 
-// Pantallas del panel: tienen su propio Toaster con el design system
-// (components/ui/tourfy/Toaster.tsx). Si los dos se montan, cada aviso sale dos veces.
-const PANEL = /^\/(conversations|leads|metrics|tours|templates|settings|bookings)(\/|$)/;
-
-// Avisos fuera del panel (login, onboarding, landing): como siempre.
+// Avisos fuera del panel (login, onboarding, landing): como siempre. El panel
+// tiene su propio Toaster con el design system (components/ui/tourfy/Toaster.tsx):
+// si los dos se montan, cada aviso sale dos veces. Se decide por la carpeta
+// (dashboard) y no por una lista de rutas, asi una pantalla nueva no se olvida.
 export default function RootToaster() {
-  const pathname = usePathname();
-  if (PANEL.test(pathname)) return null;
+  const [group] = useSelectedLayoutSegments();
+  if (group === "(dashboard)") return null;
   return <Toaster position="top-right" richColors closeButton />;
 }
