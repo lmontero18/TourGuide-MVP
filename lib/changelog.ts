@@ -17,6 +17,21 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: 'web-chat',
+    date: '2027-01-02T00:30:00Z',
+    href: '/settings/web-chat',
+    adminOnly: true,
+    feature: 'webChat',
+    es: {
+      title: 'Tu bot también contesta en tu página web',
+      body: 'Pega un código una sola vez y tus visitantes hablan con tu bot sin salir de tu página. Cada chat entra a tu bandeja marcado como "Página web". Si ya la cerraron, tu respuesta les llega por correo.',
+    },
+    en: {
+      title: 'Your bot now answers on your website too',
+      body: 'Paste a code once and visitors talk to your bot without leaving your website. Every chat lands in your inbox marked "Website". If they already closed it, your reply goes to their email.',
+    },
+  },
+  {
     id: 'attendant-per-chat',
     date: '2027-01-02T00:00:00Z',
     href: '/settings/agents',
@@ -43,21 +58,6 @@ export const CHANGELOG: ChangelogEntry[] = [
     en: {
       title: 'Mark the booking without leaving the chat',
       body: '"Mark as booked" is now at the top of the chat. And when the customer says they paid, sends a receipt or your team confirms, Tourfy asks if they booked, with the quoted amount ready.',
-    },
-  },
-  {
-    id: 'web-chat',
-    date: '2027-01-01T08:00:00Z',
-    href: '/settings/web-chat',
-    adminOnly: true,
-    feature: 'webChat',
-    es: {
-      title: 'Tu bot también contesta en tu página web',
-      body: 'Pega una línea de código y tus visitantes hablan con tu bot sin salir de tu página. Cada chat entra a tu bandeja marcado como "Página web". Si ya la cerraron, tu respuesta les llega por correo.',
-    },
-    en: {
-      title: 'Your bot now answers on your website too',
-      body: 'Paste one line of code and visitors talk to your bot without leaving your website. Every chat lands in your inbox marked "Website". If they already closed it, your reply goes to their email.',
     },
   },
   {

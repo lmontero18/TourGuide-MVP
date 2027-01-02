@@ -126,7 +126,7 @@ export const FEATURES = {
   // Chat web: el bot de la agencia dentro de su pagina, como un canal mas
   // ("Página web"). Solo Pro: preguntar con hasWebChat(), no con hasFeature().
   // Se configura en Configuracion > Chat web. Ver docs/web-chat.md.
-  webChat: 'beta',
+  webChat: 'live',
   // "Marcar reservado" en el chat y el aviso "¿Ya reservó?" cuando el cliente
   // dice que pago, manda un comprobante o el equipo confirma
   // (lib/leads/bookingSignal.ts). Live de entrada, pedido de Luis (1/1/27).
