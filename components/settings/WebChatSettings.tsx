@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Check, Copy, Mail } from "lucide-react";
 import { ProLockFor } from "@/components/plans/ProGate";
+import OrgLogoField from "@/components/settings/OrgLogoField";
 import { Alert, Button, ButtonLink, Field, Segmented, Switch } from "@/components/ui/tourfy";
 import WebChatPreview from "@/components/webchat/WebChatPreview";
 import { useAuth } from "@/hooks/useAuth";
@@ -121,6 +122,7 @@ function Form({ org }: { org: Organization }) {
             />
             <span className="tf-field-help">{t("langHelp")}</span>
           </div>
+          <OrgLogoField orgName={org.name} hint={t("logoHint")} />
           <Field
             label={t("button")}
             value={value.button[lang]}
@@ -221,7 +223,6 @@ function Form({ org }: { org: Organization }) {
       </div>
 
       <section aria-label={t("preview")} className="tf-webchat-preview">
-        <h2 className="label" style={{ margin: 0, color: "var(--text-2)" }}>{t("preview")}</h2>
         <WebChatPreview
           off={value.enabled ? null : t("previewOff")}
           lang={lang}

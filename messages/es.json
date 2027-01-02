@@ -1395,6 +1395,7 @@
           "en": "Inglés"
         },
         "langHelp": "El visitante lo ve en español o en inglés, según el idioma de su navegador.",
+        "logoHint": "Sale arriba del chat y también en el menú de Tourfy. JPG, PNG o WebP, hasta 4 MB. Mejor cuadrado.",
         "button": "Texto del botón",
         "greeting": "Saludo",
         "color": "Tu color",
@@ -1428,7 +1429,11 @@
           "mailSubject": "Poner el chat de {agency} en la página web",
           "mailBody": "Hola,\n\n¿Puedes pegar este código en todas las páginas del sitio, justo antes de '</body>'?\n\n{code}\n\nSe pega una sola vez. Gracias."
         },
-        "preview": "Así se ve en tu página",
+        "preview": "Pruébalo aquí",
+        "previewSub": "Así se ve en tu página. Escríbele como si fueras un cliente: contesta tu bot de verdad, y esta prueba no se guarda ni le avisa a tu equipo.",
+        "restart": "Empezar de nuevo",
+        "testTeam": "Aquí el bot le pasa el chat a tu equipo y deja de contestar. Para seguir probando, empieza de nuevo.",
+        "testError": "El bot no pudo contestar. Intenta de nuevo.",
         "previewOff": "El chat está apagado: tus visitantes todavía no lo ven.",
         "save": "Guardar",
         "saving": "Guardando…",
@@ -2255,6 +2260,8 @@
     "bookingSaveFailed": "No pudimos guardar la reserva. Intenta de nuevo.",
     "bookingNotFound": "No encontramos esa reserva.",
     "webChatTextOnly": "En el chat de la página web solo se puede mandar texto.",
-    "saleAttendantRequired": "Elige quién hizo la venta para poder marcarla."
+    "saleAttendantRequired": "Elige quién hizo la venta para poder marcarla.",
+    "botTestFailed": "No pudimos probar el bot. Intenta de nuevo.",
+    "botTestLimited": "Muchos mensajes seguidos. Espera un minuto e intenta de nuevo."
   }
 }

@@ -9,7 +9,13 @@ import { ORG_LOGO_MAX_BYTES, ORG_LOGO_TYPES, orgInitials, orgLogoUrl } from "@/l
 // Logo de la agencia en Configuracion (flag orgBranding). Se guarda al elegir
 // el archivo, aparte del boton "Guardar" del formulario, y el menu lo muestra
 // al instante.
-export default function OrgLogoField({ orgName }: { orgName: string }) {
+interface Props {
+  orgName: string;
+  // Que se explica debajo, si no es el menu del panel (ej. Chat web).
+  hint?: string;
+}
+
+export default function OrgLogoField({ orgName, hint }: Props) {
   const t = useTranslations("dashboard.settings.org");
   const tErr = useTranslations("apiErrors");
   const { orgLogoPath, setOrgBranding } = useAuth();
@@ -85,7 +91,7 @@ export default function OrgLogoField({ orgName }: { orgName: string }) {
               </button>
             )}
           </div>
-          <p className="tf-field-help" style={{ margin: "6px 0 0" }}>{t("logoHint")}</p>
+          <p className="tf-field-help" style={{ margin: "6px 0 0" }}>{hint ?? t("logoHint")}</p>
         </div>
         <input
           ref={input}

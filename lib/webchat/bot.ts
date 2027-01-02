@@ -71,6 +71,12 @@ interface Chat {
   lang: WebLang
 }
 
+// conversationId null: una prueba desde Configuracion, no hay nada guardado.
+interface AskChat {
+  orgId: string
+  conversationId: string | null
+}
+
 interface Turn {
   id: string
   role: string
@@ -113,25 +119,14 @@ export async function answerWebChat(service: SupabaseClient, chat: Chat, log: Lo
     const pending = pendingFromCustomer(recent as PendingMessage[])
     if (pending.length === 0) return
     const newest = recent[0].id
-    const content = pending.map((m) => m.content).join('\n').slice(0, 8192)
-    const detected = detectLanguage(content)
-    const lang: WebLang = detected ? (detected === 'es' ? 'es' : 'en') : chat.lang
+    const content = joinPending(pending)
+    const lang = replyLang(content, chat.lang)
 
     let reply: string | null = null
     let transfer = false
     try {
       if (await dailyLimitReached(service, chat, log)) throw new Error('web chat daily limit reached')
-      const answer = await ask(service, chat, content, recent, log)
-      transfer = answer.transfer
-      reply = sanitizeReply(answer.text, lang === 'en')
-      if (reply && needsContact(recent) && (transfer || promisesTeam(reply)) && !asksContact(reply)) {
-        reply = ASK_CONTACT[lang]
-        transfer = false
-      }
-      // Se le dijo que lo pasaban y dejo el dato: se pasa, lo llame el modelo o no.
-      const before = recent.find((m) => m.role === 'assistant')?.content ?? ''
-      if (givesContact(content) && asksContact(before) && promisesTeam(before)) transfer = true
-      if (!reply) log.warn('web bot reply blocked', { ...bindings, raw: answer.text.slice(0, 300) })
+      ;({ reply, transfer } = await compose(service, chat, content, recent, lang, log))
     } catch (error) {
       log.error('web bot failed', { error, ...bindings })
       Sentry.captureException(error, { tags: { route: 'webchat/bot', org_id: chat.orgId }, extra: bindings })
@@ -165,9 +160,7 @@ export async function answerWebChat(service: SupabaseClient, chat: Chat, log: Lo
     if (insertError) throw new Error(`web bot reply insert failed: ${insertError.message}`)
     await service.from('conversations').update({ last_message_at: new Date().toISOString() }).eq('id', chat.conversationId)
 
-    // Mismo seguro que save-bot-reply: si prometio al equipo, se pasa. Menos
-    // cuando esta pidiendo el correo para pasarlo despues.
-    if (transfer || (promisesTeam(reply) && !asksContact(reply))) {
+    if (goesToTeam(reply, transfer)) {
       const { error } = await handOffToTeam(
         service,
         { id: chat.conversationId, org_id: chat.orgId, contact_id: chat.contactId },
@@ -184,9 +177,64 @@ export async function answerWebChat(service: SupabaseClient, chat: Chat, log: Lo
   }
 }
 
+const joinPending = (pending: PendingMessage[]) => pending.map((m) => m.content).join('\n').slice(0, 8192)
+
+function replyLang(content: string, fallback: WebLang): WebLang {
+  const detected = detectLanguage(content)
+  return detected ? (detected === 'es' ? 'es' : 'en') : fallback
+}
+
+// Mismo seguro que save-bot-reply: si prometio al equipo, se pasa. Menos cuando
+// esta pidiendo el correo para pasarlo despues.
+const goesToTeam = (reply: string, transfer: boolean) => transfer || (promisesTeam(reply) && !asksContact(reply))
+
+// La prueba de Configuracion > Chat web: contesta igual que en la pagina, pero la
+// charla vive en el navegador del admin. No guarda nada, no crea un lead ni avisa
+// al equipo. `turns`: del mas viejo al mas nuevo. Lanza si la IA falla.
+export async function testWebChat(
+  service: SupabaseClient,
+  input: { orgId: string; lang: WebLang; turns: { role: 'user' | 'assistant'; content: string }[] },
+  log: Logger
+): Promise<{ reply: string; team: boolean }> {
+  const now = new Date().toISOString()
+  const recent = input.turns
+    .slice(-HISTORY)
+    .reverse()
+    .map((turn, i): Turn => ({ id: String(i), created_at: now, ...turn }))
+  const content = joinPending(pendingFromCustomer(recent))
+  const lang = replyLang(content, input.lang)
+  const { reply, transfer } = await compose(service, { orgId: input.orgId, conversationId: null }, content, recent, lang, log)
+  return reply ? { reply, team: goesToTeam(reply, transfer) } : { reply: FALLBACK[lang], team: true }
+}
+
+// La respuesta del bot ya revisada. reply null: salio algo que no se puede mandar.
+async function compose(
+  service: SupabaseClient,
+  chat: AskChat,
+  content: string,
+  recent: Turn[],
+  lang: WebLang,
+  log: Logger
+): Promise<{ reply: string | null; transfer: boolean }> {
+  const answer = await ask(service, chat, content, recent, log)
+  let transfer = answer.transfer
+  let reply = sanitizeReply(answer.text, lang === 'en')
+  if (reply && needsContact(recent) && (transfer || promisesTeam(reply)) && !asksContact(reply)) {
+    reply = ASK_CONTACT[lang]
+    transfer = false
+  }
+  // Se le dijo que lo pasaban y dejo el dato: se pasa, lo llame el modelo o no.
+  const before = recent.find((m) => m.role === 'assistant')?.content ?? ''
+  if (givesContact(content) && asksContact(before) && promisesTeam(before)) transfer = true
+  if (!reply) {
+    log.warn('web bot reply blocked', { org_id: chat.orgId, conversation_id: chat.conversationId, raw: answer.text.slice(0, 300) })
+  }
+  return { reply, transfer }
+}
+
 async function ask(
   service: SupabaseClient,
-  chat: Chat,
+  chat: AskChat,
   content: string,
   recent: Turn[],
   log: Logger

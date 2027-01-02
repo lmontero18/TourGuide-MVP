@@ -10,7 +10,8 @@ import { buildSystemPrompt } from './systemPrompt'
 
 export interface PromptContextInput {
   orgId: string
-  conversationId: string
+  // null: una prueba desde Configuracion, sin conversacion guardada.
+  conversationId: string | null
   contactName: string | null
   content: string
   mediaNote?: string | null
@@ -36,22 +37,26 @@ export async function loadSystemPrompt(
       .single(),
     // Ficha del lead abierto: ver lib/bot/leadContext.ts. Si falla, el
     // bot responde igual sin ella.
-    supabase
-      .from('leads')
-      .select('tour_interest, metadata')
-      .eq('conversation_id', input.conversationId)
-      .not('status', 'in', '(converted,lost)')
-      .order('created_at', { ascending: false })
-      .limit(1)
-      .maybeSingle(),
+    input.conversationId
+      ? supabase
+          .from('leads')
+          .select('tour_interest, metadata')
+          .eq('conversation_id', input.conversationId)
+          .not('status', 'in', '(converted,lost)')
+          .order('created_at', { ascending: false })
+          .limit(1)
+          .maybeSingle()
+      : { data: null },
     // Saludo inicial / bienvenida de vuelta (flag botGreeting): la
     // charla de ahora y lo que hubo antes. Ver lib/bot/greeting.ts.
-    supabase
-      .from('messages')
-      .select('role, created_at')
-      .eq('conversation_id', input.conversationId)
-      .order('created_at', { ascending: false })
-      .limit(30),
+    input.conversationId
+      ? supabase
+          .from('messages')
+          .select('role, created_at')
+          .eq('conversation_id', input.conversationId)
+          .order('created_at', { ascending: false })
+          .limit(30)
+      : { data: [] },
     // Recogidas cargadas: sin ninguna, el bot no tiene donde buscar la
     // hora y responde como Starter (el equipo confirma y pasa).
     supabase

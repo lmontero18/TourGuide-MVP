@@ -17,6 +17,21 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: 'web-chat-test',
+    date: '2027-01-02T01:30:00Z',
+    href: '/settings/web-chat',
+    adminOnly: true,
+    feature: 'webChat',
+    es: {
+      title: 'Prueba tu bot antes de ponerlo en tu página',
+      body: 'En Chat web puedes escribirle a tu bot como si fueras un cliente, sin que se guarde nada. También puedes subir ahí el logo que sale arriba del chat.',
+    },
+    en: {
+      title: 'Test your bot before it goes on your website',
+      body: 'In Website chat you can write to your bot as if you were a customer, and nothing is saved. You can also upload the logo shown at the top of the chat there.',
+    },
+  },
+  {
     id: 'web-chat',
     date: '2027-01-02T00:35:00Z',
     href: '/settings/web-chat',
