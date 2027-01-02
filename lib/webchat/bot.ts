@@ -5,7 +5,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import * as Sentry from '@sentry/nextjs'
 import type { Logger } from '@/lib/logger'
 import { handOffToTeam } from '@/lib/bot/handOff'
-import { customerLang, languageHint, languageOrder } from '@/lib/bot/language'
+import { customerLang, detectLanguage, languageHint, languageOrder, type Lang } from '@/lib/bot/language'
 import { pendingFromCustomer, teamChatNote, type PendingMessage } from '@/lib/bot/pending'
 import { promisesTeam } from '@/lib/bot/promisesTeam'
 import { loadSystemPrompt } from '@/lib/bot/promptContext'
@@ -35,12 +35,13 @@ function openai(): OpenAI {
 
 // Va despues de las reglas de WhatsApp (lib/bot/limits.ts) y cambia dos: aca no
 // hay un telefono para contestarle despues, asi que el correo hay que pedirlo.
-const WEB_NOTE =
+// El ejemplo va en el idioma de la respuesta: el modelo lo copia tal cual.
+const webNote = (lang: WebLang) =>
   `## ESTE CHAT ES EN LA PAGINA WEB DE LA AGENCIA\n` +
   `El cliente no te escribe por WhatsApp: escribe en el chat de la pagina web de la agencia, que ya lo saludo. No saludes de nuevo ni digas que esto es WhatsApp.\n` +
   `No tienes su telefono ni su correo. Si cierra la pagina, el equipo solo puede contestarle si dejo un correo o un WhatsApp. Por eso, aqui cambia como lo pasas con el equipo:\n` +
   `- Cuando haya que pasarlo con el equipo y todavia no dio su correo ni su WhatsApp, NO uses transfer_to_human todavia: pidele en una frase corta su nombre y su correo (o su WhatsApp, si prefiere) para que el equipo le conteste. ` +
-  `Ejemplo: "Claro, te paso con el equipo para eso. ¿Me dejas tu nombre y tu correo, o tu WhatsApp, para que te contesten?"\n` +
+  `Ejemplo: "${ASK_CONTACT[lang]}"\n` +
   `- En cuanto los de, usa transfer_to_human. Si no quiere darlos, responde otra cosa o ya se los pediste una vez, usa transfer_to_human igual: no insistas.\n` +
   `- Si ya los dio en esta conversacion, no los pidas otra vez: usa transfer_to_human.\n` +
   `- Fuera de eso no le pidas correo ni telefono, salvo que esten en DATOS PARA RESERVAR.\n` +
@@ -76,6 +77,15 @@ interface Chat {
 interface AskChat {
   orgId: string
   conversationId: string | null
+}
+
+interface ReplyLang {
+  // El de los textos fijos, que solo estan en dos idiomas.
+  lang: WebLang
+  // El que tiene que usar el bot; null si no se sabe seguro.
+  exact: Lang | null
+  // Lo que se le dice al modelo.
+  note: string
 }
 
 interface Turn {
@@ -121,13 +131,14 @@ export async function answerWebChat(service: SupabaseClient, chat: Chat, log: Lo
     if (pending.length === 0) return
     const newest = recent[0].id
     const content = joinPending(pending)
-    const { lang, note } = replyLang(recent, pending.length, chat.lang)
+    const language = replyLang(recent, pending.length, chat.lang)
+    const { lang } = language
 
     let reply: string | null = null
     let transfer = false
     try {
       if (await dailyLimitReached(service, chat, log)) throw new Error('web chat daily limit reached')
-      ;({ reply, transfer } = await compose(service, chat, content, recent, lang, note, log))
+      ;({ reply, transfer } = await compose(service, chat, content, recent, language, log))
     } catch (error) {
       log.error('web bot failed', { error, ...bindings })
       Sentry.captureException(error, { tags: { route: 'webchat/bot', org_id: chat.orgId }, extra: bindings })
@@ -182,9 +193,9 @@ const joinPending = (pending: PendingMessage[]) => pending.map((m) => m.content)
 
 // `recent`: del mas nuevo al mas viejo; los primeros `pending` son lo que hay que
 // contestar.
-function replyLang(recent: Turn[], pending: number, fallback: WebLang): { lang: WebLang; note: string } {
+function replyLang(recent: Turn[], pending: number, fallback: WebLang): ReplyLang {
   const { lang, sure } = customerLang(recent, pending, fallback, WEB_TEXTS)
-  return { lang: lang === 'es' ? 'es' : 'en', note: sure ? languageOrder(lang) : languageHint(lang) }
+  return { lang: lang === 'es' ? 'es' : 'en', exact: sure ? lang : null, note: sure ? languageOrder(lang) : languageHint(lang) }
 }
 
 // Mismo seguro que save-bot-reply: si prometio al equipo, se pasa. Menos cuando
@@ -206,9 +217,9 @@ export async function testWebChat(
     .map((turn, i): Turn => ({ id: String(i), created_at: now, ...turn }))
   const pending = pendingFromCustomer(recent)
   const content = joinPending(pending)
-  const { lang, note } = replyLang(recent, pending.length, input.lang)
-  const { reply, transfer } = await compose(service, { orgId: input.orgId, conversationId: null }, content, recent, lang, note, log)
-  return reply ? { reply, team: goesToTeam(reply, transfer) } : { reply: FALLBACK[lang], team: true }
+  const language = replyLang(recent, pending.length, input.lang)
+  const { reply, transfer } = await compose(service, { orgId: input.orgId, conversationId: null }, content, recent, language, log)
+  return reply ? { reply, team: goesToTeam(reply, transfer) } : { reply: FALLBACK[language.lang], team: true }
 }
 
 // La respuesta del bot ya revisada. reply null: salio algo que no se puede mandar.
@@ -217,11 +228,11 @@ async function compose(
   chat: AskChat,
   content: string,
   recent: Turn[],
-  lang: WebLang,
-  languageNote: string,
+  language: ReplyLang,
   log: Logger
 ): Promise<{ reply: string | null; transfer: boolean }> {
-  const answer = await ask(service, chat, content, recent, languageNote, log)
+  const { lang } = language
+  const answer = await ask(service, chat, content, recent, language, log)
   let transfer = answer.transfer
   let reply = sanitizeReply(answer.text, lang === 'en')
   if (reply && needsContact(recent) && (transfer || promisesTeam(reply)) && !asksContact(reply)) {
@@ -242,7 +253,7 @@ async function ask(
   chat: AskChat,
   content: string,
   recent: Turn[],
-  languageNote: string,
+  language: ReplyLang,
   log: Logger
 ): Promise<{ text: string; transfer: boolean }> {
   const { systemPrompt, pickupsPro } = await loadSystemPrompt(
@@ -253,8 +264,8 @@ async function ask(
       contactName: null,
       content,
       chatNote: teamChatNote(recent as PendingMessage[]),
-      channelNote: WEB_NOTE,
-      languageNote,
+      channelNote: webNote(language.lang),
+      languageNote: language.note,
       greeted: true,
     },
     log
@@ -271,6 +282,7 @@ async function ask(
   let transfer = false
   // Una sola vez: si insiste, lo resuelve answerWebChat.
   let holdForContact = needsContact(recent)
+  let rewritten = false
   for (let step = 0; step < MAX_STEPS; step++) {
     const res = await openai().chat.completions.create({ model: MODEL, messages, tools })
     const msg = res.choices[0]?.message
@@ -279,7 +291,18 @@ async function ask(
       // Prometio al equipo sin usar la herramienta y sin pedir el contacto.
       if (holdForContact && promisesTeam(text) && !asksContact(text)) {
         holdForContact = false
-        messages.push({ role: 'assistant', content: text }, { role: 'system', content: CONTACT_FIRST })
+        messages.push({ role: 'assistant', content: text }, { role: 'system', content: `${CONTACT_FIRST}\n${language.note}` })
+        continue
+      }
+      // Cambio de idioma (las reglas y sus ejemplos estan en español): que lo
+      // escriba de nuevo, una vez.
+      const wrote = detectLanguage(text)
+      if (language.exact && wrote && wrote !== language.exact && !rewritten && step < MAX_STEPS - 1) {
+        rewritten = true
+        messages.push(
+          { role: 'assistant', content: text },
+          { role: 'system', content: `Ese mensaje no se envio: esta en otro idioma. Escribelo de nuevo, con lo mismo y sin comentar el cambio. ${language.note}` }
+        )
         continue
       }
       return { text, transfer }
@@ -287,10 +310,10 @@ async function ask(
     messages.push(msg)
     let held = false
     for (const call of msg.tool_calls) {
-      let output: unknown = { ok: true }
+      let output: unknown = { ok: true, language: language.note }
       if (call.type === 'function' && call.function.name === TRANSFER_TOOL.function.name) {
         if (holdForContact) {
-          output = { ok: false, instruction: CONTACT_FIRST }
+          output = { ok: false, instruction: `${CONTACT_FIRST}\n${language.note}` }
           held = true
         } else transfer = true
       } else if (call.type === 'function' && call.function.name === PICKUPS_TOOL.function.name) {
