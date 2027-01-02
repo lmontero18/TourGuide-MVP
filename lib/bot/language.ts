@@ -52,10 +52,63 @@ export function detectLanguage(text: string): Lang | null {
 export function languageReminder(text: string): string {
   const lang = detectLanguage(text)
   if (!lang) return 'Recordatorio: responde todo el mensaje en el idioma del ultimo mensaje del cliente, sin mezclar idiomas.'
+  return languageOrder(lang)
+}
+
+export function languageOrder(lang: Lang): string {
   const name = NAMES[lang]
   return (
     `IDIOMA DE ESTA RESPUESTA: el cliente escribe en ${name}. Responde todo el mensaje en ${name}, ` +
     `de la primera a la ultima palabra, incluido el saludo, aunque el cliente haya usado alguna palabra en otro idioma (como "Hola"). ` +
     `Si antes de usar transfer_to_human le dices algo, tambien va en ${name}.`
   )
+}
+
+// Chat web: no se nota en que idioma escribe, pero si en cual ve la pagina.
+export function languageHint(lang: Lang): string {
+  return (
+    `IDIOMA DE ESTA RESPUESTA: si el ultimo mensaje del cliente esta claramente en otro idioma, responde en ese. ` +
+    `Si no queda claro (un nombre, un numero, una fecha, un tour con nombre en español), responde en ${NAMES[lang]}. Todo el mensaje en un solo idioma.`
+  )
+}
+
+type TourTexts = Record<'es' | 'en', { tourMessage: (tour: string) => string }>
+
+// Chat web: en que idioma escribe el visitante. `sure` false: no se nota en lo ultimo que
+// escribio y se usa lo de antes, o el idioma en que ve el chat.
+//
+// Los botones de los tours van primero: mandan "I would like information about
+// <tour>", y con el nombre en español ("Full Day desde La Fortuna") el detector
+// no sabia o decia español, y el bot contestaba en español (visto el 1/1).
+export function customerLang(
+  recent: { role: string; content: string }[],
+  pending: number,
+  fallback: 'es' | 'en',
+  texts: TourTexts
+): { lang: Lang; sure: boolean } {
+  const now = messageLang(recent.slice(0, pending), texts)
+  if (now) return { lang: now, sure: true }
+  for (const m of recent.slice(pending)) {
+    const before = m.role === 'user' && messageLang([m], texts)
+    if (before) return { lang: before, sure: false }
+  }
+  return { lang: fallback, sure: false }
+}
+
+// `messages`: del mas nuevo al mas viejo.
+function messageLang(messages: { content: string }[], texts: TourTexts): Lang | null {
+  // Lo que escribio con sus palabras pesa mas que el boton que toco antes.
+  const typed = messages.filter((m) => !buttonLang(m.content, texts))
+  const lang = detectLanguage(typed.map((m) => m.content).reverse().join('\n'))
+  if (lang) return lang
+  const button = messages.find((m) => buttonLang(m.content, texts))
+  return button ? buttonLang(button.content, texts) : null
+}
+
+function buttonLang(text: string, texts: TourTexts): 'es' | 'en' | null {
+  for (const lang of ['es', 'en'] as const) {
+    const [start, end] = texts[lang].tourMessage('\n').split('\n')
+    if (text.startsWith(start) && text.endsWith(end)) return lang
+  }
+  return null
 }

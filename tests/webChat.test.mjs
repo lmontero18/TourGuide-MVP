@@ -5,6 +5,8 @@ import { asksContact, findEmail, givesContact, inkOn, isVisitorName, needsContac
 import { groupByChannel } from '../lib/metrics/channels.ts'
 import { sanitizeReply } from '../lib/bot/sanitizeReply.ts'
 import { hasWebChat } from '../lib/features.ts'
+import { customerLang } from '../lib/bot/language.ts'
+import { WEB_TEXTS } from '../lib/webchat/texts.ts'
 
 const org = { name: 'Arenal', logo: null, initials: 'AR', tours: [{ id: 'a', name: 'Canopy' }, { id: 'b', name: 'Rappel' }] }
 
@@ -107,4 +109,20 @@ test('el código que pega la agencia carga chat.js con su agencia', () => {
   const document = { createElement: () => ({}), head: { appendChild: (s) => added.push(s) } }
   new Function('document', code.replace(/<\/?script>/g, ''))(document)
   assert.deepEqual(added, [{ src: 'https://www.tourfy.app/chat.js?agencia=mi-agencia', async: true }])
+})
+
+test('idioma: el boton de un tour con nombre en español no cambia el idioma', () => {
+  const user = (content) => ({ role: 'user', content })
+  const bot = (content) => ({ role: 'assistant', content })
+  const lang = (recent, pending = 1, fallback = 'en') => customerLang(recent, pending, fallback, WEB_TEXTS)
+  const tour = user(WEB_TEXTS.en.tourMessage('Manuel Antonio Full Day desde La Fortuna'))
+  assert.deepEqual(lang([tour]), { lang: 'en', sure: true })
+  assert.deepEqual(lang([user(WEB_TEXTS.en.tourMessage('Caminata a la Catarata de La Fortuna y el volcán con almuerzo'))]), { lang: 'en', sure: true })
+  assert.deepEqual(lang([user(WEB_TEXTS.es.tourMessage('Full Day Rafting'))], 1, 'en'), { lang: 'es', sure: true })
+  // Corto: no se nota, sigue el de antes o el del chat.
+  assert.deepEqual(lang([user('2, Feb 12'), bot('ok'), tour], 1, 'es'), { lang: 'en', sure: false })
+  assert.deepEqual(lang([user('Canopy')]), { lang: 'en', sure: false })
+  // Cambia de idioma con sus palabras, tambien justo despues del boton.
+  assert.deepEqual(lang([user('hola, quiero ir con mi familia'), tour], 2), { lang: 'es', sure: true })
+  assert.deepEqual(lang([user('Wie viel kostet das für zwei Personen?')]), { lang: 'de', sure: true })
 })

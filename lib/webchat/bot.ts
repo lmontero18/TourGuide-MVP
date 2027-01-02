@@ -5,7 +5,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import * as Sentry from '@sentry/nextjs'
 import type { Logger } from '@/lib/logger'
 import { handOffToTeam } from '@/lib/bot/handOff'
-import { detectLanguage } from '@/lib/bot/language'
+import { customerLang, languageHint, languageOrder } from '@/lib/bot/language'
 import { pendingFromCustomer, teamChatNote, type PendingMessage } from '@/lib/bot/pending'
 import { promisesTeam } from '@/lib/bot/promisesTeam'
 import { loadSystemPrompt } from '@/lib/bot/promptContext'
@@ -13,6 +13,7 @@ import { sanitizeReply } from '@/lib/bot/sanitizeReply'
 import { PICKUPS_TOOL, TRANSFER_TOOL } from '@/lib/bot/tools'
 import { refreshLead } from '@/lib/leads/sync'
 import { lookupOrgPickup } from '@/lib/pickups/orgLookup'
+import { WEB_TEXTS } from './texts'
 import { asksContact, givesContact, needsContact, WEB_BOT_REPLIES_PER_DAY, WEB_CHANNEL, type WebLang } from './config'
 
 // El bot de la agencia en su pagina. Mismo prompt, modelo y herramientas que en
@@ -120,13 +121,13 @@ export async function answerWebChat(service: SupabaseClient, chat: Chat, log: Lo
     if (pending.length === 0) return
     const newest = recent[0].id
     const content = joinPending(pending)
-    const lang = replyLang(content, chat.lang)
+    const { lang, note } = replyLang(recent, pending.length, chat.lang)
 
     let reply: string | null = null
     let transfer = false
     try {
       if (await dailyLimitReached(service, chat, log)) throw new Error('web chat daily limit reached')
-      ;({ reply, transfer } = await compose(service, chat, content, recent, lang, log))
+      ;({ reply, transfer } = await compose(service, chat, content, recent, lang, note, log))
     } catch (error) {
       log.error('web bot failed', { error, ...bindings })
       Sentry.captureException(error, { tags: { route: 'webchat/bot', org_id: chat.orgId }, extra: bindings })
@@ -179,9 +180,11 @@ export async function answerWebChat(service: SupabaseClient, chat: Chat, log: Lo
 
 const joinPending = (pending: PendingMessage[]) => pending.map((m) => m.content).join('\n').slice(0, 8192)
 
-function replyLang(content: string, fallback: WebLang): WebLang {
-  const detected = detectLanguage(content)
-  return detected ? (detected === 'es' ? 'es' : 'en') : fallback
+// `recent`: del mas nuevo al mas viejo; los primeros `pending` son lo que hay que
+// contestar.
+function replyLang(recent: Turn[], pending: number, fallback: WebLang): { lang: WebLang; note: string } {
+  const { lang, sure } = customerLang(recent, pending, fallback, WEB_TEXTS)
+  return { lang: lang === 'es' ? 'es' : 'en', note: sure ? languageOrder(lang) : languageHint(lang) }
 }
 
 // Mismo seguro que save-bot-reply: si prometio al equipo, se pasa. Menos cuando
@@ -201,9 +204,10 @@ export async function testWebChat(
     .slice(-HISTORY)
     .reverse()
     .map((turn, i): Turn => ({ id: String(i), created_at: now, ...turn }))
-  const content = joinPending(pendingFromCustomer(recent))
-  const lang = replyLang(content, input.lang)
-  const { reply, transfer } = await compose(service, { orgId: input.orgId, conversationId: null }, content, recent, lang, log)
+  const pending = pendingFromCustomer(recent)
+  const content = joinPending(pending)
+  const { lang, note } = replyLang(recent, pending.length, input.lang)
+  const { reply, transfer } = await compose(service, { orgId: input.orgId, conversationId: null }, content, recent, lang, note, log)
   return reply ? { reply, team: goesToTeam(reply, transfer) } : { reply: FALLBACK[lang], team: true }
 }
 
@@ -214,9 +218,10 @@ async function compose(
   content: string,
   recent: Turn[],
   lang: WebLang,
+  languageNote: string,
   log: Logger
 ): Promise<{ reply: string | null; transfer: boolean }> {
-  const answer = await ask(service, chat, content, recent, log)
+  const answer = await ask(service, chat, content, recent, languageNote, log)
   let transfer = answer.transfer
   let reply = sanitizeReply(answer.text, lang === 'en')
   if (reply && needsContact(recent) && (transfer || promisesTeam(reply)) && !asksContact(reply)) {
@@ -237,6 +242,7 @@ async function ask(
   chat: AskChat,
   content: string,
   recent: Turn[],
+  languageNote: string,
   log: Logger
 ): Promise<{ text: string; transfer: boolean }> {
   const { systemPrompt, pickupsPro } = await loadSystemPrompt(
@@ -248,6 +254,7 @@ async function ask(
       content,
       chatNote: teamChatNote(recent as PendingMessage[]),
       channelNote: WEB_NOTE,
+      languageNote,
       greeted: true,
     },
     log

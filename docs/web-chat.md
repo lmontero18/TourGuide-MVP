@@ -35,6 +35,9 @@ Leads, métricas). Solo Pro: `hasWebChat()` en `lib/features.ts` (flag `webChat`
   admin y contesta el mismo código que en la página (`compose` en `lib/webchat/bot.ts`),
   sin conversación, lead ni aviso al equipo. Tampoco cuenta en las 1000 respuestas.
 - **El logo es el de la agencia** (`organizations.logo_path`), el mismo del menú.
+- **El idioma se le dice al bot en cada respuesta** (`customerLang` en `lib/bot/language.ts`): el de lo
+  último que escribió; si no se nota, el de antes o el del chat. Los botones de tours
+  van aparte, porque el nombre en español confundía al detector.
 - **Solo texto.** Sin adjuntos, stickers ni reacciones, y sin la ventana de 24 h.
 - No cuenta en los costos de WhatsApp (`get_org_monthly_usage`).
 - **1000 respuestas del bot por agencia en 24 h** (`WEB_BOT_REPLIES_PER_DAY`, contadas en
