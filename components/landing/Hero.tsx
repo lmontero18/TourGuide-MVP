@@ -1,4 +1,4 @@
-import { Check, MapPin, MessageSquare } from "lucide-react";
+import { Check, MessageSquare } from "lucide-react";
 import { ButtonLink, Icon } from "@/components/ui/tourfy";
 import { whatsappLink, type LandingContent } from "@/lib/landing/content";
 import { HeroDemo } from "./HeroDemo";
@@ -48,14 +48,14 @@ export function Hero({ c }: { c: LandingContent }) {
       >
         <span
           className="lp-in lp-d1"
-          style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "4px 12px 4px 4px", borderRadius: "var(--radius-full)", background: "var(--surface-2)", border: "1px solid var(--border-strong)" }}
+          style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "6px 14px", borderRadius: "var(--radius-full)", background: "var(--surface-2)", border: "1px solid var(--border-strong)" }}
         >
-          <span className="tf-chip tf-chip--reservado">
-            <Icon icon={MapPin} small />
-            {h.badge}
-          </span>
           <span className="label" style={{ color: "var(--text-2)" }}>
-            {h.eyebrow}
+            {h.eyebrow}{" "}
+            <span className="tf-sr">{h.eyebrowChannels.join(", ")}</span>
+            <span className="lp-rotate" aria-hidden="true">
+              {h.eyebrowChannels.map((channel) => <span key={channel}>{channel}</span>)}
+            </span>
           </span>
         </span>
         <h1 className="lp-h1 lp-in lp-d2" style={{ maxWidth: 860 }}>

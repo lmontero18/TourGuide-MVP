@@ -166,75 +166,46 @@ a.lp-logo:hover .lp-logo-eco { background: var(--text); }
 
 /* ── Demo del hero (HeroDemo.tsx) ──
    El panel real a tamaño fijo: la ventana no cambia de alto entre partes. */
+/* Etiqueta del hero: WhatsApp <-> sitio web. Las dos ocupan el mismo lugar. */
+.lp-rotate { display: inline-grid; overflow: hidden; vertical-align: bottom; color: var(--text); }
+.lp-rotate > span { grid-area: 1 / 1; animation: lp-rotate 6s var(--lp-ease) infinite; }
+.lp-rotate > span:nth-child(2) { animation-delay: -3s; }
+@keyframes lp-rotate { 0%, 42% { opacity: 1; transform: none; } 50%, 92% { opacity: 0; transform: translateY(-70%); } 92.1% { opacity: 0; transform: translateY(70%); } 100% { opacity: 1; transform: none; } }
+
 .lp-demo { width: 100%; max-width: 1240px; text-align: left; }
 .lp-demo-frame { padding: 8px; border-radius: var(--radius-2xl); background: var(--surface-1); box-shadow: var(--shadow-overlay); }
 .lp-demo-window { border-radius: var(--radius-xl); overflow: hidden; border: 1px solid var(--border); background: var(--bg); }
-.lp-demo-bar { position: relative; display: flex; justify-content: center; align-items: center; height: 52px; border-bottom: 1px solid var(--border); background: var(--surface-1); }
-.lp-demo-pause { position: absolute; right: 12px; }
-.lp-demo-stage { position: relative; display: grid; grid-template-columns: 184px 300px minmax(0, 1fr) 264px; height: 640px; overflow: hidden; user-select: none; }
-.lp-demo-side { background: var(--surface-1); border-right: 1px solid var(--border); padding: 12px 10px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.lp-demo-side .tf-nav-item { white-space: nowrap; }
-.lp-demo-user { margin-top: auto; display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--border); padding-top: 10px; min-width: 0; }
-.lp-demo-inbox { background: var(--surface-1); border-right: 1px solid var(--border); display: flex; flex-direction: column; min-width: 0; min-height: 0; }
-.lp-demo-filter button { padding: 0 8px; }
-.lp-demo-list { position: relative; flex: 1; min-height: 0; overflow: hidden; padding: 0 8px; display: flex; flex-direction: column; gap: 2px; }
-.lp-demo-list .tf-inbox-item { flex: none; }
-.lp-demo-chat { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--surface-2); }
-.lp-demo-chat-head { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--border); }
-/* Pegado abajo: el ultimo mensaje siempre se ve y los viejos salen por arriba */
-.lp-demo-messages { position: relative; flex: 1; min-height: 0; overflow: hidden; justify-content: flex-end; padding: 16px; }
+.lp-demo-pause { display: flex; margin: 8px 8px 0 auto; color: var(--text-3); }
+/* El panel se dibuja a su tamaño real y --s (DemoPanel.tsx) lo achica al ancho que hay */
+.lp-demo-screen { position: relative; overflow: hidden; aspect-ratio: 1440 / 830; }
+.lp-demo-stage { --s: .85; position: absolute; left: 0; top: 0; display: flex; width: 1440px; height: 830px; transform: scale(var(--s)); transform-origin: 0 0; background: var(--bg); user-select: none; }
+.lp-demo-main { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
+.lp-demo-messages.tf-chat { position: relative; flex: 1; min-height: 0; overflow: hidden; padding: 20px; }
 .lp-demo-messages > * { flex: none; }
-.lp-demo-msg, .lp-demo-sys { display: flex; flex-direction: column; gap: 12px; }
-.lp-demo-sys .tf-sys { text-align: center; border-radius: var(--radius-lg); }
-.lp-demo-booking { padding: 0 16px; animation: lp-fade .4s ease-out both; }
-.lp-demo-clip { display: inline-flex; padding: 10px 6px; }
-.lp-demo-draft { flex: 1; min-width: 0; min-height: 20px; padding: 8px 6px; font: 400 13px/20px var(--font-sans); }
-.lp-demo-caret { display: inline-block; width: 1px; height: 14px; margin-left: 1px; vertical-align: -2px; background: var(--text); }
-.lp-demo-lead { background: var(--bg); border-left: 1px solid var(--border); min-width: 0; }
-.lp-demo-metrics { grid-column: 2 / -1; display: flex; flex-direction: column; gap: 16px; padding: 24px; min-width: 0; overflow: hidden; }
-.lp-demo-kpis { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; gap: 12px; }
-.lp-demo-charts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; flex: 1; min-height: 0; }
-.lp-demo-charts .tf-funnel2 { gap: 8px; }
-.lp-demo-charts .tf-funnel2 > li { min-height: 52px; padding: 17px 8px; }
-.lp-demo-charts .tf-demand { gap: 28px; padding-top: 12px; }
-.lp-demo-dots { display: inline-flex; align-items: center; gap: 4px; height: 20px; }
-.lp-demo-dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--info-text); animation: lp-dot 1s ease-in-out infinite; }
-.lp-demo-dots i:nth-child(2) { animation-delay: .15s; } .lp-demo-dots i:nth-child(3) { animation-delay: .3s; }
-@keyframes lp-dot { 0%, 60%, 100% { opacity: .35; transform: none; } 30% { opacity: 1; transform: translateY(-3px); } }
+.lp-demo-msg { display: flex; flex-direction: column; gap: 12px; }
+.lp-demo-metrics { flex: 1; min-height: 0; overflow: hidden; container-type: size; }
+.lp-demo-metrics > .tf-page { transition: transform 2.6s cubic-bezier(.45, .05, .2, 1); }
+.lp-demo-metrics > .tf-page[data-scrolled] { transform: translateY(calc(100cqh - 100%)); }
+.lp-demo-tabbar.tf-mobile-nav { position: static; flex: none; }
 .lp-demo-cursor { position: absolute; left: 0; top: 0; z-index: 5; opacity: 0; transition: transform .75s cubic-bezier(.45, .05, .2, 1), opacity .3s; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .35)); }
 .lp-demo-cursor svg { display: block; transform-origin: 0 0; }
 .lp-demo-cursor > span { position: absolute; left: -18px; top: -18px; width: 36px; height: 36px; border-radius: 50%; background: var(--text); opacity: 0; }
-.lp-demo-caption { display: flex; flex-direction: column; align-items: center; gap: 4px; padding-top: 20px; text-align: center; font: 400 15px/22px var(--font-sans); color: var(--text-2); }
 
 /* ── Responsive ── */
-@media (max-width: 1240px) {
-  .lp-demo-stage { grid-template-columns: 172px 290px minmax(0, 1fr); }
-  .lp-demo-lead { display: none; }
+/* Mismos cortes que el panel: la ficha desde 1280 px, el celular hasta 820 px */
+@media (max-width: 1279px) {
+  .lp-demo-screen { aspect-ratio: 1100 / 780; }
+  .lp-demo-stage { width: 1100px; height: 780px; }
 }
-@media (max-width: 900px) {
-  .lp-demo-stage { grid-template-columns: minmax(0, 1fr); height: 540px; }
-  .lp-demo-side { display: none; }
-  .lp-demo-stage[data-pane="list"] .lp-demo-chat, .lp-demo-stage[data-pane="chat"] .lp-demo-inbox { display: none; }
-  .lp-demo-metrics { grid-column: 1; padding: 16px; }
-  .lp-demo-kpis { grid-template-columns: 1fr 1fr; }
-  .lp-demo-charts { grid-template-columns: 1fr; }
+@media (max-width: 820px) {
+  .lp-demo-screen { aspect-ratio: auto; height: 660px; }
+  .lp-demo-stage { --s: 1; width: 100%; height: 100%; }
   /* En el celular se toca con el dedo: un circulo en vez de la flecha */
   .lp-demo-cursor svg { width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; background: color-mix(in srgb, var(--text) 35%, transparent); border: 2px solid var(--text); box-sizing: border-box; transform-origin: 50% 50%; }
   .lp-demo-cursor path { display: none; }
 }
 @media (max-width: 640px) {
   .lp-demo-frame { padding: 4px; }
-  .lp-demo-bar { justify-content: flex-start; padding-left: 8px; }
-  .lp-demo-tabs button { padding: 0 9px; }
-  .lp-demo-tabs .tf-ic { display: none; }
-  .lp-demo-pause { right: 6px; }
-  .lp-demo-tours { display: none; }
-  .lp-demo-metrics { gap: 12px; padding: 12px; }
-  .lp-demo-metrics .tf-kpi { padding: 12px; gap: 6px; }
-  .lp-demo-metrics .tf-card-pad { padding: 12px; gap: 10px; }
-  .lp-demo-charts .tf-funnel2 { gap: 4px; }
-  .lp-demo-charts .tf-funnel2 > li { min-height: 28px; min-width: 36%; padding: 5px 4px; font-size: 12px; }
-  .lp-demo-caption { min-height: 88px; }
 }
 @media (max-width: 1180px) {
   .lp-head .lp-nav { display: none !important; }
@@ -288,4 +259,5 @@ a.lp-logo:hover .lp-logo-eco { background: var(--text); }
    Reveal.tsx, que en ese caso no oculta nada. */
 @media (prefers-reduced-motion: reduce) {
   .tf-landing *, .tf-landing *::before, .tf-landing *::after { animation: none !important; transition: none !important; }
+  .lp-rotate > span:nth-child(2) { visibility: hidden; }
 }

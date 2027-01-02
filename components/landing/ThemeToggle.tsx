@@ -31,6 +31,9 @@ function subscribe(onChange: () => void) {
   return () => mo.disconnect();
 }
 
+// Tema de la landing para lo que no alcanza con CSS (la demo del hero).
+export const useLandingTheme = () => useSyncExternalStore(subscribe, currentTheme, () => "dark" as LandingTheme);
+
 function root() {
   return document.getElementById(LANDING_ROOT_ID);
 }

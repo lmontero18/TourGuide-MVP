@@ -1,5 +1,5 @@
 import type { Locale } from "@/i18n/config";
-import type { DemoChapter, DemoTexts } from "./demoScript";
+import type { DemoTexts } from "./demoScript";
 
 // Contenido de la landing (app/[locale]/(marketing)/page.tsx). Todo el texto
 // vive aca para poder editarlo sin tocar JSX.
@@ -77,8 +77,9 @@ export interface LandingContent {
   };
   hero: {
     sectionLabel: string;
-    badge: string;
     eyebrow: string;
+    /** Final de la etiqueta, que va rotando */
+    eyebrowChannels: [string, string];
     title: string;
     subtitle: string;
     primaryCta: string;
@@ -88,14 +89,10 @@ export interface LandingContent {
       textos del panel salen de messages/ (los mismos de la app). */
   demo: {
     label: string;
-    tabsLabel: string;
     play: string;
     pause: string;
-    sample: string;
-    chapters: Record<DemoChapter, { tab: string; caption: string }>;
-    agency: { initials: string; name: string; city: string };
+    agency: string;
     user: string;
-    panel: { hot: string; tripTitle: string; missing: string; tour: string; date: string; group: string; pickup: string; quoted: string };
     texts: DemoTexts;
   };
   logos: { sectionLabel: string; title: string; ecoterraLabel: string; ecoterraTitle: string };
@@ -196,8 +193,8 @@ const es: LandingContent = {
   },
   hero: {
     sectionLabel: "Inicio",
-    badge: "Costa Rica",
-    eyebrow: "Para agencias y operadoras de tours que venden por WhatsApp",
+    eyebrow: "Para agencias y operadoras de tours que venden por",
+    eyebrowChannels: ["WhatsApp", "su sitio web"],
     title: "Sus tours se venden solos a las 2 de la mañana.",
     subtitle:
       "Tourfy contesta su WhatsApp en menos de 1 minuto, en el idioma del turista, con sus tours y sus precios reales. Cuando el cliente está listo para reservar, se lo pasa a su equipo.",
@@ -206,19 +203,10 @@ const es: LandingContent = {
   },
   demo: {
     label: "Demostración del panel de Tourfy: llegan cuatro consultas a la vez y el bot las contesta todas; el equipo toma a la clienta que quiere pagar, marca la reserva y la venta aparece en Métricas.",
-    tabsLabel: "Partes de la demostración",
     play: "Reproducir la demostración",
     pause: "Pausar la demostración",
-    sample: "Datos de ejemplo",
-    chapters: {
-      bot: { tab: "Bot", caption: "11:47 p. m. Cuatro turistas escriben a la vez y el bot les contesta a todos en menos de 1 minuto." },
-      inbox: { tab: "Bandeja", caption: "7:02 a. m. Su equipo ve solo a la clienta que ya quiere pagar." },
-      booked: { tab: "Reservado", caption: "La venta se marca en el mismo chat, mientras el bot atiende a los que siguen llegando." },
-      metrics: { tab: "Métricas", caption: "Usted ve cuánto vendió, cuántas consultas llegaron y qué tours piden más." },
-    },
-    agency: { initials: "AA", name: "Agencia Arenal", city: "La Fortuna" },
+    agency: "Agencia Arenal",
     user: "Daniela Solano",
-    panel: { hot: "Caliente", tripTitle: "Datos del viaje", missing: "Falta", tour: "Tour", date: "Fecha", group: "Grupo", pickup: "Recogida", quoted: "Cotizado" },
     texts: {
       people: {
         sofia: { name: "Sofía Ramírez", phone: "+525555550148" },
@@ -251,8 +239,14 @@ const es: LandingContent = {
         tomasAsks: "¿Tienen espacio para 3 mañana temprano?",
         tomasReply: "¡Hola, Tomás! ¿Qué tour le interesa: el volcán, los puentes colgantes o la catarata?",
       },
-      night: ["11:47 p. m.", "11:48 p. m.", "11:49 p. m."],
-      morning: ["7:02 a. m.", "7:05 a. m.", "7:06 a. m."],
+      notes: {
+        sofia: { country: "México", quote: "$65 por persona", summary: "Pregunta por la caminata al Volcán Arenal para 4 adultos este sábado. Ya tiene el precio.", next: "Confirmar en qué hotel se hospedan." },
+        sofiaReady: { summary: "Quiere reservar la caminata al Volcán Arenal para 4 adultos este sábado y preguntó cómo pagar.", next: "Enviarle el link de pago." },
+        lucas: { country: "España", quote: "$74 por persona", summary: "Pregunta por los puentes colgantes para 2 adultos mañana. Ya tiene el precio.", next: "Confirmar en qué hotel se hospedan." },
+      },
+      language: "Español",
+      night: ["23:47", "23:48", "23:49"],
+      morning: ["07:02", "07:05", "07:06"],
       tours: { volcano: "Volcán Arenal", bridges: "Puentes colgantes", waterfall: "Catarata La Fortuna", nightWalk: "Caminata nocturna" },
       saturday: "Sábado",
       tomorrow: "Mañana",
@@ -523,8 +517,8 @@ const en: LandingContent = {
   },
   hero: {
     sectionLabel: "Home",
-    badge: "Costa Rica",
-    eyebrow: "For tour agencies and operators that sell on WhatsApp",
+    eyebrow: "For tour agencies and operators that sell on",
+    eyebrowChannels: ["WhatsApp", "their website"],
     title: "Your tours sell themselves at 2 a.m.",
     subtitle:
       "Tourfy answers your WhatsApp in under 1 minute, in the traveler's language, with your real tours and prices. When the customer is ready to book, it hands them to your team.",
@@ -533,19 +527,10 @@ const en: LandingContent = {
   },
   demo: {
     label: "Demo of the Tourfy panel: four inquiries arrive at once and the bot answers them all; the team takes over the customer who wants to pay, marks the booking, and the sale shows up in Metrics.",
-    tabsLabel: "Parts of the demo",
     play: "Play the demo",
     pause: "Pause the demo",
-    sample: "Sample data",
-    chapters: {
-      bot: { tab: "Bot", caption: "11:47 p.m. Four travelers write at once and the bot answers all of them in under 1 minute." },
-      inbox: { tab: "Inbox", caption: "7:02 a.m. Your team sees only the customer who is ready to pay." },
-      booked: { tab: "Booked", caption: "The sale is marked right in the chat, while the bot handles the ones still arriving." },
-      metrics: { tab: "Metrics", caption: "You see how much you sold, how many inquiries came in and which tours people ask for." },
-    },
-    agency: { initials: "AA", name: "Agencia Arenal", city: "La Fortuna" },
+    agency: "Agencia Arenal",
     user: "Daniela Solano",
-    panel: { hot: "Hot", tripTitle: "Trip details", missing: "Missing", tour: "Tour", date: "Date", group: "Group", pickup: "Pickup", quoted: "Quoted" },
     texts: {
       people: {
         sofia: { name: "Sophie Miller", phone: "+15125550148" },
@@ -578,8 +563,14 @@ const en: LandingContent = {
         tomasAsks: "Do you have space for 3 tomorrow morning?",
         tomasReply: "Hi Tom! Which tour are you interested in: the volcano, the hanging bridges or the waterfall?",
       },
-      night: ["11:47 p.m.", "11:48 p.m.", "11:49 p.m."],
-      morning: ["7:02 a.m.", "7:05 a.m.", "7:06 a.m."],
+      notes: {
+        sofia: { country: "United States", quote: "$65 per person", summary: "Asking about the Arenal Volcano hike for 4 adults this Saturday. Already has the price.", next: "Confirm which hotel they are staying at." },
+        sofiaReady: { summary: "Wants to book the Arenal Volcano hike for 4 adults this Saturday and asked how to pay.", next: "Send the payment link." },
+        lucas: { country: "Ireland", quote: "$74 per person", summary: "Asking about the hanging bridges for 2 adults tomorrow. Already has the price.", next: "Confirm which hotel they are staying at." },
+      },
+      language: "English",
+      night: ["11:47 PM", "11:48 PM", "11:49 PM"],
+      morning: ["07:02 AM", "07:05 AM", "07:06 AM"],
       tours: { volcano: "Arenal Volcano", bridges: "Hanging bridges", waterfall: "La Fortuna Waterfall", nightWalk: "Night walk" },
       saturday: "Saturday",
       tomorrow: "Tomorrow",

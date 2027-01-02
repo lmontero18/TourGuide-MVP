@@ -8,6 +8,7 @@ const t = {
   people: { sofia: person('Sofía'), lucas: person('Lucas'), ana: person('Ana'), diego: person('Diego'), emma: person('Emma'), tomas: person('Tomás') },
   past: [['a', '1', 'x'], ['b', '2', 'y']],
   say: new Proxy({}, { get: (_, key) => `texto de ${String(key)}` }),
+  notes: { sofia: {}, sofiaReady: {}, lucas: {} }, language: 'l',
   night: ['n0', 'n1', 'n2'],
   morning: ['m0', 'm1', 'm2'],
   tours: { volcano: 'v', bridges: 'b', waterfall: 'w', nightWalk: 'nw' },
