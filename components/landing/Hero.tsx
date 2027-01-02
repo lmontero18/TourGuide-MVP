@@ -1,7 +1,7 @@
 import { Check, MapPin, MessageSquare } from "lucide-react";
 import { ButtonLink, Icon } from "@/components/ui/tourfy";
 import { whatsappLink, type LandingContent } from "@/lib/landing/content";
-import { HeroMockup } from "./HeroMockup";
+import { HeroDemo } from "./HeroDemo";
 import { ThemeImage } from "./ThemeImage";
 
 export function Checks({ items, shadow, className }: { items: string[]; shadow?: string; className?: string }) {
@@ -75,7 +75,7 @@ export function Hero({ c }: { c: LandingContent }) {
       </div>
 
       <div className="lp-wrap lp-mock-pad" style={{ display: "flex", justifyContent: "center", paddingTop: 200, maxWidth: 1320 }}>
-        <HeroMockup c={c} />
+        <HeroDemo c={c} />
       </div>
     </section>
   );
