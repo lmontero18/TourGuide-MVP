@@ -302,6 +302,10 @@
         "webChat": {
           "title": "Chat for your website",
           "description": "Your bot answers on your website, and every chat lands in your inbox."
+        },
+        "customers": {
+          "title": "Customer list",
+          "description": "Everyone who has written to you, with their trips and notes."
         }
       }
     },
@@ -330,7 +334,8 @@
       "sectionBot": "Your bot",
       "sectionAccount": "Account",
       "nav": "Main",
-      "toursNoPrice": "{count, plural, one {# tour without a price} other {# tours without a price}}"
+      "toursNoPrice": "{count, plural, one {# tour without a price} other {# tours without a price}}",
+      "customers": "Customers"
     },
     "tours": {
       "title": "What your bot knows",
@@ -2128,6 +2133,53 @@
       "lockTitle": "Who is answering this chat?",
       "saleTitle": "Who made this sale?",
       "saleDescription": "Tap their name and the sale is marked."
+    },
+    "customers": {
+      "title": "Customers",
+      "intro": "Everyone who has written to your agency, with their notes and trips.",
+      "loading": "Loading customers",
+      "loadError": "Couldn't load your customers. Reload the page.",
+      "searchLabel": "Search customers",
+      "search": "Search by name, phone or note",
+      "filter": {
+        "label": "Which customers to show",
+        "all": "All",
+        "booked": "Booked before",
+        "never": "No bookings"
+      },
+      "list": {
+        "name": "Customer",
+        "lastTour": "Latest tour",
+        "bookings": "Bookings",
+        "lastMessage": "Last message"
+      },
+      "returningHint": "Asked or booked before",
+      "count": "{shown, number} of {total, plural, one {# customer} other {# customers}}",
+      "more": "Show more",
+      "emptyTitle": "You don't have customers yet",
+      "emptySub": "Everyone who writes to your agency shows up here.",
+      "noMatches": "No customers match",
+      "card": "Customer: {name}",
+      "notes": {
+        "title": "Team notes",
+        "label": "New note",
+        "placeholder": "Write a note. The customer won't see it.",
+        "save": "Save note",
+        "saveError": "Couldn't save the note. Please try again.",
+        "delete": "Delete note",
+        "deleteError": "Couldn't delete the note. Please try again.",
+        "team": "Team"
+      },
+      "trips": {
+        "title": "Trips",
+        "empty": "Hasn't asked about a tour yet.",
+        "people": "{count, plural, one {# person} other {# people}}",
+        "total": "{count, plural, one {# booking} other {# bookings}}"
+      },
+      "details": "Customer details",
+      "copyEmail": "Copy email",
+      "copied": "Copied",
+      "copyError": "Couldn't copy it. Please copy it by hand."
     }
   },
   "blog": {

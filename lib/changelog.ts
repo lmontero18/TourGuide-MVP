@@ -17,6 +17,20 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: 'customers',
+    date: '2027-01-02T04:30:00Z',
+    href: '/customers',
+    feature: 'customers',
+    es: {
+      title: 'Todos tus clientes en un solo lugar',
+      body: 'En Clientes está cada persona que te ha escrito, con sus viajes y las notas de tu equipo. Búscala por nombre, teléfono o por algo que anotaron. El cliente no ve las notas.',
+    },
+    en: {
+      title: 'All your customers in one place',
+      body: 'Customers shows everyone who has written to you, with their trips and your team\'s notes. Search by name, phone or something you wrote down. Customers never see the notes.',
+    },
+  },
+  {
     id: 'web-chat-test',
     date: '2027-01-02T01:30:00Z',
     href: '/settings/web-chat',

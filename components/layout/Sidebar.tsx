@@ -11,6 +11,7 @@ import {
   CalendarDays,
   ChartColumn,
   ChartNoAxesColumn,
+  Contact,
   FileText,
   Handshake,
   Lock,
@@ -59,6 +60,7 @@ export const NAV_ITEMS: NavItem[] = [
   // Agencias, proveedores y socios: su propia bandeja (antes era una pestaña).
   { key: "businessConversations", href: "/conversations/business", icon: Handshake, section: "work", feature: "businessContacts" },
   { key: "leads", href: "/leads", icon: ChartNoAxesColumn, section: "work", proFeature: "leadsBoard" },
+  { key: "customers", href: "/customers", icon: Contact, section: "work", feature: "customers", proFeature: "customers" },
   { key: "bookings", href: "/bookings", icon: CalendarDays, section: "work", feature: "bookings", proFeature: "bookings" },
   { key: "metrics", href: "/metrics", icon: ChartColumn, section: "business", adminOnly: true, ownerVisible: true },
   // Los agentes la ven en solo lectura; editar es solo del admin (CODE-200).
