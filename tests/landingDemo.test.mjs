@@ -3,7 +3,11 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { DEMO_CHAPTERS, buildDemoSteps, demoChapterRange, demoStateAt } from '../lib/landing/demoScript.ts'
 
+const person = (name) => ({ name, phone: '+15125550148' })
 const t = {
+  people: { sofia: person('Sofía'), lucas: person('Lucas'), ana: person('Ana'), diego: person('Diego'), emma: person('Emma'), tomas: person('Tomás') },
+  past: [['a', '1', 'x'], ['b', '2', 'y']],
+  say: new Proxy({}, { get: (_, key) => `texto de ${String(key)}` }),
   night: ['n0', 'n1', 'n2'],
   morning: ['m0', 'm1', 'm2'],
   tours: { volcano: 'v', bridges: 'b', waterfall: 'w', nightWalk: 'nw' },

@@ -98,6 +98,8 @@ export function Segmented<V extends string>({ options, value, onChange, label, c
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(root);
+    // Tambien cada boton: cambia de ancho si aparece o se va su contador
+    root.querySelectorAll("button").forEach((button) => ro.observe(button));
     return () => ro.disconnect();
   }, [value, options.length]);
   return (
