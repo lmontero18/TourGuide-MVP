@@ -103,7 +103,7 @@ export const FEATURES = {
   // ven los agentes (solo esa pestaña). Tabla quick_replies.
   quickReplies: 'live',
   // Menu del chat: "Marcar como no leido" (conversation_reads.marked_unread).
-  markUnread: 'beta',
+  markUnread: 'live',
   // Configuracion > Bot: "Datos para reservar". El bot pide esos datos por el
   // chat y pasa con el equipo cuando estan completos (botLimitsWithForm).
   bookingForm: 'live',
@@ -119,7 +119,7 @@ export const FEATURES = {
   // Reaccionar a un mensaje desde el panel y ver las reacciones pegadas al
   // mensaje, como en WhatsApp (messages.client_reaction / agent_reaction). Sin
   // el flag, la del cliente sigue saliendo como "Reaccionó a un mensaje".
-  messageReactions: 'beta',
+  messageReactions: 'live',
   // Pedido del catalogo de WhatsApp como tarjeta: productos, cantidad, precio y
   // total (messages.order_data). El equipo dice una vez que tour es cada codigo.
   catalogOrders: 'live',
