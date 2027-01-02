@@ -31,6 +31,33 @@ export const CHANGELOG: ChangelogEntry[] = [
     },
   },
   {
+    id: 'booking-form',
+    date: '2027-01-02T04:05:00Z',
+    href: '/settings/bot',
+    adminOnly: true,
+    es: {
+      title: 'El bot pide los datos para reservar',
+      body: 'Escribe en Configuración, Bot, qué necesitas para reservar: fecha, personas, correo. El bot se lo pide al cliente y pasa el chat a tu equipo cuando está completo. El nombre, correo y país quedan guardados en su ficha.',
+    },
+    en: {
+      title: 'The bot asks for booking details',
+      body: 'In Settings, Bot, write what you need to book: date, people, email. The bot asks the customer and hands the chat to your team once it has everything. Name, email and country are saved on their card.',
+    },
+  },
+  {
+    id: 'answer-on-return',
+    date: '2027-01-02T04:04:00Z',
+    href: '/conversations',
+    es: {
+      title: 'El bot contesta lo pendiente',
+      body: 'Cuando le devuelves un chat al bot, contesta lo que el cliente había dejado sin respuesta. Antes esperaba al siguiente mensaje.',
+    },
+    en: {
+      title: 'The bot answers what was pending',
+      body: 'When you return a chat to the bot, it answers what the customer was still waiting on. Before, it waited for the next message.',
+    },
+  },
+  {
     id: 'web-chat-test',
     date: '2027-01-02T01:30:00Z',
     href: '/settings/web-chat',
