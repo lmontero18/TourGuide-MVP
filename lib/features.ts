@@ -134,6 +134,10 @@ export const FEATURES = {
   // Bandeja ordenada: el canal (WhatsApp / Página web) en un menu junto al
   // titulo, Por responder / Mías / Todas en una linea y buscar en todos los chats.
   tidyInbox: 'beta',
+  // Clientes: todos los contactos con chat (no solo los leads abiertos), con
+  // busqueda, notas del equipo y sus viajes. Tabla contact_notes y RPC
+  // search_customers(). Es Pro.
+  customers: 'beta',
 } as const satisfies Record<string, FeatureStage>
 
 export type FeatureKey = keyof typeof FEATURES
@@ -190,6 +194,7 @@ export const PRO_FEATURES = [
   'branding', // Logo de la agencia en el panel (CODE-207)
   'csvExport', // Exportar a CSV
   'webChat', // Chat con el bot en la pagina de la agencia
+  'customers', // Lista de clientes con notas y viajes
 ] as const
 
 export type ProFeature = (typeof PRO_FEATURES)[number]

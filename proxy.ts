@@ -46,7 +46,7 @@ export async function proxy(request: NextRequest) {
   // ctx.response (por eso se lee ctx.response despues, no antes).
   const { data: { user } } = await supabase.auth.getUser()
 
-  const protectedPaths = ['/conversations', '/leads', '/bookings', '/metrics', '/settings', '/tours', '/templates', '/dashboard', '/onboarding']
+  const protectedPaths = ['/conversations', '/leads', '/customers', '/bookings', '/metrics', '/settings', '/tours', '/templates', '/dashboard', '/onboarding']
   const isProtected = protectedPaths.some(p => request.nextUrl.pathname.startsWith(p))
 
   // Redirect unauthenticated users from protected routes to login
@@ -119,5 +119,5 @@ export const config = {
     // Chat web de las agencias
     '/web-chat/:path*',
     // Panel
-    '/dashboard/:path*', '/login', '/register', '/onboarding', '/conversations/:path*', '/leads/:path*', '/bookings/:path*', '/metrics/:path*', '/settings/:path*', '/tours/:path*', '/templates/:path*'],
+    '/dashboard/:path*', '/login', '/register', '/onboarding', '/conversations/:path*', '/leads/:path*', '/customers/:path*', '/bookings/:path*', '/metrics/:path*', '/settings/:path*', '/tours/:path*', '/templates/:path*'],
 }

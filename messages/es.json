@@ -302,6 +302,10 @@
         "webChat": {
           "title": "Chat para tu página web",
           "description": "Tu bot contesta en tu página, y cada chat entra a tu bandeja."
+        },
+        "customers": {
+          "title": "Lista de clientes",
+          "description": "Todas las personas que te han escrito, con sus viajes y notas."
         }
       }
     },
@@ -330,7 +334,8 @@
       "sectionBot": "Tu bot",
       "sectionAccount": "Cuenta",
       "nav": "Principal",
-      "toursNoPrice": "{count, plural, one {# tour sin precio} other {# tours sin precio}}"
+      "toursNoPrice": "{count, plural, one {# tour sin precio} other {# tours sin precio}}",
+      "customers": "Clientes"
     },
     "tours": {
       "title": "Lo que sabe tu bot",
@@ -2128,6 +2133,53 @@
       "lockTitle": "¿Quién va a contestar este chat?",
       "saleTitle": "¿Quién hizo esta venta?",
       "saleDescription": "Toca su nombre y la venta queda marcada."
+    },
+    "customers": {
+      "title": "Clientes",
+      "intro": "Todas las personas que le han escrito a tu agencia, con sus notas y sus viajes.",
+      "loading": "Cargando clientes",
+      "loadError": "No se pudieron cargar los clientes. Recarga la página.",
+      "searchLabel": "Buscar clientes",
+      "search": "Buscar por nombre, teléfono o nota",
+      "filter": {
+        "label": "Qué clientes ver",
+        "all": "Todos",
+        "booked": "Ya reservaron",
+        "never": "Sin reservas"
+      },
+      "list": {
+        "name": "Cliente",
+        "lastTour": "Último tour",
+        "bookings": "Reservas",
+        "lastMessage": "Último mensaje"
+      },
+      "returningHint": "Ya había preguntado o reservado antes",
+      "count": "{shown, number} de {total, plural, one {# cliente} other {# clientes}}",
+      "more": "Ver más",
+      "emptyTitle": "Todavía no tienes clientes",
+      "emptySub": "Aquí sale cada persona que le escribe a tu agencia.",
+      "noMatches": "Ningún cliente coincide",
+      "card": "Cliente: {name}",
+      "notes": {
+        "title": "Notas del equipo",
+        "label": "Nueva nota",
+        "placeholder": "Escribe una nota. El cliente no la ve.",
+        "save": "Guardar nota",
+        "saveError": "No se pudo guardar la nota. Intenta otra vez.",
+        "delete": "Borrar nota",
+        "deleteError": "No se pudo borrar la nota. Intenta otra vez.",
+        "team": "Equipo"
+      },
+      "trips": {
+        "title": "Viajes",
+        "empty": "Todavía no ha preguntado por un tour.",
+        "people": "{count, plural, one {# persona} other {# personas}}",
+        "total": "{count, plural, one {# reserva} other {# reservas}}"
+      },
+      "details": "Datos del cliente",
+      "copyEmail": "Copiar correo",
+      "copied": "Copiado",
+      "copyError": "No se pudo copiar. Cópialo a mano."
     }
   },
   "blog": {
