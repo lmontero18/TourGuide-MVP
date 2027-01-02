@@ -2054,7 +2054,8 @@
         "toAnswer": "To answer",
         "mine": "Assigned to me",
         "all": "All",
-        "business": "Business"
+        "business": "Business",
+        "mineShort": "Mine"
       },
       "search": "Search client, tour or message",
       "empty": {
@@ -2089,7 +2090,14 @@
       "nobodyWaiting": "Nobody is waiting",
       "filterLabel": "Filter inbox",
       "searchLabel": "Search conversations",
-      "channelLabel": "Filter by channel"
+      "channelLabel": "Filter by channel",
+      "allChannels": "All channels",
+      "noResults": "No chats match your search.",
+      "emptyWithBot": "Nobody is waiting. The bot is handling {count, plural, one {# chat} other {# chats}}.",
+      "seeAll": "See all",
+      "unreadMessages": "{count, plural, one {# unread message} other {# unread messages}}",
+      "unreadChats": "{count, plural, one {# unread chat} other {# unread chats}}",
+      "unreadElsewhere": "{count, plural, one {# unread chat in the other channel} other {# unread chats in the other channel}}"
     },
     "theme": {
       "dark": "Switch to dark theme",
