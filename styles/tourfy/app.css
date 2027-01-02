@@ -498,3 +498,10 @@ button.tf-chip.tf-chip--negocio { color: var(--negocio-text); background: var(--
 .tf-check-row input { width: 16px; height: 16px; flex: none; accent-color: var(--accent); }
 .tf-check-row:has(input:disabled) { color: var(--text-3); cursor: not-allowed; }
 .tf-code { display: block; padding: 14px; border-radius: var(--radius-lg); border: 1px solid var(--border); background: var(--bg); font-size: 13px; line-height: 20px; overflow-wrap: anywhere; }
+
+/* Dato que se copia con un clic (correo en la ficha de Clientes). */
+.tf-copy { all: unset; box-sizing: border-box; display: inline-flex; align-items: flex-start; gap: var(--space-2); max-width: 100%; cursor: pointer; border-radius: var(--radius-sm); }
+.tf-copy:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.tf-copy-state { flex: none; display: inline-flex; align-items: center; gap: 4px; height: 20px; font: 400 12px/16px var(--font-sans); color: var(--text-3); }
+.tf-copy:hover .tf-copy-state { color: var(--text); }
+.tf-copy-state.is-copied, .tf-copy:hover .tf-copy-state.is-copied { color: var(--success-text); }

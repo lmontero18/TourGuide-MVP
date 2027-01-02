@@ -8,3 +8,12 @@ export function cleanText(value: unknown): string | null {
   const text = value.trim()
   return text && !EMPTY.test(text) ? text : null
 }
+
+// El primero que tenga algo escrito.
+export function firstText(values: unknown[]): string | null {
+  for (const value of values) {
+    const text = cleanText(value)
+    if (text) return text
+  }
+  return null
+}
