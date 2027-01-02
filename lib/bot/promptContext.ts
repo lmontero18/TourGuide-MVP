@@ -18,6 +18,7 @@ export interface PromptContextInput {
   // Lo que se hablo con el equipo mientras el bot estaba en pausa.
   chatNote?: string
   channelNote?: string
+  languageNote?: string
   // El canal ya saludo al cliente (la pagina muestra su saludo): no repetirlo.
   greeted?: boolean
 }
@@ -133,6 +134,7 @@ export async function loadSystemPrompt(
     mediaNote: input.mediaNote,
     chatNote: input.chatNote,
     channelNote: input.channelNote,
+    languageNote: input.languageNote,
   })
 
   return { systemPrompt, pickupsPro }

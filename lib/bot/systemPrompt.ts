@@ -24,6 +24,8 @@ export interface SystemPromptInput {
   timeNote: string
   // Ultimo mensaje del cliente (para el recordatorio de idioma)
   content: string
+  // El canal ya sabe el idioma (chat web): va en vez del recordatorio.
+  languageNote?: string
   // "una imagen", "un sticker"... si el ultimo mensaje no es texto
   mediaNote?: string | null
   // Charla con el equipo mientras el bot estaba en pausa (lib/bot/pending.ts)
@@ -54,7 +56,7 @@ export function buildSystemPrompt(input: SystemPromptInput): string {
     `${BOT_STYLE}\n\n` +
     `Fecha y hora actual (zona horaria de la agencia): ${input.nowFormatted}.\n` +
     `${input.timeNote}\n` +
-    languageReminder(input.content) +
+    (input.languageNote ?? languageReminder(input.content)) +
     // Medios (CODE-177): el bot recibe una nota entre corchetes. Que
     // responda como una persona; transferir solo si hace falta.
     (mediaNote
