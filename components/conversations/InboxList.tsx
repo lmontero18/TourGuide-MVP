@@ -16,6 +16,7 @@ import { STAGE_KEY, TEMPERATURE, TEMP_KEY, formatMoney, isCurrentLead } from "@/
 import { Bot, Clock, Flame } from "lucide-react";
 import { Avatar, Badge, Button, Chip, Icon, SearchInput, Segmented, StageChip, TempChip } from "@/components/ui/tourfy";
 import { noticeText, parseReaction } from "@/lib/whatsapp/placeholders";
+import { countUnread } from "@/lib/unread";
 import { track } from "@/lib/usage/client";
 import { pendingBookingSignal } from "@/lib/leads/bookingSignal";
 import { hasFeature, hasProFeature } from "@/lib/features";
@@ -115,7 +116,8 @@ export default function InboxList({ activeId }: { activeId?: string }) {
   // Con un solo canal (sin chat web) la bandeja no cambia: ni filtro ni iconos.
   const channels = useMemo(() => conversations.some((c) => c.channel === "web"), [conversations]);
   const [pickedChannel, setChannel] = useState<Channel>("all");
-  const channel: Channel = channels ? pickedChannel : "all";
+  // Con tidyInbox, Negocios no lleva filtro de canal (esos escriben por WhatsApp).
+  const channel: Channel = channels && !(tidy && businessView) ? pickedChannel : "all";
   // "Ahora" se mueve cada minuto para que los "Esperando X" avancen solos.
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -140,6 +142,11 @@ export default function InboxList({ activeId }: { activeId?: string }) {
     () => Object.fromEntries(BUSINESS_TABS.map((k) => [k, counted.filter(inTab[k]).length])) as Record<Tab, number>,
     [counted, inTab]
   );
+  // Chats sin leer de cada canal: la misma cuenta que el numero del menu lateral.
+  const unreadByChannel = useMemo(() => {
+    const count = (ch: string) => countUnread(conversations.filter((c) => c.channel === ch), splitBusiness).customers;
+    return { whatsapp: count("whatsapp"), web: count("web") };
+  }, [conversations, splitBusiness]);
   // Los que atiende el bot: lo dice "Por responder" cuando esta vacia.
   const withBot = useMemo(
     () => counted.filter((c) => inTab.all(c) && c.botActive && c.status !== "resolved").length,
@@ -189,7 +196,7 @@ export default function InboxList({ activeId }: { activeId?: string }) {
       <div style={{ padding: "24px 16px 12px", display: "flex", flexDirection: "column", gap: 12 }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
           <h1 className="page-title" style={{ margin: 0 }}>{businessView ? t("businessTitle") : t("title")}</h1>
-          {tidy && channels && <ChannelFilter value={channel} onChange={pickChannel} />}
+          {tidy && channels && !businessView && <ChannelFilter value={channel} onChange={pickChannel} unread={unreadByChannel} />}
           {(!tidy || businessView) && <span className="caption" style={{ color: "var(--text-3)", whiteSpace: "nowrap" }}>
             {businessView
               ? businessWaiting > 0 ? t("toAnswerCount", { count: businessWaiting }) : t("nobodyWaiting")
@@ -302,7 +309,13 @@ export default function InboxList({ activeId }: { activeId?: string }) {
                       {stamp(c.lastMessageIso, locale, t("yesterday"), now)}
                     </span>
                     {/* Junto a la hora: en la fila de etiquetas se iba solo a otra linea cuando no entraba. */}
-                    {unread && <span className="tf-badge tf-badge--dot" style={{ flex: "none" }} aria-label={t("unread")} role="img" />}
+                    {/* Mensajes sin leer, como en WhatsApp. El marcado a mano no tiene numero: punto. */}
+                    {tidy && unread && !(c.markedUnread && c.unreadCount === 1) ? (
+                      <Badge attention className="tf-badge--sm">
+                        <span aria-hidden="true">{c.unreadCount > 99 ? "99+" : c.unreadCount}</span>
+                        <span className="tf-sr">{t("unreadMessages", { count: c.unreadCount })}</span>
+                      </Badge>
+                    ) : unread && <span className="tf-badge tf-badge--dot" style={{ flex: "none" }} aria-label={t("unread")} role="img" />}
                   </span>
                   <span className="body" style={{ color: unread ? "var(--text)" : "var(--text-2)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                     {lead?.tour_interest || preview}

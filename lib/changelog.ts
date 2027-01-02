@@ -17,6 +17,20 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: 'tidy-inbox',
+    date: '2027-01-02T00:30:00Z',
+    href: '/conversations',
+    feature: 'tidyInbox',
+    es: {
+      title: 'Una bandeja más ordenada',
+      body: 'Cada chat muestra cuántos mensajes tienes sin leer. WhatsApp y Página web se eligen en el menú junto al título, con sus chats sin leer, y el buscador mira en todos los chats.',
+    },
+    en: {
+      title: 'A tidier inbox',
+      body: 'Each chat shows how many unread messages you have. Pick WhatsApp or Website in the menu next to the title, with their unread chats, and search looks through every chat.',
+    },
+  },
+  {
     id: 'attendant-per-chat',
     date: '2027-01-02T00:00:00Z',
     href: '/settings/agents',

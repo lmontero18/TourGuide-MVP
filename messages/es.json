@@ -2094,7 +2094,10 @@
       "allChannels": "Todos los canales",
       "noResults": "Ningún chat coincide con la búsqueda.",
       "emptyWithBot": "Nadie espera respuesta. El bot está atendiendo {count, plural, one {# chat} other {# chats}}.",
-      "seeAll": "Ver todas"
+      "seeAll": "Ver todas",
+      "unreadMessages": "{count, plural, one {# mensaje sin leer} other {# mensajes sin leer}}",
+      "unreadChats": "{count, plural, one {# chat sin leer} other {# chats sin leer}}",
+      "unreadElsewhere": "{count, plural, one {# chat sin leer en el otro canal} other {# chats sin leer en el otro canal}}"
     },
     "theme": {
       "dark": "Cambiar a tema oscuro",
