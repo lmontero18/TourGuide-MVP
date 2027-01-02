@@ -53,11 +53,11 @@ export const CHANGELOG: ChangelogEntry[] = [
     feature: 'tidyInbox',
     es: {
       title: 'Una bandeja más ordenada',
-      body: 'Cada chat muestra cuántos mensajes tienes sin leer. WhatsApp y Página web se eligen en el menú junto al título, con sus chats sin leer, y el buscador mira en todos los chats.',
+      body: 'Cada chat muestra cuántos mensajes tienes sin leer, las etiquetas ocupan una sola línea y el buscador mira en todos los chats. Si usas el chat de tu página web, eliges el canal junto al título.',
     },
     en: {
       title: 'A tidier inbox',
-      body: 'Each chat shows how many unread messages you have. Pick WhatsApp or Website in the menu next to the title, with their unread chats, and search looks through every chat.',
+      body: 'Each chat shows how many unread messages you have, tags fit on one line and search looks through every chat. If you use the chat on your website, pick the channel next to the title.',
     },
   },
   {
