@@ -1395,6 +1395,7 @@
           "en": "English"
         },
         "langHelp": "Visitors see it in Spanish or English, based on their browser language.",
+        "logoHint": "Shown at the top of the chat and in the Tourfy menu too. JPG, PNG or WebP, up to 4 MB. Square works best.",
         "button": "Button text",
         "greeting": "Greeting",
         "color": "Your color",
@@ -1428,7 +1429,11 @@
           "mailSubject": "Add the {agency} chat to the website",
           "mailBody": "Hi,\n\nCould you paste this code on every page of the site, right before '</body>'?\n\n{code}\n\nIt only needs to be pasted once. Thanks."
         },
-        "preview": "How it looks on your website",
+        "preview": "Try it here",
+        "previewSub": "This is how it looks on your website. Write as if you were a customer: your real bot answers, and this test isn’t saved and doesn’t notify your team.",
+        "restart": "Start over",
+        "testTeam": "Here the bot hands the chat to your team and stops replying. Start over to keep testing.",
+        "testError": "The bot couldn’t reply. Please try again.",
         "previewOff": "The chat is off: your visitors can’t see it yet.",
         "save": "Save",
         "saving": "Saving…",
@@ -2255,6 +2260,8 @@
     "bookingSaveFailed": "We couldn't save the booking. Try again.",
     "bookingNotFound": "We couldn't find that booking.",
     "webChatTextOnly": "The website chat only supports text messages.",
-    "saleAttendantRequired": "Choose who made the sale to mark it."
+    "saleAttendantRequired": "Choose who made the sale to mark it.",
+    "botTestFailed": "We couldn't test the bot. Please try again.",
+    "botTestLimited": "Too many messages in a row. Wait a minute and try again."
   }
 }

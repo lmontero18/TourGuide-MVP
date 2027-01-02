@@ -13,6 +13,7 @@ Leads, métricas). Solo Pro: `hasWebChat()` en `lib/features.ts` (flag `webChat`
 | API pública | `app/api/web-chat/[slug]` (config) y `.../messages` (leer y escribir) |
 | Bot | `lib/webchat/bot.ts`, con el mismo prompt que WhatsApp (`lib/bot/promptContext.ts`) |
 | Correo si cerró la página | `lib/webchat/emailReply.ts` |
+| Prueba del bot en Configuración | `app/api/web-chat-test`, `hooks/useWebChatTest.ts`, `testWebChat` en `lib/webchat/bot.ts` |
 | Configuración > Chat web | `components/settings/WebChatSettings.tsx`, se guarda en `bot_config.web_chat` |
 
 ## Lo que no es obvio
@@ -30,6 +31,10 @@ Leads, métricas). Solo Pro: `hasWebChat()` en `lib/features.ts` (flag `webChat`
 - **Antes de pasar al equipo se pide el contacto**, una vez, y lo obliga el código
   (`needsContact` en `lib/webchat/config.ts`), no solo el prompt: el modelo copiaba
   la frase de traspaso de `lib/bot/limits.ts` y pasaba sin pedirlo.
+- **La prueba de Configuración no guarda nada.** La charla vive en el navegador del
+  admin y contesta el mismo código que en la página (`compose` en `lib/webchat/bot.ts`),
+  sin conversación, lead ni aviso al equipo. Tampoco cuenta en las 1000 respuestas.
+- **El logo es el de la agencia** (`organizations.logo_path`), el mismo del menú.
 - **Solo texto.** Sin adjuntos, stickers ni reacciones, y sin la ventana de 24 h.
 - No cuenta en los costos de WhatsApp (`get_org_monthly_usage`).
 - **1000 respuestas del bot por agencia en 24 h** (`WEB_BOT_REPLIES_PER_DAY`, contadas en
