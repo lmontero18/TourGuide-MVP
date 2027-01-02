@@ -1,4 +1,5 @@
 import type { Locale } from "@/i18n/config";
+import type { DemoChapter, DemoTexts } from "./demoScript";
 
 // Contenido de la landing (app/[locale]/(marketing)/page.tsx). Todo el texto
 // vive aca para poder editarlo sin tocar JSX.
@@ -27,16 +28,6 @@ export type Temperature = "frio" | "tibio" | "caliente";
 interface PriceRow {
   name: string;
   price: string;
-}
-
-interface InboxItem {
-  initials: string;
-  name: string;
-  time: string;
-  preview: string;
-  stage: Stage;
-  temp: Temperature;
-  selected?: boolean;
 }
 
 interface MiniKanbanColumn {
@@ -93,43 +84,19 @@ export interface LandingContent {
     primaryCta: string;
     secondaryCta: string;
   };
-  mockup: {
+  /** Demo animada del hero. El guion esta en lib/landing/demoScript.ts; los
+      textos del panel salen de messages/ (los mismos de la app). */
+  demo: {
     label: string;
+    tabsLabel: string;
+    play: string;
+    pause: string;
+    sample: string;
+    chapters: Record<DemoChapter, { tab: string; caption: string }>;
     agency: { initials: string; name: string; city: string };
-    search: string;
-    nav: { work: string; conversations: string; leads: string; business: string; metrics: string; bot: string; tours: string; templates: string; account: string; agents: string; settings: string };
-    user: { initials: string; name: string };
-    powered: string;
-    inbox: {
-      title: string;
-      waiting: string;
-      tiles: { label: string; count?: number; attention?: boolean; active?: boolean }[];
-      search: string;
-      items: InboxItem[];
-    };
-    stages: Record<Stage, string>;
-    temps: Record<Temperature, string>;
-    chat: {
-      contact: { initials: string; name: string; phone: string };
-      botActive: string;
-      takeChat: string;
-      day: string;
-      bot: string;
-      messages: { from: "client" | "bot"; text: string; meta: string }[];
-      handoff: string;
-    };
-    panel: {
-      name: string;
-      summaryTitle: string;
-      refresh: string;
-      summary: string;
-      nextLabel: string;
-      next: string;
-      tripTitle: string;
-      trip: { tour: [string, string]; date: [string, string]; group: [string, string]; pickup: [string, string]; language: [string, string]; quoted: [string, string] };
-      markBooked: string;
-      updated: string;
-    };
+    user: string;
+    panel: { hot: string; tripTitle: string; missing: string; tour: string; date: string; group: string; pickup: string; quoted: string };
+    texts: DemoTexts;
   };
   logos: { sectionLabel: string; title: string; ecoterraLabel: string; ecoterraTitle: string };
   features: {
@@ -237,75 +204,29 @@ const es: LandingContent = {
     primaryCta: "Verlo funcionando con sus tours",
     secondaryCta: "Ver cómo funciona",
   },
-  mockup: {
-    label: "Vista del producto: bandeja de WhatsApp de Tourfy",
+  demo: {
+    label: "Demostración del panel de Tourfy: llegan cuatro consultas a la vez y el bot contesta cada una en su idioma; el equipo toma a la clienta que quiere pagar, marca la reserva y la venta aparece en Métricas.",
+    tabsLabel: "Partes de la demostración",
+    play: "Reproducir la demostración",
+    pause: "Pausar la demostración",
+    sample: "Datos de ejemplo",
+    chapters: {
+      bot: { tab: "Bot", caption: "11:47 p. m. Cuatro turistas escriben a la vez y cada uno recibe respuesta en su idioma." },
+      inbox: { tab: "Bandeja", caption: "7:02 a. m. Su equipo ve solo a la clienta que ya quiere pagar." },
+      booked: { tab: "Reservado", caption: "La venta se marca en el mismo chat, mientras el bot atiende a los que siguen llegando." },
+      metrics: { tab: "Métricas", caption: "Usted ve cuánto vendió, cuántas consultas llegaron y qué tours piden más." },
+    },
     agency: { initials: "AA", name: "Agencia Arenal", city: "La Fortuna" },
-    search: "Buscar",
-    nav: {
-      work: "Trabajo",
-      conversations: "Conversaciones",
-      leads: "Leads",
-      business: "Negocio",
-      metrics: "Métricas",
-      bot: "Tu bot",
-      tours: "Tours y preguntas",
-      templates: "Plantillas",
-      account: "Cuenta",
-      agents: "Agentes",
-      settings: "Configuración",
-    },
-    user: { initials: "DS", name: "Daniela Solano" },
-    powered: "Powered by Tourfy",
-    inbox: {
-      title: "Bandeja",
-      waiting: "1 espera respuesta",
-      tiles: [
-        { label: "Por responder", count: 1, attention: true },
-        { label: "Míos", count: 0 },
-        { label: "Negocios" },
-        { label: "Todas", count: 48, active: true },
-      ],
-      search: "Buscar cliente, tour o mensaje",
-      items: [
-        { initials: "SR", name: "Sofía Ramírez", time: "11:49", preview: "Lomas del Volcán. Can we pay when we arrive?", stage: "listo", temp: "caliente", selected: true },
-        { initials: "PL", name: "Peter L.", time: "10:52", preview: "Río Celeste for 2 on Saturday", stage: "cotizando", temp: "tibio" },
-        { initials: "MG", name: "María G.", time: "10:30", preview: "¿Recogen en Hotel Arenal Kioro?", stage: "cotizando", temp: "tibio" },
-        { initials: "JO", name: "James O.", time: "ayer", preview: "Night walk tonight?", stage: "nuevo", temp: "frio" },
-      ],
-    },
-    stages: { nuevo: "Nuevo", cotizando: "Cotizando", listo: "Listo para cerrar", reservado: "Reservado", perdido: "Perdido" },
-    temps: { frio: "Frío", tibio: "Tibio", caliente: "Caliente" },
-    chat: {
-      contact: { initials: "SR", name: "Sofía Ramírez", phone: "+1 512 555 0148" },
-      botActive: "Bot activo",
-      takeChat: "Tomar chat",
-      day: "Hoy, 11:47 p. m.",
-      bot: "Bot",
-      messages: [
-        { from: "client", text: "Hi! How much is the Arenal volcano tour for 4 people this Saturday?", meta: "11:47 p. m." },
-        { from: "bot", text: "Hi! The Arenal Volcano Hike is $65 per adult with hotel pickup in La Fortuna. For 4 adults it's $260. Which hotel are you staying at?", meta: "11:47 p. m. · Leído" },
-        { from: "client", text: "Lomas del Volcán. Can we pay when we arrive?", meta: "11:49 p. m." },
-      ],
-      handoff: "Listo para cerrar: Tourfy avisó a su equipo",
-    },
-    panel: {
-      name: "Sofía Ramírez",
-      summaryTitle: "Qué está pasando",
-      refresh: "Actualizar con IA",
-      summary: "Quiere el tour al Volcán Arenal para 4 adultos este sábado. Pregunta si puede pagar al llegar.",
-      nextLabel: "Próximo paso:",
-      next: "enviar link de depósito del 20%.",
-      tripTitle: "Datos del viaje",
-      trip: {
-        tour: ["Tour", "Volcán Arenal"],
-        date: ["Fecha", "Sáb 21"],
-        group: ["Grupo", "4 adultos"],
-        pickup: ["Recogida", "Lomas del Volcán"],
-        language: ["Idioma", "Inglés"],
-        quoted: ["Cotizado", "$260"],
-      },
-      markBooked: "Marcar reservado",
-      updated: "Actualizado hace 1 min",
+    user: "Daniela Solano",
+    panel: { hot: "Caliente", tripTitle: "Datos del viaje", missing: "Falta", tour: "Tour", date: "Fecha", group: "Grupo", pickup: "Recogida", quoted: "Cotizado" },
+    texts: {
+      night: ["11:47 p. m.", "11:48 p. m.", "11:49 p. m."],
+      morning: ["7:02 a. m.", "7:05 a. m.", "7:06 a. m."],
+      tours: { volcano: "Volcán Arenal", bridges: "Puentes colgantes", waterfall: "Catarata La Fortuna", nightWalk: "Caminata nocturna" },
+      saturday: "Sábado",
+      tomorrow: "Mañana",
+      adults4: "4 adultos",
+      adults2: "2 adultos",
     },
   },
   logos: {
@@ -579,75 +500,29 @@ const en: LandingContent = {
     primaryCta: "See it working with your tours",
     secondaryCta: "See how it works",
   },
-  mockup: {
-    label: "Product view: Tourfy's WhatsApp inbox",
+  demo: {
+    label: "Demo of the Tourfy panel: four inquiries arrive at once and the bot answers each in its own language; the team takes over the customer who wants to pay, marks the booking, and the sale shows up in Metrics.",
+    tabsLabel: "Parts of the demo",
+    play: "Play the demo",
+    pause: "Pause the demo",
+    sample: "Sample data",
+    chapters: {
+      bot: { tab: "Bot", caption: "11:47 p.m. Four travelers write at once and each gets an answer in their own language." },
+      inbox: { tab: "Inbox", caption: "7:02 a.m. Your team sees only the customer who is ready to pay." },
+      booked: { tab: "Booked", caption: "The sale is marked right in the chat, while the bot handles the ones still arriving." },
+      metrics: { tab: "Metrics", caption: "You see how much you sold, how many inquiries came in and which tours people ask for." },
+    },
     agency: { initials: "AA", name: "Agencia Arenal", city: "La Fortuna" },
-    search: "Search",
-    nav: {
-      work: "Work",
-      conversations: "Conversations",
-      leads: "Leads",
-      business: "Business",
-      metrics: "Metrics",
-      bot: "Your bot",
-      tours: "Tours and questions",
-      templates: "Templates",
-      account: "Account",
-      agents: "Agents",
-      settings: "Settings",
-    },
-    user: { initials: "DS", name: "Daniela Solano" },
-    powered: "Powered by Tourfy",
-    inbox: {
-      title: "Inbox",
-      waiting: "1 awaiting reply",
-      tiles: [
-        { label: "To reply", count: 1, attention: true },
-        { label: "Mine", count: 0 },
-        { label: "Business" },
-        { label: "All", count: 48, active: true },
-      ],
-      search: "Search customer, tour or message",
-      items: [
-        { initials: "SR", name: "Sofía Ramírez", time: "11:49", preview: "Lomas del Volcán. Can we pay when we arrive?", stage: "listo", temp: "caliente", selected: true },
-        { initials: "PL", name: "Peter L.", time: "10:52", preview: "Río Celeste for 2 on Saturday", stage: "cotizando", temp: "tibio" },
-        { initials: "MG", name: "María G.", time: "10:30", preview: "¿Recogen en Hotel Arenal Kioro?", stage: "cotizando", temp: "tibio" },
-        { initials: "JO", name: "James O.", time: "yesterday", preview: "Night walk tonight?", stage: "nuevo", temp: "frio" },
-      ],
-    },
-    stages: { nuevo: "New", cotizando: "Quoting", listo: "Ready to close", reservado: "Booked", perdido: "Lost" },
-    temps: { frio: "Cold", tibio: "Warm", caliente: "Hot" },
-    chat: {
-      contact: { initials: "SR", name: "Sofía Ramírez", phone: "+1 512 555 0148" },
-      botActive: "Bot active",
-      takeChat: "Take chat",
-      day: "Today, 11:47 p.m.",
-      bot: "Bot",
-      messages: [
-        { from: "client", text: "Hi! How much is the Arenal volcano tour for 4 people this Saturday?", meta: "11:47 p.m." },
-        { from: "bot", text: "Hi! The Arenal Volcano Hike is $65 per adult with hotel pickup in La Fortuna. For 4 adults it's $260. Which hotel are you staying at?", meta: "11:47 p.m. · Read" },
-        { from: "client", text: "Lomas del Volcán. Can we pay when we arrive?", meta: "11:49 p.m." },
-      ],
-      handoff: "Ready to close: Tourfy alerted your team",
-    },
-    panel: {
-      name: "Sofía Ramírez",
-      summaryTitle: "What's happening",
-      refresh: "Refresh with AI",
-      summary: "Wants the Arenal Volcano tour for 4 adults this Saturday. Asks if they can pay on arrival.",
-      nextLabel: "Next step:",
-      next: "send the 20% deposit link.",
-      tripTitle: "Trip details",
-      trip: {
-        tour: ["Tour", "Arenal Volcano"],
-        date: ["Date", "Sat 21"],
-        group: ["Group", "4 adults"],
-        pickup: ["Pickup", "Lomas del Volcán"],
-        language: ["Language", "English"],
-        quoted: ["Quoted", "$260"],
-      },
-      markBooked: "Mark as booked",
-      updated: "Updated 1 min ago",
+    user: "Daniela Solano",
+    panel: { hot: "Hot", tripTitle: "Trip details", missing: "Missing", tour: "Tour", date: "Date", group: "Group", pickup: "Pickup", quoted: "Quoted" },
+    texts: {
+      night: ["11:47 p.m.", "11:48 p.m.", "11:49 p.m."],
+      morning: ["7:02 a.m.", "7:05 a.m.", "7:06 a.m."],
+      tours: { volcano: "Arenal Volcano", bridges: "Hanging bridges", waterfall: "La Fortuna Waterfall", nightWalk: "Night walk" },
+      saturday: "Saturday",
+      tomorrow: "Tomorrow",
+      adults4: "4 adults",
+      adults2: "2 adults",
     },
   },
   logos: {
