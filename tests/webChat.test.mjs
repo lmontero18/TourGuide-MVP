@@ -120,8 +120,16 @@ test('idioma: el boton de un tour con nombre en español no cambia el idioma', (
   assert.deepEqual(lang([user(WEB_TEXTS.en.tourMessage('Caminata a la Catarata de La Fortuna y el volcán con almuerzo'))]), { lang: 'en', sure: true })
   assert.deepEqual(lang([user(WEB_TEXTS.es.tourMessage('Full Day Rafting'))], 1, 'en'), { lang: 'es', sure: true })
   // Corto: no se nota, sigue el de antes o el del chat.
-  assert.deepEqual(lang([user('2, Feb 12'), bot('ok'), tour], 1, 'es'), { lang: 'en', sure: false })
+  assert.deepEqual(lang([user('2, Feb 12'), bot('ok'), tour], 1, 'es'), { lang: 'en', sure: true })
   assert.deepEqual(lang([user('Canopy')]), { lang: 'en', sure: false })
+  // La charla de Luis (1/1): al pedir el correo paso a español.
+  const chat = [user('feb 12 2 people'), bot('What date?'), user('sounds good!'), bot('Sure'), tour]
+  assert.deepEqual(lang(chat, 1, 'es'), { lang: 'en', sure: true })
+  assert.deepEqual(lang([user('Laura, laura@example.com'), bot('Your email?'), ...chat]), { lang: 'en', sure: true })
+  assert.deepEqual(lang([user('Laura, laura@example.com'), bot('Your email?'), user('feb 12 2 people')]), { lang: 'en', sure: true })
+  // Una palabra de otro idioma: queda a criterio del bot.
+  assert.deepEqual(lang([user('gracias!'), bot('ok'), tour]), { lang: 'en', sure: false })
+  assert.deepEqual(lang([user('quiero info')]), { lang: 'es', sure: false })
   // Cambia de idioma con sus palabras, tambien justo despues del boton.
   assert.deepEqual(lang([user('hola, quiero ir con mi familia'), tour], 2), { lang: 'es', sure: true })
   assert.deepEqual(lang([user('Wie viel kostet das für zwei Personen?')]), { lang: 'de', sure: true })

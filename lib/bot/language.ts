@@ -27,24 +27,37 @@ const NAMES: Record<Lang, string> = { es: 'español', en: 'ingles', pt: 'portugu
 export function detectLanguage(text: string): Lang | null {
   // Las notas entre corchetes ("[Imagen: ...]", transcripciones) las genera el
   // sistema en español: no dicen nada del idioma del cliente.
-  const words = text
+  const words = wordsOf(text)
+  if (words.length < 4) return null
+  const [top, second] = score(words)
+  // Un ganador claro: al menos 2 palabras y el doble que el segundo.
+  if (top.hits < 2 || top.hits < second.hits * 2) return null
+  return top.lang
+}
+
+function wordsOf(text: string): string[] {
+  return text
+    // "ana@gmail.com" no es la palabra "com" del portugues.
+    .replace(/\S+@\S+|https?:\/\/\S+/g, ' ')
     .replace(/\[[^\]]*\]/g, ' ')
     .toLowerCase()
     .split(/[^\p{L}]+/u)
     .filter((w) => w && !IGNORE.has(w))
-  if (words.length < 4) return null
+}
 
-  const scores = (Object.keys(WORDS) as Lang[])
+function score(words: string[]): { lang: Lang; hits: number }[] {
+  return (Object.keys(WORDS) as Lang[])
     .map((lang) => {
       const set = new Set(WORDS[lang])
       return { lang, hits: words.filter((w) => set.has(w)).length }
     })
     .sort((a, b) => b.hits - a.hits)
+}
 
-  const [top, second] = scores
-  // Un ganador claro: al menos 2 palabras y el doble que el segundo.
-  if (top.hits < 2 || top.hits < second.hits * 2) return null
-  return top.lang
+// Una pista, no una certeza: "feb 12 2 people" tiene una sola palabra conocida.
+function hintLanguage(text: string): Lang | null {
+  const [top, second] = score(wordsOf(text))
+  return top.hits > second.hits ? top.lang : null
 }
 
 // Linea final del system prompt: el idioma concreto cuando se detecta, la regla
@@ -74,8 +87,8 @@ export function languageHint(lang: Lang): string {
 
 type TourTexts = Record<'es' | 'en', { tourMessage: (tour: string) => string }>
 
-// Chat web: en que idioma escribe el visitante. `sure` false: no se nota en lo ultimo que
-// escribio y se usa lo de antes, o el idioma en que ve el chat.
+// Chat web: en que idioma escribe el visitante. `sure` false: no se nota y puede ser
+// otro; se usa lo de antes, o el idioma en que ve el chat.
 //
 // Los botones de los tours van primero: mandan "I would like information about
 // <tour>", y con el nombre en español ("Full Day desde La Fortuna") el detector
@@ -88,11 +101,22 @@ export function customerLang(
 ): { lang: Lang; sure: boolean } {
   const now = messageLang(recent.slice(0, pending), texts)
   if (now) return { lang: now, sure: true }
-  for (const m of recent.slice(pending)) {
-    const before = m.role === 'user' && messageLang([m], texts)
-    if (before) return { lang: before, sure: false }
+  // Un mensaje corto ("feb 12 2 people") sigue en el idioma que traia, salvo que
+  // una palabra apunte a otro. Con la duda, el bot copiaba los ejemplos en español
+  // del prompt y cambiaba de idioma al pedir el correo (visto el 1/1).
+  const hint = hintLanguage(recent.slice(0, pending).map((m) => m.content).join('\n'))
+  const earlier = recent.slice(pending).filter((m) => m.role === 'user')
+  const before = first(earlier, (m) => messageLang([m], texts)) ?? first(earlier, (m) => hintLanguage(m.content))
+  if (before) return { lang: before, sure: !hint || hint === before }
+  return { lang: hint ?? fallback, sure: hint === fallback }
+}
+
+function first<T, R>(items: T[], pick: (item: T) => R | null): R | null {
+  for (const item of items) {
+    const found = pick(item)
+    if (found) return found
   }
-  return { lang: fallback, sure: false }
+  return null
 }
 
 // `messages`: del mas nuevo al mas viejo.
