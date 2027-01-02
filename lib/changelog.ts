@@ -18,7 +18,7 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     id: 'web-chat',
-    date: '2027-01-02T00:30:00Z',
+    date: '2027-01-02T00:35:00Z',
     href: '/settings/web-chat',
     adminOnly: true,
     feature: 'webChat',
@@ -29,6 +29,20 @@ export const CHANGELOG: ChangelogEntry[] = [
     en: {
       title: 'Your bot now answers on your website too',
       body: 'Paste a code once and visitors talk to your bot without leaving your website. Every chat lands in your inbox marked "Website". If they already closed it, your reply goes to their email.',
+    },
+  },
+  {
+    id: 'tidy-inbox',
+    date: '2027-01-02T00:30:00Z',
+    href: '/conversations',
+    feature: 'tidyInbox',
+    es: {
+      title: 'Una bandeja más ordenada',
+      body: 'Cada chat muestra cuántos mensajes tienes sin leer. WhatsApp y Página web se eligen en el menú junto al título, con sus chats sin leer, y el buscador mira en todos los chats.',
+    },
+    en: {
+      title: 'A tidier inbox',
+      body: 'Each chat shows how many unread messages you have. Pick WhatsApp or Website in the menu next to the title, with their unread chats, and search looks through every chat.',
     },
   },
   {

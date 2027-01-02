@@ -131,6 +131,11 @@
 .tf-inbox-tab:hover { background: var(--surface-3); }
 .tf-inbox-tab[aria-pressed="true"] { background: var(--surface-3); box-shadow: inset 0 0 0 1px var(--accent); }
 .tf-inbox-tab:focus-visible, .tf-inbox-item:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* Segmented a todo el ancho: las vistas de la bandeja en una linea */
+/* Mensajes sin leer de un chat o de un canal */
+.tf-badge--sm { flex: none; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; }
+.tf-seg--fill { display: flex; width: 100%; box-sizing: border-box; }
+.tf-seg--fill button { flex: 1 1 auto; justify-content: center; white-space: nowrap; }
 .tf-inbox-item { display: flex; gap: var(--space-3); padding: var(--space-3); border-radius: var(--radius-lg); text-decoration: none; color: inherit; }
 .tf-inbox-item:hover { background: var(--surface-2); }
 .tf-inbox-item[aria-current="true"] { background: var(--surface-3); box-shadow: inset 0 0 0 1px var(--border-strong); }
