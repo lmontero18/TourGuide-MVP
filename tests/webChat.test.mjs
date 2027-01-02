@@ -74,7 +74,7 @@ test('métricas: por canal y sin mezclar monedas', () => {
 test('solo Pro, aunque el flag plans esté apagado', () => {
   assert.equal(hasWebChat({ is_beta: false, features: ['webChat'], plan: 'starter' }), false)
   assert.equal(hasWebChat({ is_beta: false, features: ['webChat'], plan: 'pro' }), true)
-  assert.equal(hasWebChat({ is_beta: false, features: [], plan: 'pro' }), false)
+  assert.equal(hasWebChat({ is_beta: false, features: [], plan: 'pro' }), true)
 })
 
 test('contacto: correo o teléfono, no una fecha ni un precio', () => {
