@@ -131,6 +131,9 @@ export const FEATURES = {
   // dice que pago, manda un comprobante o el equipo confirma
   // (lib/leads/bookingSignal.ts). Live de entrada, pedido de Luis (1/1/27).
   bookingPrompt: 'live',
+  // Bandeja ordenada: el canal (WhatsApp / Página web) en un menu junto al
+  // titulo, Por responder / Mías / Todas en una linea y buscar en todos los chats.
+  tidyInbox: 'beta',
 } as const satisfies Record<string, FeatureStage>
 
 export type FeatureKey = keyof typeof FEATURES

@@ -2054,7 +2054,8 @@
         "toAnswer": "Por responder",
         "mine": "Asignadas a mí",
         "all": "Todas",
-        "business": "Negocios"
+        "business": "Negocios",
+        "mineShort": "Mías"
       },
       "search": "Buscar cliente, tour o mensaje",
       "empty": {
@@ -2089,7 +2090,11 @@
       "nobodyWaiting": "Nadie espera respuesta",
       "filterLabel": "Filtrar bandeja",
       "searchLabel": "Buscar conversación",
-      "channelLabel": "Filtrar por canal"
+      "channelLabel": "Filtrar por canal",
+      "allChannels": "Todos los canales",
+      "noResults": "Ningún chat coincide con la búsqueda.",
+      "emptyWithBot": "Nadie espera respuesta. El bot está atendiendo {count, plural, one {# chat} other {# chats}}.",
+      "seeAll": "Ver todas"
     },
     "theme": {
       "dark": "Cambiar a tema oscuro",

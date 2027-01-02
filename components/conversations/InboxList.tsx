@@ -1,5 +1,6 @@
 "use client";
 
+import ChannelFilter, { type Channel } from "@/components/conversations/ChannelFilter";
 import ChannelIcon from "@/components/conversations/ChannelIcon";
 import CountryFlag from "@/components/conversations/CountryFlag";
 import Link from "next/link";
@@ -12,8 +13,8 @@ import { useLeads, type LeadWithContact } from "@/hooks/useLeads";
 import { useConversationsContext } from "@/components/providers/ConversationsProvider";
 import type { ConversationListItem } from "@/hooks/useConversations";
 import { STAGE_KEY, TEMPERATURE, TEMP_KEY, formatMoney, isCurrentLead } from "@/components/leads/leadMeta";
-import { Bot, Clock } from "lucide-react";
-import { Avatar, Badge, Chip, SearchInput, Segmented, StageChip, TempChip } from "@/components/ui/tourfy";
+import { Bot, Clock, Flame } from "lucide-react";
+import { Avatar, Badge, Button, Chip, Icon, SearchInput, Segmented, StageChip, TempChip } from "@/components/ui/tourfy";
 import { noticeText, parseReaction } from "@/lib/whatsapp/placeholders";
 import { track } from "@/lib/usage/client";
 import { pendingBookingSignal } from "@/lib/leads/bookingSignal";
@@ -29,7 +30,6 @@ import { hasFeature, hasProFeature } from "@/lib/features";
 type Tab = "toAnswer" | "mine" | "business" | "all";
 const BASE_TABS: Tab[] = ["toAnswer", "mine", "all"];
 const BUSINESS_TABS: Tab[] = ["toAnswer", "mine", "business", "all"];
-type Channel = "all" | "whatsapp" | "web";
 const DAY_MS = 86_400_000;
 const HOUR_MS = 3_600_000;
 
@@ -94,6 +94,9 @@ export default function InboxList({ activeId }: { activeId?: string }) {
   const { user, orgId, loading: authLoading, featureFlags } = useAuth();
   const splitBusiness = hasFeature(featureFlags, "businessContacts");
   const asksBooking = hasFeature(featureFlags, "bookingPrompt") && hasProFeature(featureFlags, "leadsBoard");
+  // Bandeja ordenada (flag tidyInbox): canal en un menu junto al titulo, las tres
+  // vistas en una linea y una sola linea de etiquetas por chat.
+  const tidy = hasFeature(featureFlags, "tidyInbox");
   const tabs = BASE_TABS;
   const inTab = useMemo(() => tabFilters(user?.id, splitBusiness), [user?.id, splitBusiness]);
   const { conversations, loading } = useConversationsContext();
@@ -128,9 +131,19 @@ export default function InboxList({ activeId }: { activeId?: string }) {
     return map;
   }, [leads]);
 
+  // Con tidyInbox los numeros son los del canal elegido, igual que la lista.
+  const counted = useMemo(
+    () => (tidy && channel !== "all" ? conversations.filter((c) => c.channel === channel) : conversations),
+    [conversations, tidy, channel]
+  );
   const counts = useMemo(
-    () => Object.fromEntries(BUSINESS_TABS.map((k) => [k, conversations.filter(inTab[k]).length])) as Record<Tab, number>,
-    [conversations, inTab]
+    () => Object.fromEntries(BUSINESS_TABS.map((k) => [k, counted.filter(inTab[k]).length])) as Record<Tab, number>,
+    [counted, inTab]
+  );
+  // Los que atiende el bot: lo dice "Por responder" cuando esta vacia.
+  const withBot = useMemo(
+    () => counted.filter((c) => inTab.all(c) && c.botActive && c.status !== "resolved").length,
+    [counted, inTab]
   );
   // Negocios esperando respuesta: el punto rojo y el numero de su pestaña.
   const businessWaiting = useMemo(
@@ -141,7 +154,8 @@ export default function InboxList({ activeId }: { activeId?: string }) {
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     const list = conversations.filter((c) => {
-      if (!inTab[tab](c)) return false;
+      // Con tidyInbox, buscar mira en todos los chats y no solo en la vista abierta.
+      if (!inTab[tidy && q && tab !== "business" ? "all" : tab](c)) return false;
       if (channel !== "all" && c.channel !== channel) return false;
       if (!q) return true;
       const lead = leadByConversation.get(c.id);
@@ -157,9 +171,17 @@ export default function InboxList({ activeId }: { activeId?: string }) {
     // primero los que esperan respuesta, porque no tiene pestaña "Por responder".
     if (tab === "business") return [...list.filter(isWaiting), ...list.filter((c) => !isWaiting(c))];
     return list;
-  }, [conversations, tab, channel, search, leadByConversation, inTab]);
+  }, [conversations, tab, channel, search, leadByConversation, inTab, tidy]);
 
   const isLoading = authLoading || loading;
+  const pickTab = (k: Tab) => {
+    setTab(k);
+    track("inbox_filter", { filter: k });
+  };
+  const pickChannel = (next: Channel) => {
+    setChannel(next);
+    track("inbox_filter", { filter: `channel_${next}` });
+  };
   const tTemp = useTranslations("dashboard.leads.temperature");
 
   return (
@@ -167,13 +189,28 @@ export default function InboxList({ activeId }: { activeId?: string }) {
       <div style={{ padding: "24px 16px 12px", display: "flex", flexDirection: "column", gap: 12 }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
           <h1 className="page-title" style={{ margin: 0 }}>{businessView ? t("businessTitle") : t("title")}</h1>
-          <span className="caption" style={{ color: "var(--text-3)", whiteSpace: "nowrap" }}>
+          {tidy && channels && <ChannelFilter value={channel} onChange={pickChannel} />}
+          {(!tidy || businessView) && <span className="caption" style={{ color: "var(--text-3)", whiteSpace: "nowrap" }}>
             {businessView
               ? businessWaiting > 0 ? t("toAnswerCount", { count: businessWaiting }) : t("nobodyWaiting")
               : counts.toAnswer > 0 ? t("toAnswerCount", { count: counts.toAnswer }) : t("nobodyWaiting")}
-          </span>
+          </span>}
         </div>
-        {!businessView && (
+        {!businessView && tidy && (
+          <Segmented
+            className="tf-seg--fill"
+            label={t("filterLabel")}
+            value={tab}
+            onChange={pickTab}
+            options={tabs.map((value) => ({
+              value,
+              label: value === "toAnswer" && counts.toAnswer > 0
+                ? <>{t("tabs.toAnswer")} <Badge attention>{counts.toAnswer}</Badge></>
+                : t(value === "mine" ? "tabs.mineShort" : `tabs.${value}`),
+            }))}
+          />
+        )}
+        {!businessView && !tidy && (
         <div role="group" aria-label={t("filterLabel")} style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
           {tabs.map((k) => {
             const selected = tab === k;
@@ -185,10 +222,7 @@ export default function InboxList({ activeId }: { activeId?: string }) {
                 type="button"
                 aria-pressed={selected}
                 className="tf-inbox-tab"
-                onClick={() => {
-                  setTab(k);
-                  track("inbox_filter", { filter: k });
-                }}
+                onClick={() => pickTab(k)}
               >
                 <span className="label" style={{ color: selected ? "var(--text)" : "var(--text-2)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", minWidth: 0 }}>{t(`tabs.${k}`)}</span>
                 {(k !== "business" || businessWaiting > 0) && <Badge attention={attention}>{count}</Badge>}
@@ -197,14 +231,11 @@ export default function InboxList({ activeId }: { activeId?: string }) {
           })}
         </div>
         )}
-        {channels && (
+        {channels && !tidy && (
           <Segmented
             label={t("channelLabel")}
             value={channel}
-            onChange={(next) => {
-              setChannel(next);
-              track("inbox_filter", { filter: `channel_${next}` });
-            }}
+            onChange={pickChannel}
             options={(["all", "whatsapp", "web"] as const).map((value) => ({ value, label: t(`channels.${value}`) }))}
           />
         )}
@@ -221,6 +252,16 @@ export default function InboxList({ activeId }: { activeId?: string }) {
       <div style={{ padding: "0 8px 16px", display: "flex", flexDirection: "column", gap: 2, overflowY: "auto", flex: 1, minHeight: 0 }}>
         {isLoading ? (
           <ConversationListSkeleton />
+        ) : filtered.length === 0 && tidy && search.trim() ? (
+          <p className="body" style={{ margin: 0, padding: "48px 24px", textAlign: "center", color: "var(--text-2)" }}>{t("noResults")}</p>
+        ) : filtered.length === 0 && tidy && tab === "toAnswer" && withBot > 0 ? (
+          // Sin esto parecia que no habia chats: los tiene el bot.
+          <div style={{ padding: "48px 24px", display: "flex", flexDirection: "column", alignItems: "center", gap: 16 }}>
+            <p className="body" style={{ margin: 0, textAlign: "center", color: "var(--text-2)" }}>
+              {t("emptyWithBot", { count: withBot })}
+            </p>
+            <Button variant="secondary" size="sm" onClick={() => pickTab("all")}>{t("seeAll")}</Button>
+          </div>
         ) : filtered.length === 0 ? (
           <p className="body" style={{ margin: 0, padding: "48px 24px", textAlign: "center", color: "var(--text-2)" }}>
             {t(`empty.${tab}`)}
@@ -266,10 +307,15 @@ export default function InboxList({ activeId }: { activeId?: string }) {
                   <span className="body" style={{ color: unread ? "var(--text)" : "var(--text-2)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                     {lead?.tour_interest || preview}
                   </span>
-                  <span className="tf-row">
+                  <span className="tf-row" style={tidy ? { flexWrap: "nowrap" } : undefined}>
                     {waiting !== null && (
                       <Chip tone="neutral" icon={Clock} className={waitTone(waiting)}>
-                        {t("waiting", { time: shortDuration(waiting, t) })}
+                        {tidy ? (
+                          <>
+                            <span className="tf-sr">{t("waiting", { time: shortDuration(waiting, t) })}</span>
+                            <span aria-hidden="true">{shortDuration(waiting, t)}</span>
+                          </>
+                        ) : t("waiting", { time: shortDuration(waiting, t) })}
                       </Chip>
                     )}
                     {business && <Chip tone="negocio">{t("businessTag")}</Chip>}
@@ -282,7 +328,14 @@ export default function InboxList({ activeId }: { activeId?: string }) {
                           : tStage(lead.status)}
                       </StageChip>
                     )}
-                    {lead?.intent && lead.status !== "converted" && lead.status !== "lost" && (
+                    {tidy && lead?.intent && TEMP_KEY[lead.intent] === "caliente" && lead.status !== "converted" && lead.status !== "lost" && (
+                      // Solo lo caliente, y solo el icono: la temperatura completa esta en la ficha.
+                      <span title={tTemp(TEMPERATURE[lead.intent].key)} style={{ display: "inline-flex", color: "var(--danger-text)" }}>
+                        <Icon icon={Flame} small />
+                        <span className="tf-sr">{tTemp(TEMPERATURE[lead.intent].key)}</span>
+                      </span>
+                    )}
+                    {!tidy && lead?.intent && lead.status !== "converted" && lead.status !== "lost" && (
                       <TempChip temp={TEMP_KEY[lead.intent]}>{tTemp(TEMPERATURE[lead.intent].key)}</TempChip>
                     )}
                     {c.status === "resolved" && <Chip tone="neutral">{t("resolved")}</Chip>}
