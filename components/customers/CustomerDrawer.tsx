@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { Copy, Languages, Mail, MessageSquare, X } from "lucide-react";
+import { Copy, Globe, HeartHandshake, Languages, Mail, MapPin, MessageSquare, Users, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import CountryFlag from "@/components/conversations/CountryFlag";
@@ -47,6 +47,11 @@ export default function CustomerDrawer({ customer, onClose }: CustomerDrawerProp
   // Los viajes vienen del mas nuevo al mas viejo: gana el dato mas reciente.
   const email = firstText((trips ?? []).map((trip) => trip.metadata?.email));
   const language = firstText((trips ?? []).map((trip) => trip.metadata?.language));
+  const country = firstText((trips ?? []).map((trip) => trip.metadata?.country));
+  const needs = firstText((trips ?? []).map((trip) => trip.metadata?.needs));
+  // El grupo y el hotel cambian en cada viaje: solo los del ultimo.
+  const group = useGroupText()(cleanText(trips?.[0]?.metadata?.group_size));
+  const pickup = cleanText(trips?.[0]?.metadata?.pickup);
 
   return (
     <>
@@ -78,6 +83,11 @@ export default function CustomerDrawer({ customer, onClose }: CustomerDrawerProp
               items={[
                 { icon: Mail, label: tl("panel.labels.email"), value: email ? <CopyEmail email={email} /> : undefined, missing: tl("panel.missing.email") },
                 { icon: Languages, label: tl("panel.labels.language"), value: language ?? undefined, missing: tl("panel.missing.language") },
+                // Estos salen solo cuando el cliente los dijo.
+                ...(country ? [{ icon: Globe, label: tl("panel.labels.country"), value: country }] : []),
+                ...(group ? [{ icon: Users, label: tl("panel.labels.group_size"), value: group }] : []),
+                ...(pickup ? [{ icon: MapPin, label: tl("panel.labels.pickup"), value: pickup }] : []),
+                ...(needs ? [{ icon: HeartHandshake, label: tl("panel.labels.needs"), value: needs }] : []),
               ]}
             />
           </PanelSection>

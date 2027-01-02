@@ -18,7 +18,7 @@ export const FEATURES = {
   pickups: 'live', // Recogidas por zona y tour
   // Excel de recogidas con una columna por hora de salida ("Tour 08:00"): al
   // revisarlo se marcan varios tours en cada hora (lib/pickups/hours.ts).
-  pickupsByHour: 'beta',
+  pickupsByHour: 'live',
   // Reservas por dia con hora de recogida. Apagado hasta retomarlo, tambien en
   // las orgs beta: sin menu, sin pantalla, sin API, sin seccion en la ficha.
   bookings: 'off',
@@ -80,20 +80,20 @@ export const FEATURES = {
   // Audios en el chat: las notas de voz del cliente y las que la agencia manda
   // desde el celular se guardan en chat-media y se escuchan en el panel (antes
   // solo "[Audio]" o la transcripcion). Para dejar de depender de la app.
-  chatAudio: 'beta',
+  chatAudio: 'live',
   // Quien esta atendiendo: varias agencias usan una sola cuenta para todo el
   // equipo. Al abrir el panel cada uno toca su nombre (se recuerda en ese
   // aparato) y sin nombre no se puede mandar un mensaje. Cada mensaje lleva
   // quien lo mando (messages.attendant_id). Ver lib/conversations/attendant.ts.
-  attendants: 'beta',
+  attendants: 'live',
   // Obliga a decir quien atiende (necesita `attendants`): en las cuentas que el
   // admin marca como compartidas el campo para escribir sale bloqueado en cada
   // chat hasta tocar un nombre, y marcar una venta tambien lo pide. Metricas >
   // Equipo pasa a una fila por persona (get_team_metrics_by_person).
-  attendantLock: 'beta',
+  attendantLock: 'live',
   // Al devolverle un chat, el bot contesta lo que el cliente dejo pendiente
   // (lib/bot/answerPending.ts). Antes solo contestaba el mensaje siguiente.
-  answerOnReturn: 'beta',
+  answerOnReturn: 'live',
   // Stickers en el chat: los que llegan se ven solos (sin burbuja) y con
   // movimiento, y el equipo manda los suyos desde el panel: guardados de un chat
   // o subidos como imagen (tabla y bucket `stickers`).
@@ -101,18 +101,18 @@ export const FEATURES = {
   // Respuestas rapidas: textos listos del equipo que se agregan al mensaje
   // escribiendo "/" en el chat. Se editan en Plantillas, que con el flag tambien
   // ven los agentes (solo esa pestaña). Tabla quick_replies.
-  quickReplies: 'beta',
+  quickReplies: 'live',
   // Menu del chat: "Marcar como no leido" (conversation_reads.marked_unread).
   markUnread: 'beta',
   // Configuracion > Bot: "Datos para reservar". El bot pide esos datos por el
   // chat y pasa con el equipo cuando estan completos (botLimitsWithForm).
-  bookingForm: 'beta',
+  bookingForm: 'live',
   // Chat en pausa: si el cliente vuelve a escribir y hace 24 h que el equipo no
   // lo atiende, contesta el bot (lib/bot/resumeBot.ts).
   resumeBot: 'beta',
   // Ficha del cliente: nombre completo, correo, pais y hora del tour, que la IA
   // saca del chat cuando el cliente los manda (pedido de Arenal).
-  leadContact: 'beta',
+  leadContact: 'live',
   // Vista previa antes de mandar un archivo, como en WhatsApp (primera pagina
   // del PDF, foto en grande) y Word/Excel desde el panel (components/chat/FilePreview).
   filePreview: 'live',
@@ -133,7 +133,7 @@ export const FEATURES = {
   bookingPrompt: 'live',
   // Bandeja ordenada: el canal (WhatsApp / Página web) en un menu junto al
   // titulo, Por responder / Mías / Todas en una linea y buscar en todos los chats.
-  tidyInbox: 'beta',
+  tidyInbox: 'live',
   // Clientes: todos los contactos con chat (no solo los leads abiertos), con
   // busqueda, notas del equipo y sus viajes. Tabla contact_notes y RPC
   // search_customers(). Es Pro.
