@@ -11,7 +11,7 @@ export const DEMO_CHAPTERS = ["bot", "inbox", "booked", "metrics"] as const;
 export type DemoChapter = (typeof DEMO_CHAPTERS)[number];
 
 export type DemoStage = "new" | "contacted" | "qualified" | "converted";
-export type DemoField = "tour" | "date" | "group" | "pickup" | "quoted";
+export type DemoField = "tour" | "date" | "group" | "pickup" | "language" | "quoted" | "name" | "country" | "summary" | "next";
 
 export type DemoPerson = "sofia" | "lucas" | "ana" | "diego" | "emma" | "tomas";
 
@@ -20,8 +20,11 @@ export interface DemoTexts {
   people: Record<DemoPerson, { name: string; phone: string }>;
   /** Chats de antes: [nombre, telefono, ultimo mensaje] */
   past: [[string, string, string], [string, string, string]];
+  /** Lo que la IA anota en la ficha de los chats que se abren */
+  notes: Record<"sofia" | "lucas", { country: string; quote: string; summary: string; next: string }> & { sofiaReady: { summary: string; next: string } };
+  language: string;
   say: Record<"sofiaAsks" | "sofiaQuote" | "sofiaBooks" | "sofiaHandoff" | "sofiaPaid" | "agentHello" | "agentThanks" | "lucasAsks" | "lucasQuote" | "anaAsks" | "anaQuote" | "diegoAsks" | "diegoReply" | "emmaAsks" | "emmaReply" | "tomasAsks" | "tomasReply", string>;
-  /** Hora de noche segun el minuto: "11:47 p. m." */
+  /** Hora de noche segun el minuto, con el formato del panel: "23:47" */
   night: string[];
   morning: string[];
   tours: { volcano: string; bridges: string; waterfall: string; nightWalk: string };
@@ -55,8 +58,10 @@ export interface DemoChat {
   hot?: boolean;
   botActive: boolean;
   mine?: boolean;
-  /** El bot esta escribiendo */
-  typing?: boolean;
+  /** Chat ya cerrado por el equipo */
+  resolved?: boolean;
+  /** Precio por persona y cuantas personas: la ficha muestra el total */
+  perPerson?: [number, number];
   fields: Partial<Record<DemoField, string>>;
 }
 
@@ -72,6 +77,8 @@ export interface DemoState {
   chats: DemoChat[];
   draft: string;
   booking: null | "ask" | "amount";
+  /** Metricas: bajo hasta el final de la pantalla */
+  scrolled: boolean;
   /** Elemento (data-demo) al que va el cursor, y cuantos clics lleva */
   cursor: { target: string | null; clicks: number };
 }
@@ -87,8 +94,8 @@ const FROM_WEB: DemoPerson[] = ["ana", "tomas"];
 const chat = (s: DemoState, id: string) => s.chats.find((c) => c.id === id)!;
 
 function initialState(t: DemoTexts): DemoState {
-  const past = (id: string, [name, phone, preview]: [string, string, string], stage: DemoStage, amount?: number): DemoChat => ({
-    id, name, phone, channel: "whatsapp", messages: [], preview, old: true, unread: 0, stage, amount, botActive: stage !== "converted", mine: stage === "converted", fields: {},
+  const past = (id: string, [name, phone, preview]: [string, string, string], stage: DemoStage, tour: string, amount?: number): DemoChat => ({
+    id, name, phone, channel: "whatsapp", messages: [], preview, old: true, unread: 0, stage, amount, botActive: true, resolved: stage === "converted", fields: { tour },
   });
   const s: DemoState = {
     chapter: "bot",
@@ -98,11 +105,12 @@ function initialState(t: DemoTexts): DemoState {
     open: "sofia",
     morning: false,
     chats: [
-      past("past0", t.past[0], "converted", 148),
-      past("past1", t.past[1], "contacted"),
+      past("past0", t.past[0], "converted", t.tours.bridges, 148),
+      past("past1", t.past[1], "contacted", t.tours.waterfall),
     ],
     draft: "",
     booking: null,
+    scrolled: false,
     cursor: { target: null, clicks: 0 },
   };
   arrive("sofia", t.say.sofiaAsks, 0)(s, t);
@@ -117,7 +125,6 @@ function say(id: DemoPerson, from: DemoMessage["from"], text: string, minute: nu
   return (s, t) => {
     const c = chat(s, id);
     c.messages.push({ id: `${id}-${c.messages.length}`, from, text, time: timeAt(s, t, minute), morning: s.morning });
-    c.typing = false;
     // Lo que contesta el bot no queda como nuevo, igual que en la bandeja
     // (ni lo que llega al chat que el equipo tiene abierto).
     c.unread = from === "client" && !(c.mine && s.open === id) ? c.unread + 1 : 0;
@@ -133,9 +140,6 @@ function arrive(id: DemoPerson, text: string, minute: number): Mutation {
   };
 }
 
-const typing = (id: DemoPerson): Mutation => (s) => {
-  chat(s, id).typing = true;
-};
 const point = (target: string | null): Mutation => (s) => {
   s.cursor.target = target;
 };
@@ -170,18 +174,18 @@ export function buildDemoSteps(t: DemoTexts): DemoStep[] {
 
   // ── 1. Bot: cuatro consultas casi al mismo tiempo ──
   at(0, () => {});
-  at(900, all(arrive("lucas", t.say.lucasAsks, 0), typing("sofia")));
+  at(900, arrive("lucas", t.say.lucasAsks, 0));
   at(1500, arrive("ana", t.say.anaAsks, 0));
-  at(2100, all(arrive("diego", t.say.diegoAsks, 0), typing("lucas")));
-  at(2700, typing("ana"));
+  at(2100, arrive("diego", t.say.diegoAsks, 0));
   at(3000, all(
     say("sofia", "bot", t.say.sofiaQuote, 0),
-    learn("sofia", "contacted", (x) => ({ tour: x.tours.volcano, date: x.saturday, group: x.adults4, quoted: "$260" })),
+    learn("sofia", "contacted", (x) => ({ tour: x.tours.volcano, date: x.saturday, group: x.adults4, quoted: x.notes.sofia.quote, country: x.notes.sofia.country, language: x.language, summary: x.notes.sofia.summary, next: x.notes.sofia.next })),
+    (s) => { chat(s, "sofia").perPerson = [65, 4]; },
   ));
-  at(3300, typing("diego"));
   at(4000, all(
     say("lucas", "bot", t.say.lucasQuote, 0),
-    learn("lucas", "contacted", (x) => ({ tour: x.tours.bridges, date: x.tomorrow, group: x.adults2, quoted: "$148" })),
+    learn("lucas", "contacted", (x) => ({ tour: x.tours.bridges, date: x.tomorrow, group: x.adults2, quoted: x.notes.lucas.quote, country: x.notes.lucas.country, language: x.language, summary: x.notes.lucas.summary, next: x.notes.lucas.next })),
+    (s) => { chat(s, "lucas").perPerson = [74, 2]; },
   ));
   at(4600, all(
     say("ana", "bot", t.say.anaQuote, 0),
@@ -195,10 +199,10 @@ export function buildDemoSteps(t: DemoTexts): DemoStep[] {
   at(6800, click(open("lucas")));
   at(9000, say("sofia", "client", t.say.sofiaBooks, 2));
   at(9500, point("row-sofia"));
-  at(10400, all(click(open("sofia")), typing("sofia")));
+  at(10400, click(open("sofia")));
   at(12000, all(
     say("sofia", "bot", t.say.sofiaHandoff, 2),
-    learn("sofia", "qualified", () => ({ pickup: "Lomas del Volcán" })),
+    learn("sofia", "qualified", (x) => ({ pickup: "Lomas del Volcán", name: x.people.sofia.name, ...x.notes.sofiaReady })),
     (s) => {
       const c = chat(s, "sofia");
       c.botActive = false;
@@ -237,9 +241,8 @@ export function buildDemoSteps(t: DemoTexts): DemoStep[] {
     (s) => { s.chapter = "booked"; },
     arrive("emma", t.say.emmaAsks, 1),
   ));
-  at(b + 500, all(arrive("tomas", t.say.tomasAsks, 1), typing("emma")));
+  at(b + 500, arrive("tomas", t.say.tomasAsks, 1));
   at(b + 1200, all(say("sofia", "client", t.say.sofiaPaid, 2), (s) => { s.booking = "ask"; }));
-  at(b + 1700, typing("tomas"));
   at(b + 2100, all(
     say("emma", "bot", t.say.emmaReply, 1),
     learn("emma", "contacted", (x) => ({ tour: x.tours.nightWalk })),
@@ -247,14 +250,17 @@ export function buildDemoSteps(t: DemoTexts): DemoStep[] {
   at(b + 2600, (s) => { s.pane = "chat"; });
   at(b + 3100, say("tomas", "bot", t.say.tomasReply, 1));
   at(b + 3300, point("book"));
-  at(b + 4400, click((s) => { s.booking = "amount"; }));
+  // Queda Reservado con el primer toque; el monto se pide despues
+  at(b + 4400, click((s) => {
+    s.booking = "amount";
+    chat(s, "sofia").stage = "converted";
+    chat(s, "sofia").hot = false;
+  }));
   at(b + 5300, point("save"));
   at(b + 6200, click((s) => {
     const c = chat(s, "sofia");
     s.booking = null;
-    c.stage = "converted";
     c.amount = 260;
-    c.hot = false;
   }));
   at(b + 6900, point("composer"));
   const thanks = t.say.agentThanks;
@@ -270,8 +276,9 @@ export function buildDemoSteps(t: DemoTexts): DemoStep[] {
     s.view = "metrics";
   }));
   at(m + 900, point(null));
+  at(m + 3600, (s) => { s.scrolled = true; });
   // Ultimo paso: deja ver los numeros antes de volver a empezar
-  at(m + 7500, () => {});
+  at(m + 9500, () => {});
   return steps;
 }
 
